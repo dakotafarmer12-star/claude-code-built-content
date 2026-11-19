@@ -237,6 +237,22 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .growth .key { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
 .growth .key i { display: inline-block; vertical-align: middle; margin-right: 5px; }
 .mapgroups { display: grid; gap: 16px; }
+.alllabel { font-size: 1.2rem; margin-top: 4px; }
+.pano { display: grid; gap: 10px; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 8; max-height: 440px; border-radius: 12px; overflow: hidden; background: #bcd3ea; touch-action: pan-y; }
+.stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.stage canvas.dragging { cursor: grabbing; }
+.endpano { aspect-ratio: 16 / 10; margin-top: 14px; }
+.panoctl .btn { padding: 8px 14px; font-size: .92rem; }
+.panoctl .best { font-size: .85rem; }
+.mapinfo { background: var(--chip); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; min-height: 92px; align-content: start; }
+.mapinfo b { font-size: 1.1rem; }
+.mapinfo .meta { font-size: .85rem; color: var(--muted); }
+.mapinfo .btn { justify-self: start; padding: 8px 14px; font-size: .92rem; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; border: 1.5px dashed var(--line); color: var(--muted); }
+.pill.got { border-style: solid; border-color: var(--sun); background: var(--sun-soft); color: var(--ink); }
+.pill.got.top { border-color: var(--pine); background: var(--pine-soft); }
 .mapgroups h3 { font-size: .95rem; margin-bottom: 8px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .tile { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }
@@ -394,8 +410,14 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         <p class="best">Earn a flag on a skill by getting <b>4 of your last 5</b> questions at that level right on the first try. Flags are yours to keep.</p></div>
         <div class="row" id="mapActions"></div>
       </div>
+      <div class="pano">
+        <div class="stage" id="mapStage"><canvas id="mapCanvas" tabindex="0" aria-label="Summit map picture. Use Previous and Next to move between skills."></canvas></div>
+        <div class="row panoctl"><button type="button" class="btn ghost" data-pano="prev" aria-label="Previous skill">◀ Prev</button><button type="button" class="btn ghost" data-pano="next" aria-label="Next skill">Next ▶</button><span class="best">Drag sideways to explore. Tap a peak to see that skill.</span></div>
+        <div class="mapinfo" id="mapInfo" aria-live="polite"></div>
+      </div>
       <div class="bigstats" id="mapStats"></div>
       <div id="growth" class="growth"></div>
+      <h3 class="alllabel">All skills</h3>
       <div id="mapGroups" class="mapgroups"></div>
     </div>
   </section>
@@ -413,6 +435,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         <div class="stat"><div class="label">Best streak</div><div class="v" id="eStreak">0</div></div>
       </div>
       <p id="endNote" class="best"></p>
+      <div class="stage endpano" id="endStage" hidden><canvas id="endCanvas" aria-label="Your new flag being planted on the summit map"></canvas></div>
       <div class="scene" id="endScene"></div>
       <div class="row" style="margin-top:14px">
         <button class="btn primary" id="againBtn" type="button">Climb again</button>
@@ -1470,6 +1493,158 @@ function shapeSVG(kind, grid) {
   return `<svg viewBox="0 0 ${W} ${H}" width="${Math.min(W, 340)}" role="img" aria-label="A ${kind.replace(/^(tri|side|quad)-/, "").replace("rtrap", "trapezoid")} shape"><style>.sh-grid{stroke:var(--line);stroke-width:1}.sh-fill{fill:var(--sun-soft);fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}.sh-grid{stroke:var(--rock);stroke-opacity:.35}.sh-mark{fill:none;stroke:var(--ink);stroke-width:1.5}.sh-lab{fill:var(--ink);font:700 14px var(--body)}</style>${g}</svg>`;
 }
 
+/* ---------- Illustrated 2D summit panorama (the map students chose) ---------- */
+const PANO_KEYS = GROUPS.flatMap(g => g[1]);
+const PANO_DOM = PANO_KEYS.map(k => GROUPS.findIndex(g => g[1].includes(k)));
+const PANO_GROUP_SHORT = ["Operations & Algebraic Thinking", "Base Ten", "Fractions", "Measurement & Data", "Geometry"];
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function prng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function Panorama(stage, cv, opts) {
+  const ctx = cv.getContext("2d"), NP = PANO_KEYS.length, R = prng(7);
+  const peaks = PANO_KEYS.map((k, i) => ({ x: 150 + i * 165 + PANO_DOM[i] * 110, hf: 0.5 + R() * 0.18, bw: 92 + R() * 18, jag: [R(), R()] }));
+  const worldW = peaks[NP - 1].x + 170;
+  const trees = Array.from({ length: 140 }, () => ({ x: R() * worldW, s: 0.6 + R() * 0.7, d: R() }));
+  const fore = Array.from({ length: 34 }, () => ({ x: R() * worldW * 1.2, s: 1 + R() * 0.6 }));
+  const clouds = Array.from({ length: 9 }, () => ({ x: R() * worldW, y: 0.08 + R() * 0.22, s: 0.7 + R() * 0.8, v: 6 + R() * 10 }));
+  let W = 0, H = 0, dpr = 1, camX = 0, camT = 0, hikerX = 60, hikerT = 60, drag = null, sparks = [], plantAnim = null, sel = -1, raf = 0, visible = true;
+  const font = w => `700 ${w}px ` + (getComputedStyle(document.body).getPropertyValue("--body") || "sans-serif");
+  const tops = () => opts.getTops();
+  function resize() { const r = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); clampCam(); }
+  const clampCam = () => { camT = Math.max(0, Math.min(Math.max(0, worldW - W), camT)); };
+  const ground = () => H * 0.82;
+  function geom(p) { const gy = ground(), ph = H * p.hf; return { gy, ph, ax: p.x, ay: gy - ph, lx: p.x - p.bw, rx: p.x + p.bw }; }
+  function flagPos(p, lvl) { const g = geom(p), f = [0.16, 0.56, 1][lvl], zig = lvl === 1 ? -0.18 : lvl === 0 ? -0.62 : 0; return { x: g.ax + zig * p.bw * (1 - f) - (lvl === 2 ? 0 : 6), y: g.gy - g.ph * f + (lvl === 2 ? 2 : 0) }; }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function range(par, amp, base, col, seed) {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 20; x += 18) { const wx = x + camX * par; ctx.lineTo(x, H * base - amp * H * (0.55 * Math.sin(wx * 0.006 + seed) + 0.3 * Math.sin(wx * 0.017 + seed * 2) + 0.15 * Math.sin(wx * 0.045 + seed * 3))); }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+  const easeOutBack = x => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
+  function flag(x, y, earned, top, t, rise) {
+    const ph = 24 * rise;
+    ctx.strokeStyle = earned ? "#15223b" : "rgba(21,34,59,.35)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - ph); ctx.stroke();
+    if (rise < 0.15) return;
+    const w = reduceMotion ? 0 : Math.sin(t / 260 + x * 0.05) * 2.5;
+    ctx.beginPath(); ctx.moveTo(x, y - ph); ctx.quadraticCurveTo(x + 8, y - ph - 2 + w, x + 16, y - ph + 4 + w); ctx.quadraticCurveTo(x + 8, y - ph + 6 - w, x, y - ph + 10); ctx.closePath();
+    if (earned) { ctx.fillStyle = top ? "#23805a" : "#e8702f"; ctx.fill(); }
+    else { ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(21,34,59,.45)"; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); }
+  }
+  function drawPeak(p, i, t) {
+    const g = geom(p), sx = -camX;
+    if (g.rx + sx < -40 || g.lx + sx > W + 40) return;
+    const ax = g.ax + sx, lx = g.lx + sx, rx = g.rx + sx, j = p.jag, top = tops()[i] || 0;
+    const midL = [lx + p.bw * 0.45, g.gy - g.ph * (0.42 + j[0] * 0.12)], midR = [rx - p.bw * 0.4, g.gy - g.ph * (0.48 + j[1] * 0.12)];
+    ctx.fillStyle = "#6c7c97"; ctx.beginPath(); ctx.moveTo(ax, g.ay); ctx.lineTo(midR[0], midR[1]); ctx.lineTo(rx, g.gy); ctx.lineTo(ax + p.bw * 0.12, g.gy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#97a7c0"; ctx.beginPath(); ctx.moveTo(ax, g.ay); ctx.lineTo(midL[0], midL[1]); ctx.lineTo(lx, g.gy); ctx.lineTo(ax + p.bw * 0.12, g.gy); ctx.closePath(); ctx.fill();
+    const snowy = top >= 3, cap = snowy ? 0.3 : 0.12;
+    ctx.fillStyle = snowy ? "#ffffff" : "rgba(255,255,255,.55)";
+    const cl = [ax - (ax - midL[0]) * cap / 0.55, g.ay + g.ph * cap], cr = [ax + (midR[0] - ax) * cap / 0.5, g.ay + g.ph * cap];
+    ctx.beginPath(); ctx.moveTo(ax, g.ay); ctx.lineTo(cl[0], cl[1]); ctx.lineTo(cl[0] + (ax - cl[0]) * 0.35, cl[1] - 5); ctx.lineTo(ax - 2, cl[1] + 4); ctx.lineTo(ax + (cr[0] - ax) * 0.5, cr[1] - 6); ctx.lineTo(cr[0], cr[1]); ctx.closePath(); ctx.fill();
+    const f = [0, 1, 2].map(l => flagPos(p, l));
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2; ctx.setLineDash([2, 5]);
+    ctx.beginPath(); ctx.moveTo(lx + 20, g.gy - 2); ctx.lineTo(f[0].x + sx, f[0].y); ctx.lineTo(ax + p.bw * 0.25, g.gy - g.ph * 0.36); ctx.lineTo(f[1].x + sx, f[1].y); ctx.lineTo(ax + p.bw * 0.1, g.gy - g.ph * 0.8); ctx.lineTo(f[2].x + sx, f[2].y); ctx.stroke(); ctx.setLineDash([]);
+    f.forEach((fp, lvl) => {
+      let rise = 1;
+      if (plantAnim && plantAnim.i === i && lvl <= plantAnim.lvl && lvl >= plantAnim.from) rise = Math.max(0, Math.min(1, (t - plantAnim.t0 - (lvl - plantAnim.from) * 350) / 700));
+      const earned = top > lvl;
+      flag(fp.x + sx, fp.y, earned, lvl === 2, t, earned ? easeOutBack(rise) : 1);
+    });
+    if (sel === i) {
+      const label = SKILLS[PANO_KEYS[i]].name; ctx.font = font(13);
+      const tw = ctx.measureText(label).width, bx = Math.max(6, Math.min(W - tw - 26, ax - tw / 2 - 10)), by = Math.max(36, g.ay - 54);
+      ctx.fillStyle = "rgba(21,34,59,.9)"; rr(bx, by, tw + 20, 26, 13); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(label, bx + 10, by + 17); ctx.textAlign = "center";
+      ctx.beginPath(); ctx.moveTo(ax - 6, by + 26); ctx.lineTo(ax + 6, by + 26); ctx.lineTo(ax, by + 33); ctx.fillStyle = "rgba(21,34,59,.9)"; ctx.fill();
+    }
+  }
+  function tree(x, y, s, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 26 * s); ctx.lineTo(x + 9 * s, y); ctx.lineTo(x - 9 * s, y); ctx.closePath(); ctx.fill(); }
+  function hiker(x, y, t, moving) {
+    const sw = moving && !reduceMotion ? Math.sin(t / 90) * 4 : 0;
+    ctx.strokeStyle = "#15223b"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x - 3 + sw, y); ctx.moveTo(x, y - 12); ctx.lineTo(x + 3 - sw, y); ctx.stroke();
+    ctx.fillStyle = "#e8702f"; rr(x - 5, y - 26, 10, 15, 4); ctx.fill();
+    ctx.fillStyle = "#23805a"; rr(x - 10, y - 25, 6, 11, 2); ctx.fill();
+    ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(x, y - 31, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#15223b"; ctx.fillRect(x - 6, y - 37, 12, 3);
+  }
+  function draw(t) {
+    if (!W) resize();
+    if (!W || !H) return;
+    camX += (camT - camX) * (reduceMotion ? 1 : 0.08);
+    hikerX += Math.sign(hikerT - hikerX) * Math.min(Math.abs(hikerT - hikerX), reduceMotion ? 1e9 : 3.2);
+    const moving = Math.abs(hikerT - hikerX) > 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = "center";
+    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#86b2df"); sky.addColorStop(0.55, "#cfe0ef"); sky.addColorStop(1, "#f6e3cc");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,214,150,.9)"; ctx.beginPath(); ctx.arc(W * 0.82 - camX * 0.03, H * 0.2, Math.min(W, H) * 0.07, 0, 7); ctx.fill();
+    clouds.forEach(c => {
+      const span = worldW + 300, cx = ((c.x + (reduceMotion ? 0 : t / 1000 * c.v) - camX * 0.35) % span + span) % span - 150;
+      if (cx < -120 || cx > W + 120) return;
+      ctx.fillStyle = "rgba(255,255,255,.85)"; const y = H * c.y, s = c.s;
+      [[0, 0, 26], [22, 4, 20], [-22, 5, 18], [8, -10, 18]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(cx + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); });
+    });
+    range(0.2, 0.12, 0.6, "#bccbe0", 1.3); range(0.45, 0.1, 0.72, "#a3b4cd", 4.1);
+    ctx.font = font(12);
+    PANO_GROUP_SHORT.forEach((d, gi) => {
+      const ids = PANO_DOM.map((g, i) => g === gi ? i : -1).filter(i => i >= 0), cx = (peaks[ids[0]].x + peaks[ids[ids.length - 1]].x) / 2 - camX;
+      if (cx < -200 || cx > W + 200) return;
+      const lab = d.toUpperCase(), tw = ctx.measureText(lab).width, lx = Math.max(tw / 2 + 14, Math.min(W - tw / 2 - 14, cx));
+      ctx.fillStyle = "rgba(255,255,255,.8)"; rr(lx - tw / 2 - 10, 8, tw + 20, 22, 11); ctx.fill();
+      ctx.fillStyle = "#15223b"; ctx.fillText(lab, lx, 23);
+    });
+    peaks.forEach((p, i) => drawPeak(p, i, t));
+    const gy = ground();
+    ctx.fillStyle = "#7aa868"; ctx.fillRect(0, gy - 2, W, H - gy + 2);
+    ctx.fillStyle = "#6a9a5a"; ctx.fillRect(0, gy + (H - gy) * 0.45, W, H);
+    trees.forEach(tr => { const x = tr.x - camX; if (x > -20 && x < W + 20) tree(x, gy + 6 + tr.d * 10, tr.s, tr.d > 0.5 ? "#3f7350" : "#4d8a5c"); });
+    hiker(hikerX - camX, gy + 4, t, moving);
+    fore.forEach(f => { const x = f.x - camX * 1.2; if (x > -30 && x < W + 30) tree(x, H + 14, f.s * 0.8, "#2f5c3e"); });
+    ctx.font = font(11); ctx.lineJoin = "round";
+    peaks.forEach((p, i) => { const x = p.x - camX; if (x < -80 || x > W + 80) return; const lab = SKILLS[PANO_KEYS[i]].name.replace(/ \(.*\)/, ""); ctx.strokeStyle = "rgba(30,60,35,.85)"; ctx.lineWidth = 4; ctx.strokeText(lab, x, H - 12); ctx.fillStyle = "#fff"; ctx.fillText(lab, x, H - 12); });
+    sparks = sparks.filter(s => s.life > 0);
+    sparks.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += 0.12; s.life -= 1; ctx.globalAlpha = Math.max(0, s.life / 60); ctx.fillStyle = s.c; ctx.fillRect(s.x - camX - 2, s.y - 2, 4, 4); });
+    ctx.globalAlpha = 1;
+  }
+  function tick(t) { raf = 0; if (!visible || document.hidden || stage.offsetParent === null) return; draw(t); kick(); }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  const api = {
+    get sel() { return sel; },
+    focus(i) {
+      sel = i; if (!W) resize();
+      if (i < 0) { camT = 0; hikerT = 60; } else { camT = peaks[i].x - W / 2; hikerT = peaks[i].x - peaks[i].bw * 0.8; }
+      clampCam(); kick();
+    },
+    jump(i) { api.focus(i); camX = camT; hikerX = hikerT; },
+    plant(i, lvl, from = lvl) {
+      plantAnim = { i, lvl, from, t0: performance.now() + 500 };
+      if (!reduceMotion) setTimeout(() => { const f = flagPos(peaks[i], lvl); for (let k = 0; k < 50; k++) sparks.push({ x: f.x, y: f.y - 20, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 5 - 1, life: 50 + Math.random() * 25, c: ["#e8702f", "#ffd27a", "#23805a", "#ffffff"][k % 4] }); kick(); }, 600 + (lvl - from) * 350);
+      kick();
+    },
+    kick, resize: () => { resize(); kick(); }
+  };
+  if (opts.interactive) {
+    cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, cam: camT, moved: false }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { drag.moved = true; cv.classList.add("dragging"); } camT = drag.cam - dx; clampCam(); camX = camT; kick(); });
+    cv.addEventListener("pointerup", e => {
+      cv.classList.remove("dragging");
+      if (drag && !drag.moved) {
+        const r = cv.getBoundingClientRect(), wx = e.clientX - r.left + camX;
+        let best = -1, bd = 1e9; peaks.forEach((p, i) => { const d = Math.abs(p.x - wx); if (d < bd) { bd = d; best = i; } });
+        if (bd < 110 && opts.onSelect) opts.onSelect(best);
+      }
+      drag = null;
+    });
+    cv.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); opts.onSelect(((sel < 0 ? -1 : sel) + (e.key === "ArrowRight" ? 1 : -1) + NP) % NP); }
+    });
+  }
+  new ResizeObserver(() => { resize(); kick(); }).observe(stage);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; kick(); }).observe(stage);
+  return api;
+}
+
 /* Trail map: 10 switchback steps from the trailhead to the summit */
 const WAY = [[38, 205], [90, 196], [140, 186], [118, 168], [80, 160], [118, 134], [160, 116], [140, 100], [150, 78], [178, 58], [170, 33]];
 const wayIdx = (step, total = 10) => Math.round(Math.min(step, total) * 10 / total);
@@ -1690,8 +1865,21 @@ function growthChart(p) {
   return `<h3>Your growth: first-try correct, last ${runs.length} climbs</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of first-try correct answers for your last ${runs.length} climbs, with your goal marked on each">${g}</svg>
     <div class="key"><span><i style="width:12px;height:12px;border-radius:3px;background:var(--sun)"></i>First-try correct</span><span><i style="width:16px;height:3px;background:var(--ink)"></i>Your goal</span><span>Climb number along the bottom</span></div>${table}`;
 }
+let mapPano = null, endPano = null;
+const panoTops = () => PANO_KEYS.map(k => topFlag(k));
+function renderMapInfo(i) {
+  const el = $("mapInfo");
+  if (i < 0) { el.innerHTML = `<b>Tap a peak to see a skill</b><span class="meta">Each peak is one skill. Flags show Base camp, Ridge, and Peak. A snowy summit means all three flags are earned.</span>`; return; }
+  const k = PANO_KEYS[i], t = topFlag(k), nx = nextFlag(k);
+  el.innerHTML = `<b>${SKILLS[k].name}</b><span class="meta">${SKILLS[k].std} · ${GROUPS[PANO_DOM[i]][0]}</span>
+    <div class="pills">${[1, 2, 3].map(l => `<span class="pill${t >= l ? " got" + (l === 3 ? " top" : "") : ""}">${t >= l ? "✓ " : ""}${LEVEL_NAMES[l]}</span>`).join("")}</div>
+    ${nx ? `<span class="meta">Next: ${LEVEL_NAMES[nx.level]} flag · ${nx.have} of ${FLAG_NEED} recent first-try answers</span><div class="meter" style="max-width:260px"><i style="width:${nx.have / FLAG_NEED * 100}%"></i></div>` : `<span class="meta">All three flags earned!</span>`}
+    <button type="button" class="btn ghost" data-skill="${k}">Climb this skill</button>`;
+}
+function mapSelect(i) { mapPano.focus(i); renderMapInfo(i); }
 function openMap() {
   const p = prof(), nm = settings.name;
+  if (!mapPano) mapPano = Panorama($("mapStage"), $("mapCanvas"), { getTops: panoTops, interactive: true, onSelect: mapSelect });
   $("mapTitle").textContent = nm ? `${nm}'s summit map` : "Your summit map";
   $("mapActions").innerHTML = `<button type="button" class="btn ghost" data-act="home">Back to base camp</button>${p.misses.length ? `<button type="button" class="btn primary" data-act="fix">Fix my misses (${p.misses.length})</button>` : ""}`;
   $("mapStats").innerHTML = `<div class="stat"><div class="label">Flags</div><div class="v">${flagCount()}<span style="font-size:1rem;color:var(--muted)"> / ${Object.keys(SKILLS).length * 3}</span></div></div>
@@ -1706,9 +1894,13 @@ function openMap() {
       <button type="button" class="btn ghost" data-skill="${k}">Climb this skill</button></div>`;
   }).join("")}</div></div>`).join("");
   show("map");
+  mapPano.resize();
+  const start = mapPano.sel >= 0 ? mapPano.sel : PANO_KEYS.findIndex(k => topFlag(k) < 3);
+  mapPano.jump(start); renderMapInfo(start);
 }
 $("map").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pano) { const cur = mapPano.sel < 0 ? -1 : mapPano.sel, n = PANO_KEYS.length; mapSelect(b.dataset.pano === "next" ? (cur + 1) % n : (cur - 1 + n) % n); return; }
   if (b.dataset.skill) { settings.skills = new Set([b.dataset.skill]); renderSkills(); settings.mode = "climb"; $("modeSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === "climb")); openGoal("climb"); }
   else if (b.dataset.act === "fix") openGoal("fix");
   else if (b.dataset.act === "home") goHome();
@@ -1751,6 +1943,7 @@ function startGame(cfg) {
     prevStep: 0, skillLevel: {}, skillRun: {}, timeLeft: SPRINT_SECONDS, timer: null, locked: false, lastPrompt: "", over: false
   };
   game.skills.forEach(k => { game.skillLevel[k] = settings.level === "auto" ? Math.min(3, topFlag(k) + 1) : +settings.level; game.skillRun[k] = 0; });
+  game.flagsBefore = Object.fromEntries(PANO_KEYS.map(k => [k, topFlag(k)]));
   show("play");
   $("timerbar").hidden = game.mode !== "sprint";
   $("progLabel").textContent = game.mode === "sprint" ? "Time" : "Step";
@@ -1969,8 +2162,23 @@ function endGame() {
     ? `<div class="label" style="margin-top:12px">Review these</div><ul>${missed.map(x => `<li><div>${escapeHTML(x.prompt)} ${x.visualNote}</div><div><span class="ans">Answer: ${escapeHTML(x.answer)}</span> · <span class="yours">You tried: ${x.given.map(escapeHTML).join(", ")}</span></div></li>`).join("")}</ul>`
     : `<p class="best">Every answer was right on the first try. Try a harder level next time!</p>`;
   $("reportText").hidden = true; $("copied").textContent = "";
+  const celebrate = game.newFlags.length > 0;
+  $("endStage").hidden = !celebrate; $("endScene").hidden = celebrate;
   show("end");
   if (h.length) sfx.win();
+  if (celebrate) {
+    if (!endPano) endPano = Panorama($("endStage"), $("endCanvas"), { getTops: panoTops, interactive: false });
+    endPano.resize();
+    /* fly to each new flag in turn and plant it */
+    const best = {}; game.newFlags.forEach(f => { best[f.key] = Math.max(best[f.key] || 0, f.level); });
+    const list = Object.entries(best), gid = game;
+    list.forEach(([k, lvl], n) => setTimeout(() => {
+      if (game !== gid || $("end").hidden) return;
+      const i = PANO_KEYS.indexOf(k), before = (gid.flagsBefore && gid.flagsBefore[k]) || 0;
+      if (n === 0) endPano.jump(i); else endPano.focus(i);
+      endPano.plant(i, lvl - 1, before);
+    }, n * 2600));
+  }
 }
 function escapeHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function reportText() {

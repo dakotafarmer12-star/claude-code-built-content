@@ -4,10 +4,6 @@ A 5th-grade math practice game aligned to **Ohio's Learning Standards for Mathem
 
 **To play:** open `index.html` in any web browser (Chromebook, laptop, tablet, phone). No installs and no logins.
 
-## Design prototype: 2D vs 3D summit map
-
-`map-compare.html` shows the summit map two ways, side by side: an illustrated 2D panorama and a low-poly 3D mountain range (built with [Three.js](https://threejs.org) r128, MIT license, stored in `vendor/` so school web filters can't block it). It reads the student's saved progress on that Chromebook, or shows sample progress. Each map has a frames-per-second meter for testing on student Chromebooks.
-
 ## Standards coverage
 
 Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick single skills or use **Select unit** to choose a whole domain.
@@ -53,7 +49,7 @@ Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick s
 
 ## Progress, goals, and fixing misses
 
-- **Summit map:** each of the 19 skills is a mountain with three flags (Base camp, Ridge, Peak). A student earns a flag by getting **4 of their last 5** questions at that level right on the first try. Earning a higher flag also fills in the ones below it, and flags are never taken away. The map also shows a growth chart of first-try correct answers across recent climbs, with each goal marked.
+- **Summit map:** an illustrated 2D mountain panorama (students drag to explore and tap a peak), with each of the 19 skills as a mountain with three flags (Base camp, Ridge, Peak). A snowy summit means all three are earned, and new flags are planted with a short celebration at the end of the round. A student earns a flag by getting **4 of their last 5** questions at that level right on the first try. Earning a higher flag also fills in the ones below it, and flags are never taken away. The map also shows a growth chart of first-try correct answers across recent climbs, with each goal marked.
 - **Auto difficulty picks up where the student left off:** each skill starts at the level just above the student's highest flag.
 - **Goal before every round:** students choose how many they'll get right on the first try (or correct, in Sprint). The suggestion is one more than last time. A goal meter shows progress during the climb, and the end screen compares the result to the goal and to the last climb.
 - **Fix my misses:** any question that needed a hint or was missed goes on the student's fix list (up to 30). A fix-it round serves a new version of each one at the same skill and level. A first-try correct answer marks it "Fixed it!" and removes it from the list.
