@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--ARTIFACT-START-->
+<title>Summit Math</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: an alpine trail map on the left, the question "trail card" on the right; stacks on phones. */
+:root {
+  --sky: #e7eef7;
+  --card: #ffffff;
+  --ink: #15223b;
+  --muted: #56637d;
+  --line: #cdd7e6;
+  --rock: #7d8ca6;
+  --rock-far: #b9c6d9;
+  --snow: #ffffff;
+  --sun: #e8702f;
+  --sun-soft: #fde3d2;
+  --pine: #23805a;
+  --pine-soft: #d7f0e3;
+  --berry: #c03a58;
+  --berry-soft: #fadbe2;
+  --chip: #f2f5fa;
+  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Verdana", system-ui, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #0e1626; --card: #172238; --ink: #e8eef8; --muted: #9eadc6; --line: #2b3b59;
+    --rock: #50617f; --rock-far: #2c3a55; --snow: #dfe7f3; --sun: #f39258; --sun-soft: #4a2c1d;
+    --pine: #4cbb8b; --pine-soft: #183d30; --berry: #ef7891; --berry-soft: #47202b; --chip: #1f2c45;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #0e1626; --card: #172238; --ink: #e8eef8; --muted: #9eadc6; --line: #2b3b59;
+  --rock: #50617f; --rock-far: #2c3a55; --snow: #dfe7f3; --sun: #f39258; --sun-soft: #4a2c1d;
+  --pine: #4cbb8b; --pine-soft: #183d30; --berry: #ef7891; --berry-soft: #47202b; --chip: #1f2c45;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  margin: 0; background: var(--sky); color: var(--ink);
+  font-family: var(--body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 40px;
+}
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 18px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 38px; height: 38px; flex: none; }
+.brand h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.01em; }
+.brand small { display: block; font-family: var(--body); font-weight: 400; font-size: .8rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: .9rem; }
+
+/* Generic */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
+.label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.btn { border: 0; border-radius: 12px; padding: 12px 22px; font-weight: 700; font-size: 1.05rem; background: var(--chip); }
+.btn.primary { background: var(--sun); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; border: 1px solid var(--line); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Home */
+.home { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; align-items: start; }
+.hero h2 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 800; letter-spacing: -0.02em; }
+.hero h2 em { font-style: normal; color: var(--sun); }
+.hero p { color: var(--muted); max-width: 46ch; margin: 12px 0 0; }
+.hero .scene { margin-top: 16px; }
+.setup { display: grid; gap: 20px; }
+.setup fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.setup legend { padding: 0; margin-bottom: 8px; }
+.skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.skill { text-align: left; border: 1.5px solid var(--line); background: var(--chip); border-radius: 12px; padding: 9px 12px; display: grid; gap: 1px; }
+.skill b { font-size: .98rem; }
+.skill span { font-size: .74rem; color: var(--muted); letter-spacing: .03em; }
+.skill[aria-pressed="true"] { border-color: var(--sun); background: var(--sun-soft); }
+.seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.seg button { border: 1.5px solid var(--line); background: var(--chip); border-radius: 12px; padding: 10px 12px; text-align: left; }
+.seg button b { display: block; }
+.seg button span { font-size: .8rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { border-color: var(--sun); background: var(--sun-soft); }
+.namefield { display: grid; gap: 6px; }
+.namefield input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--chip); color: var(--ink); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--sun); font-weight: 700; font-size: .9rem; text-decoration: underline; }
+.best { font-size: .9rem; color: var(--muted); }
+
+/* Play */
+.play { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 18px; align-items: start; }
+.trailpanel { display: grid; gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--chip); border-radius: 12px; padding: 8px 10px; }
+.stat .v { font-family: var(--display); font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat .v.hot { color: var(--sun); }
+.timerbar { height: 10px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+.timerbar i { display: block; height: 100%; background: var(--sun); width: 100%; transition: width 1s linear; }
+.qcard { display: grid; gap: 16px; }
+.qhead { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.tag { display: inline-block; background: var(--chip); border-radius: 999px; padding: 3px 12px; font-size: .82rem; font-weight: 700; }
+.lvl { font-size: .82rem; color: var(--muted); }
+.prompt { font-size: clamp(1.25rem, 2.6vw, 1.6rem); line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+.prompt .big { display: block; font-size: clamp(1.8rem, 5vw, 2.6rem); margin-top: 6px; letter-spacing: .01em; }
+.prompt .word { font-weight: 400; font-size: clamp(1.1rem, 2.2vw, 1.3rem); display: block; }
+.visual { display: flex; justify-content: center; overflow-x: auto; }
+.visual svg { max-width: 100%; height: auto; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; margin: 0 .12em; font-size: .9em; }
+.frac .n { border-bottom: .09em solid currentColor; padding: 0 .15em .04em; }
+.frac .d { padding: .04em .15em 0; }
+.answerrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.answerrow input {
+  flex: 1 1 180px; min-width: 0; font: inherit; font-size: 1.6rem; font-weight: 700; padding: 10px 14px;
+  border-radius: 12px; border: 2px solid var(--line); background: var(--chip); color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.answerrow input.wrong { border-color: var(--berry); animation: shake .3s; }
+.hintline { font-size: .9rem; color: var(--muted); margin-top: -8px; }
+.keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; }
+.keypad button { border: 1px solid var(--line); background: var(--chip); border-radius: 12px; padding: 12px 0; font-size: 1.3rem; font-weight: 700; }
+.keypad button:active { transform: translateY(1px); }
+.keypad .go { background: var(--sun); color: #fff; border-color: transparent; font-size: 1.05rem; }
+.keypad .k-sm { font-size: .95rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+.choices button { font-family: var(--display); font-size: 2.2rem; font-weight: 800; border: 2px solid var(--line); background: var(--chip); border-radius: 14px; padding: 10px; }
+.choices button.wrong { border-color: var(--berry); background: var(--berry-soft); }
+.choices button:disabled { opacity: .55; cursor: default; }
+.feedback { border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; }
+.feedback.good { background: var(--pine-soft); }
+.feedback.hint { background: var(--sun-soft); }
+.feedback.bad { background: var(--berry-soft); }
+.feedback h3 { font-size: 1.2rem; }
+.feedback.good h3 { color: var(--pine); }
+.feedback.hint h3 { color: var(--sun); }
+.feedback.bad h3 { color: var(--berry); }
+.feedback ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.feedback details summary { cursor: pointer; font-weight: 700; font-size: .95rem; }
+
+/* Trail map */
+.scene svg { width: 100%; height: auto; display: block; }
+.m-far { fill: var(--rock-far); }
+.m-near { fill: var(--rock); }
+.m-snow { fill: var(--snow); }
+.m-sun { fill: var(--sun); opacity: .9; }
+.t-path { fill: none; stroke: var(--snow); stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .9; }
+.t-seg { fill: none; stroke-width: 5; stroke-linecap: round; }
+.t-seg.good { stroke: var(--pine); }
+.t-seg.ok { stroke: var(--sun); }
+.t-seg.miss { stroke: var(--berry); stroke-dasharray: 4 5; }
+.t-dot { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+.climber { transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+.climber circle.body { fill: var(--sun); stroke: var(--card); stroke-width: 3; }
+.flag-pole { stroke: var(--ink); stroke-width: 2; }
+.flag { fill: var(--sun); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 18px; height: 5px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
+
+/* End */
+.end { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
+.end h2 { font-size: clamp(2rem, 4.4vw, 2.8rem); font-weight: 800; }
+.bigstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.bigstats .stat .v { font-size: 2.2rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.tablewrap { overflow-x: auto; }
+.missed { display: grid; gap: 10px; margin-top: 10px; }
+.missed li { background: var(--chip); border-radius: 10px; padding: 10px 12px; list-style: none; }
+.missed ul { padding: 0; margin: 0; display: grid; gap: 8px; }
+.missed .ans { color: var(--pine); font-weight: 700; }
+.missed .yours { color: var(--berry); }
+.copied { font-size: .85rem; color: var(--pine); }
+textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace, Menlo, monospace; background: var(--chip); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
+.pop { animation: pop .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@media (max-width: 820px) {
+  .home, .play, .end { grid-template-columns: 1fr; }
+  .play .trailpanel { order: -1; }
+  .play .scene { max-height: 200px; }
+  .play .scene svg { max-height: 200px; }
+  .keypad { max-width: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 36 L15 12 L21 22 L26 15 L38 36 Z" fill="var(--rock)"/><path d="M15 12 L19 19 L16.5 18 L13.5 20 Z" fill="var(--snow)"/><circle cx="31" cy="9" r="4.5" fill="var(--sun)"/></svg>
+      <div><h1>Summit Math</h1><small>Grade 5 practice trail</small></div>
+    </div>
+    <div class="row">
+      <button class="iconbtn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+      <button class="iconbtn" id="homeBtn" type="button" hidden>Quit to base camp</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section id="home" class="home">
+    <div class="card hero">
+      <div class="label">Choose a route, then climb</div>
+      <h2>Ten questions.<br>One <em>summit.</em></h2>
+      <p>Each answer moves you one step up the trail. Get it right on the first try for a green step. Miss it and you get a hint and one more try.</p>
+      <div class="scene" id="homeScene"></div>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--pine)"></i>First try</span>
+        <span><i style="background:var(--sun)"></i>After a hint</span>
+        <span><i style="background:var(--berry)"></i>Missed</span>
+      </div>
+    </div>
+
+    <form class="card setup" id="setupForm">
+      <fieldset>
+        <legend class="label">1 · Skills to practice</legend>
+        <div class="skills" id="skillList"></div>
+        <div class="row"><button type="button" class="linkbtn" id="allSkills">Select all</button><button type="button" class="linkbtn" id="noSkills">Clear</button></div>
+      </fieldset>
+      <fieldset>
+        <legend class="label">2 · Difficulty</legend>
+        <div class="seg" id="levelSeg">
+          <button type="button" data-level="auto" aria-pressed="true"><b>Auto</b><span>Adjusts as you go</span></button>
+          <button type="button" data-level="1" aria-pressed="false"><b>Base camp</b><span>Warm-up</span></button>
+          <button type="button" data-level="2" aria-pressed="false"><b>Ridge</b><span>On grade level</span></button>
+          <button type="button" data-level="3" aria-pressed="false"><b>Peak</b><span>Challenge</span></button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="label">3 · Mode</legend>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="climb" aria-pressed="true"><b>Climb</b><span>10 questions, no timer</span></button>
+          <button type="button" data-mode="sprint" aria-pressed="false"><b>Sprint</b><span>As many as you can in 2 minutes</span></button>
+        </div>
+      </fieldset>
+      <div class="namefield">
+        <label class="label" for="playerName">Your name (optional, for the report)</label>
+        <input id="playerName" autocomplete="off" maxlength="30" placeholder="First name">
+      </div>
+      <div class="row">
+        <button type="submit" class="btn primary" id="startBtn">Start climbing</button>
+        <span class="best" id="bestLine"></span>
+      </div>
+      <p class="hintline" id="skillWarn" hidden>Pick at least one skill to start.</p>
+    </form>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="play" hidden>
+    <aside class="card trailpanel">
+      <div class="scene" id="playScene"></div>
+      <div class="timerbar" id="timerbar" hidden><i id="timerfill"></i></div>
+      <div class="stats">
+        <div class="stat"><div class="label" id="progLabel">Step</div><div class="v" id="sProg">1/10</div></div>
+        <div class="stat"><div class="label">Points</div><div class="v" id="sScore">0</div></div>
+        <div class="stat"><div class="label">Streak</div><div class="v" id="sStreak">0</div></div>
+      </div>
+    </aside>
+    <div class="card qcard" id="qcard">
+      <div class="qhead"><span class="tag" id="qSkill"></span><span class="lvl" id="qLevel"></span></div>
+      <div class="prompt" id="qPrompt"></div>
+      <div class="visual" id="qVisual" hidden></div>
+      <form class="answerrow" id="answerForm" autocomplete="off">
+        <label class="sr" for="answer">Your answer</label>
+        <input id="answer" type="text" spellcheck="false">
+      </form>
+      <div class="hintline" id="formatHint"></div>
+      <div class="choices" id="choices" hidden></div>
+      <div class="keypad" id="keypad" aria-label="Number keypad"></div>
+      <div id="feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="end" hidden>
+    <div class="card">
+      <div class="label" id="endEyebrow">Climb complete</div>
+      <h2 id="endTitle">You reached the summit!</h2>
+      <div class="bigstats">
+        <div class="stat"><div class="label">Points</div><div class="v" id="eScore">0</div></div>
+        <div class="stat"><div class="label">Correct</div><div class="v" id="eCorrect">0</div></div>
+        <div class="stat"><div class="label">Best streak</div><div class="v" id="eStreak">0</div></div>
+      </div>
+      <p id="endNote" class="best"></p>
+      <div class="scene" id="endScene"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="againBtn" type="button">Climb again</button>
+        <button class="btn ghost" id="changeBtn" type="button">Change route</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Trail report</h3>
+      <div class="tablewrap"><table><thead><tr><th>Skill</th><th>Tried</th><th>First try</th><th>Total correct</th></tr></thead><tbody id="skillTable"></tbody></table></div>
+      <div class="missed" id="missedWrap"></div>
+      <div style="margin-top:16px; display:grid; gap:8px">
+        <div class="row"><button class="btn" id="copyBtn" type="button">Copy report for teacher</button><span class="copied" id="copied" aria-live="polite"></span></div>
+        <textarea class="report" id="reportText" readonly hidden aria-label="Report text"></textarea>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ---------- Math helpers (exact fractions, no floating point errors) ---------- */
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
+function lcm(a, b) { return a / gcd(a, b) * b; }
+function R(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+const add = (a, b) => R(a.n * b.d + b.n * a.d, a.d * b.d);
+const sub = (a, b) => R(a.n * b.d - b.n * a.d, a.d * b.d);
+const mul = (a, b) => R(a.n * b.n, a.d * b.d);
+const div = (a, b) => R(a.n * b.d, a.d * b.n);
+const eq = (a, b) => a.n === b.n && a.d === b.d;
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const comma = n => n.toLocaleString("en-US");
+function dec(intVal, places) { return R(intVal, 10 ** places); }
+/* a decimal with exactly `pl` places (no trailing zero), e.g. decNZ(11, 99, 1) -> 4.7 */
+function decNZ(lo, hi, pl) { let v; do { v = ri(lo, hi); } while (v % 10 === 0); return R(v, 10 ** pl); }
+function places(r) { const s = decStr(r) || ""; return (s.split(".")[1] || "").length; }
+function intOf(r) { return r.n * (10 ** places(r) / r.d); }
+function fixed(r, pl) { const s = decStr(r); const [w, f = ""] = s.split("."); return pl ? w + "." + f.padEnd(pl, "0") : w; }
+
+/* decimal text for a fraction whose denominator divides a power of ten */
+function decStr(r) {
+  let k = 0, p = 1;
+  while (k < 8 && p % r.d !== 0) { k++; p *= 10; }
+  if (p % r.d !== 0) return null;
+  const neg = r.n < 0, v = Math.abs(r.n) * (p / r.d);
+  let s = String(v);
+  if (k > 0) { s = s.padStart(k + 1, "0"); s = s.slice(0, -k) + "." + s.slice(-k); }
+  const [w, f] = s.split(".");
+  return (neg ? "-" : "") + comma(Number(w)) + (f ? "." + f : "");
+}
+/* HTML for fractions; the hidden slash keeps text copies readable ("2/3") */
+function F(n, d) { return `<span class="frac"><span class="n">${n}</span><span class="sr">/</span><span class="d">${d}</span></span>`; }
+function M(w, n, d) { return `${w}&nbsp;${F(n, d)}`; }
+function fracHTML(r, mixed = true) {
+  if (r.d === 1) return comma(r.n);
+  if (mixed && Math.abs(r.n) > r.d) { const w = Math.trunc(r.n / r.d); return M(w, Math.abs(r.n % r.d), r.d); }
+  return F(r.n, r.d);
+}
+function fracText(r) {
+  if (r.d === 1) return String(r.n);
+  if (Math.abs(r.n) > r.d) { const w = Math.trunc(r.n / r.d); return `${r.n}/${r.d} (= ${w} ${Math.abs(r.n % r.d)}/${r.d})`; }
+  return `${r.n}/${r.d}`;
+}
+function mixedToR(w, n, d) { return R(w * d + n, d); }
+
+/* Parse what a student typed into an exact fraction. Accepts 12, 3.75, 3/4, 2 1/2, 1,250 */
+function parseNum(str) {
+  let s = String(str).trim().replace(/[−–]/g, "-").replace(/\s+/g, " ");
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+  let m;
+  if ((m = s.match(/^(-?)(\d+) (\d+)\/(\d+)$/))) { if (+m[4] === 0) return null; const r = mixedToR(+m[2], +m[3], +m[4]); return m[1] ? R(-r.n, r.d) : r; }
+  if ((m = s.match(/^(-?\d+)\/(\d+)$/))) { if (+m[2] === 0) return null; return R(+m[1], +m[2]); }
+  if ((m = s.match(/^(-?)(\d*)\.(\d+)$/)) || (m = s.match(/^(-?)(\d+)\.?()$/))) {
+    const whole = m[2] || "0", frac = m[3] || "";
+    const r = R(Number(whole + frac), 10 ** frac.length);
+    return m[1] ? R(-r.n, r.d) : r;
+  }
+  return null;
+}
+function parsePoint(str) {
+  const m = String(str).trim().match(/^\(?\s*(-?\d+)\s*[, ]\s*(-?\d+)\s*\)?$/);
+  return m ? { x: +m[1], y: +m[2] } : null;
+}
+
+/* ---------- Question generators, one per skill ---------- */
+const NAMES = ["Maya", "Diego", "Aisha", "Liam", "Mei", "Jamal", "Sofia", "Kai", "Priya", "Noah", "Zara", "Mateo", "Hana", "Eli", "Amara", "Leo"];
+const NUM_HINT = "Type a whole number or decimal.";
+const FRAC_HINT = "Type a fraction like 3/4, or a mixed number like 2 1/3 (use a space).";
+const num = (r, fmt = "auto") => ({ type: "num", value: r, fmt });
+
+const SKILLS = {
+  ordops: {
+    name: "Order of operations", std: "5.OA.1",
+    gen(level) {
+      let expr, val, steps;
+      if (level === 1) {
+        const t = ri(0, 2);
+        if (t === 0) { const a = ri(2, 20), b = ri(2, 9), c = ri(2, 9); expr = `${a} + ${b} × ${c}`; val = a + b * c; steps = [`Multiply first: ${b} × ${c} = ${b * c}`, `Then add: ${a} + ${b * c} = ${val}`]; }
+        else if (t === 1) { const a = ri(3, 9), b = ri(3, 9), c = ri(1, a * b - 1); expr = `${a} × ${b} − ${c}`; val = a * b - c; steps = [`Multiply first: ${a} × ${b} = ${a * b}`, `Then subtract: ${a * b} − ${c} = ${val}`]; }
+        else { const c = ri(2, 9), k = ri(2, 9), a = ri(k + 1, 30); expr = `${a} − ${c * k} ÷ ${c}`; val = a - k; steps = [`Divide first: ${c * k} ÷ ${c} = ${k}`, `Then subtract: ${a} − ${k} = ${val}`]; }
+      } else if (level === 2) {
+        const t = ri(0, 2);
+        if (t === 0) { const a = ri(2, 9), b = ri(2, 12), c = ri(2, 12); expr = `${a} × (${b} + ${c})`; val = a * (b + c); steps = [`Parentheses first: ${b} + ${c} = ${b + c}`, `Then multiply: ${a} × ${b + c} = ${val}`]; }
+        else if (t === 1) { const a = ri(2, 12), b = ri(2, 12), c = ri(2, 6), d = ri(1, Math.min(15, (a + b) * c - 1)); expr = `(${a} + ${b}) × ${c} − ${d}`; val = (a + b) * c - d; steps = [`Parentheses first: ${a} + ${b} = ${a + b}`, `Multiply: ${a + b} × ${c} = ${(a + b) * c}`, `Subtract: ${(a + b) * c} − ${d} = ${val}`]; }
+        else { const b = ri(6, 15), c = ri(1, b - 2), d = ri(2, 5), a = ri((b - c) * d + 1, (b - c) * d + 30); expr = `${a} − (${b} − ${c}) × ${d}`; val = a - (b - c) * d; steps = [`Parentheses first: ${b} − ${c} = ${b - c}`, `Multiply next: ${b - c} × ${d} = ${(b - c) * d}`, `Subtract last: ${a} − ${(b - c) * d} = ${val}`]; }
+      } else {
+        const t = ri(0, 2);
+        if (t === 0) { const a = ri(2, 8), b = ri(2, 12), c = ri(5, 15), d = ri(1, c - 1); expr = `${a} × [${b} + (${c} − ${d})]`; val = a * (b + c - d); steps = [`Innermost ( ) first: ${c} − ${d} = ${c - d}`, `Then the [ ]: ${b} + ${c - d} = ${b + c - d}`, `Multiply: ${a} × ${b + c - d} = ${val}`]; }
+        else if (t === 1) { const d = ri(2, 6), k = ri(2, 6), a = ri(1, 9), b = ri(2, 9), c = d * k; expr = `[(${a} + ${b}) × ${c}] ÷ ${d}`; val = (a + b) * k; steps = [`Parentheses first: ${a} + ${b} = ${a + b}`, `Then the [ ]: ${a + b} × ${c} = ${(a + b) * c}`, `Divide: ${(a + b) * c} ÷ ${d} = ${val}`]; }
+        else { const c = ri(1, 5), d = ri(1, 5), b = ri(c + d + 1, c + d + 9), a = ri(2, 6), e = ri(1, 25); expr = `{${a} × [${b} − (${c} + ${d})]} + ${e}`; val = a * (b - c - d) + e; steps = [`Innermost ( ) first: ${c} + ${d} = ${c + d}`, `Then the [ ]: ${b} − ${c + d} = ${b - c - d}`, `Then the { }: ${a} × ${b - c - d} = ${a * (b - c - d)}`, `Add: ${a * (b - c - d)} + ${e} = ${val}`]; }
+      }
+      return {
+        prompt: `Evaluate the expression.<span class="big">${expr}</span>`,
+        answer: num(R(val)), inputHint: NUM_HINT,
+        hint: level === 3 ? "Work from the inside out: ( ) first, then [ ], then { }." : "Parentheses first. Then multiply or divide, left to right. Add or subtract last.",
+        steps
+      };
+    }
+  },
+
+  powers10: {
+    name: "Powers of ten", std: "5.NBT.2",
+    gen(level) {
+      const p = level === 3 ? ri(2, 3) : ri(1, 3), pow = 10 ** p, times = Math.random() < 0.55;
+      let base, shown;
+      if (level === 1) { base = times ? R(ri(2, 99)) : R(ri(2, 99) * pow); }
+      else { base = dec(ri(11, 999), ri(1, 2)); }
+      const powText = level === 3 ? `10<sup>${p}</sup>` : comma(pow);
+      shown = decStr(base);
+      const ans = times ? mul(base, R(pow)) : div(base, R(pow));
+      const zeros = p === 1 ? "1 place" : `${p} places`;
+      const steps = [];
+      if (level === 3) steps.push(`10<sup>${p}</sup> means ${Array(p).fill("10").join(" × ")} = ${comma(pow)}`);
+      steps.push(times ? `Multiplying by ${comma(pow)} makes each digit worth ${comma(pow)} times as much, so every digit shifts ${zeros} to the left.` : `Dividing by ${comma(pow)} makes each digit worth 1/${comma(pow)} as much, so every digit shifts ${zeros} to the right.`);
+      steps.push(`${shown} ${times ? "×" : "÷"} ${comma(pow)} = ${decStr(ans)}`);
+      return {
+        prompt: `Solve.<span class="big">${shown} ${times ? "×" : "÷"} ${powText}</span>`,
+        answer: num(ans), inputHint: NUM_HINT,
+        hint: `${times ? "Multiplying" : "Dividing"} by ${comma(pow)} shifts every digit ${zeros} to the ${times ? "left (bigger)" : "right (smaller)"}. Count the zeros in ${comma(pow)}.`,
+        steps
+      };
+    }
+  },
+
+  compare: {
+    name: "Compare decimals", std: "5.NBT.3",
+    gen(level) {
+      const places = level === 1 ? 2 : 3;
+      const unit = 10 ** places;
+      const w = ri(0, level === 1 ? 9 : 20);
+      let a = w * unit + ri(1, unit - 1), b;
+      const t = Math.random();
+      if (t < 0.2) b = a;
+      else if (t < 0.55) { /* trap: fewer digits but bigger */ b = a + (Math.random() < 0.5 ? ri(1, 9) : -ri(1, 9)); if (b <= w * unit) b = a + 5; }
+      else b = w * unit + ri(1, unit - 1);
+      if (Math.random() < 0.3 && level > 1) b = w * unit + Math.floor((a % unit) / 10) * 10 + (Math.random() < 0.5 ? 10 : 0);
+      const ra = R(a, unit), rb = R(b, unit);
+      const fmt = (r, extraZero) => { let s = decStr(r); if (!s.includes(".")) s += ".0"; if (extraZero) s += "0"; return s; };
+      const sa = fmt(ra, eq(ra, rb) && Math.random() < 0.7);
+      let leftHTML = sa, leftText = sa;
+      if (level === 3 && Math.random() < 0.6) {
+        /* expanded form on the left */
+        const digits = String(a % unit).padStart(places, "0").split("").map(Number);
+        const parts = [];
+        if (w) parts.push(`${w} × 1`);
+        const unitsText = ["10", "100", "1000"];
+        digits.forEach((dg, i) => { if (dg) parts.push(`${dg} × ${F(1, unitsText[i])}`); });
+        leftHTML = parts.join(" + ");
+        leftText = leftHTML;
+      }
+      const sb = fmt(rb, false);
+      const cmp = ra.n * rb.d - rb.n * ra.d;
+      const correct = cmp > 0 ? ">" : cmp < 0 ? "<" : "=";
+      const pad = s => { const [i, f = ""] = s.split("."); return i + "." + f.padEnd(places, "0"); };
+      return {
+        prompt: `Choose &lt;, &gt;, or = to compare.<span class="big">${leftHTML} &nbsp;◻&nbsp; ${sb}</span>`,
+        answer: { type: "choice", choices: ["<", "=", ">"], correct }, inputHint: "",
+        hint: "Line up the decimal points. Add zeros so both numbers have the same number of decimal places, then compare digit by digit from the left.",
+        steps: [`Write both with ${places} decimal places: ${pad(decStr(ra))} and ${pad(decStr(rb))}`, `So ${leftText === sa ? sa : decStr(ra)} ${correct} ${sb}`]
+      };
+    }
+  },
+
+  rounding: {
+    name: "Round decimals", std: "5.NBT.4",
+    gen(level) {
+      const targets = [["whole number", 0], ["tenth", 1], ["hundredth", 2]];
+      const [tname, tp] = targets[level - 1];
+      const places = tp + 1 + (level === 1 ? 0 : ri(0, 1));
+      let v; do { v = ri(10 ** places, 99 * 10 ** places); } while (v % 10 === 0);
+      let vv = v;
+      if (Math.random() < 0.25) { /* make the deciding digit a 5 */ const s = 10 ** (places - tp - 1); vv = Math.floor(v / (s * 10)) * s * 10 + 5 * s; }
+      const r = R(vv, 10 ** places);
+      const scale = 10 ** (places - tp);
+      const rounded = R(Math.floor((vv + scale / 2) / scale), 10 ** tp);
+      const shown = decStr(r);
+      const decideDigit = Math.floor(vv / (scale / 10)) % 10;
+      return {
+        prompt: `Round to the nearest <u>${tname}</u>.<span class="big">${shown}</span>`,
+        answer: num(rounded), inputHint: NUM_HINT,
+        hint: `Find the ${tname === "whole number" ? "ones" : tname + "s"} place. Look at the digit just to its right: 5 or more rounds up, 4 or less stays.`,
+        steps: [`The digit to the right of the ${tname === "whole number" ? "ones" : tname + "s"} place is ${decideDigit}.`, decideDigit >= 5 ? `${decideDigit} is 5 or more, so round up.` : `${decideDigit} is less than 5, so keep the digit the same.`, `${shown} rounds to ${decStr(rounded)}`]
+      };
+    }
+  },
+
+  multiply: {
+    name: "Multi-digit multiply", std: "5.NBT.5",
+    gen(level) {
+      const a = level === 1 ? ri(12, 49) : level === 2 ? ri(102, 899) : ri(1005, 4999);
+      const b = level === 1 ? ri(11, 29) : ri(12, 79);
+      const tens = Math.floor(b / 10) * 10, ones = b % 10;
+      let prompt = `Multiply.<span class="big">${comma(a)} × ${b}</span>`;
+      if (level === 3 && Math.random() < 0.5) {
+        const n = pick(NAMES), thing = pick([["boxes", "pencils"], ["crates", "apples"], ["rolls", "stickers"], ["shelves", "books"]]);
+        prompt = `<span class="word">${n} orders ${b} ${thing[0]}. Each one holds ${comma(a)} ${thing[1]}. How many ${thing[1]} is that in all?</span>`;
+      }
+      return {
+        prompt, answer: num(R(a * b)), inputHint: NUM_HINT,
+        hint: `Break ${b} into ${tens} + ${ones}. Find ${comma(a)} × ${tens} and ${comma(a)} × ${ones}, then add.`,
+        steps: [`${comma(a)} × ${tens} = ${comma(a * tens)}`, ones ? `${comma(a)} × ${ones} = ${comma(a * ones)}` : `${comma(a)} × 0 = 0`, `${comma(a * tens)} + ${comma(a * ones)} = ${comma(a * b)}`]
+      };
+    }
+  },
+
+  divide: {
+    name: "Long division", std: "5.NBT.6",
+    gen(level) {
+      if (level === 3 && Math.random() < 0.45) {
+        const per = pick([24, 28, 32, 36, 45, 52]), people = ri(per * 5 + 1, per * 30);
+        const q = Math.ceil(people / per), n = pick(NAMES);
+        const rem = people % per;
+        return {
+          prompt: `<span class="word">${comma(people)} students are going on a field trip. Each bus holds ${per} students. What is the fewest number of buses needed?</span>`,
+          answer: num(R(q)), inputHint: NUM_HINT,
+          hint: `Divide ${comma(people)} by ${per}. If there is a remainder, those students still need a bus.`,
+          steps: [`${comma(people)} ÷ ${per} = ${Math.floor(people / per)} R ${rem}`, rem ? `The ${rem} leftover students need one more bus.` : "No students are left over.", `${q} buses`]
+        };
+      }
+      const d = level === 1 ? ri(3, 9) : ri(12, 48);
+      const q = level === 1 ? ri(21, 199) : level === 2 ? ri(12, 99) : ri(101, 299);
+      const n = d * q;
+      return {
+        prompt: `Divide.<span class="big">${comma(n)} ÷ ${d}</span>`,
+        answer: num(R(q)), inputHint: NUM_HINT,
+        hint: `Estimate first: about how many ${d}s fit in ${comma(n)}? Then check by multiplying your answer by ${d}.`,
+        steps: [`Think: ${d} × ? = ${comma(n)}`, `${d} × ${q} = ${comma(n)}`, `So ${comma(n)} ÷ ${d} = ${q}`]
+      };
+    }
+  },
+
+  decimals: {
+    name: "Decimal operations", std: "5.NBT.7",
+    gen(level) {
+      let a, b, op, ans, steps, hint, prompt;
+      if (level === 1) {
+        a = decNZ(11, 999, ri(1, 2)); b = decNZ(11, 999, ri(1, 2)); op = Math.random() < 0.5 ? "+" : "−";
+        if (op === "−" && a.n * b.d < b.n * a.d) [a, b] = [b, a];
+        if (op === "−" && eq(a, b)) op = "+";
+        ans = op === "+" ? add(a, b) : sub(a, b);
+        const pl = Math.max(places(a), places(b));
+        hint = "Line up the decimal points. Write zeros in empty places so both numbers have the same number of digits after the point.";
+        steps = [`Line up the decimal points: ${fixed(a, pl)} ${op} ${fixed(b, pl)}`, `${op === "+" ? "Add" : "Subtract"} each place value, starting from the right.`, `= ${decStr(ans)}`];
+      } else if (level === 2) {
+        if (Math.random() < 0.5) { a = decNZ(11, 99, 1); b = R(ri(2, 9)); }
+        else { a = Math.random() < 0.6 ? decNZ(1, 9, 1) : decNZ(11, 49, 1); b = decNZ(1, 9, 1); }
+        op = "×"; ans = mul(a, b);
+        const ia = intOf(a), ib = intOf(b), pl = places(a) + places(b);
+        hint = `Multiply as if there were no decimal points (${ia} × ${ib}). Then count the decimal places in both numbers.`;
+        steps = [`Ignore the decimal points: ${ia} × ${ib} = ${ia * ib}`, `There ${pl === 1 ? "is 1 decimal place" : "are " + pl + " decimal places"} in the problem, so the answer has ${pl === 1 ? "1 decimal place" : pl}.`, `= ${decStr(ans)}`];
+      } else if (Math.random() < 0.5) {
+        b = R(ri(2, 9)); ans = decNZ(11, 99, 1); a = mul(ans, b); op = "÷";
+        hint = "Divide like whole numbers and keep the decimal point in the same spot in the quotient.";
+        steps = [`Think: ${decStr(b)} × ? = ${decStr(a)}`, `${decStr(b)} × ${decStr(ans)} = ${decStr(a)}`, `So ${decStr(a)} ÷ ${decStr(b)} = ${decStr(ans)}`];
+      } else {
+        const per = pick([2, 4, 5, 10]); b = R(1, per); a = R(ri(2, 12)); ans = mul(a, R(per)); op = "÷";
+        hint = `How many groups of ${decStr(b)} fit into ${decStr(a)}? Start with how many ${decStr(b)}s make 1 whole.`;
+        steps = [`There are ${per} groups of ${decStr(b)} in 1 whole.`, `So in ${decStr(a)} wholes there are ${decStr(a)} × ${per} groups.`, `${decStr(a)} ÷ ${decStr(b)} = ${decStr(ans)}`];
+        if (Math.random() < 0.45) {
+          const n = pick(NAMES);
+          prompt = `<span class="word">${n} has ${decStr(a)} liters of juice and pours it into cups that each hold ${decStr(b)} liter. How many cups can ${n} fill?</span>`;
+        }
+      }
+      prompt = prompt || `Solve.<span class="big">${decStr(a)} ${op} ${decStr(b)}</span>`;
+      return { prompt, answer: num(ans), inputHint: NUM_HINT, hint, steps };
+    }
+  },
+
+  fracAdd: {
+    name: "Add & subtract fractions", std: "5.NF.1",
+    gen(level) {
+      let a, b, op = Math.random() < 0.55 ? "+" : "−", aHTML, bHTML, steps;
+      const mk = d => R(ri(1, d - 1), d);
+      if (level === 1) {
+        const d1 = pick([2, 3, 4, 5]), k = pick([2, 3]); const d2 = d1 * k;
+        a = mk(d1); b = mk(d2); while (a.d !== d1) a = mk(d1); while (b.d !== d2) b = R(ri(1, d2 - 1), d2);
+      } else {
+        const dens = [2, 3, 4, 5, 6, 8, 9, 10, 12];
+        let d1, d2; do { d1 = pick(dens); d2 = pick(dens); } while (d1 === d2 || lcm(d1, d2) > 24 || d1 % d2 === 0 || d2 % d1 === 0);
+        a = R(ri(1, d1 - 1), d1); b = R(ri(1, d2 - 1), d2);
+        while (a.d !== d1) a = R(ri(1, d1 - 1), d1);
+        while (b.d !== d2) b = R(ri(1, d2 - 1), d2);
+        if (level === 3) { a = add(a, R(ri(1, 4))); b = add(b, R(ri(1, 3))); }
+      }
+      if (op === "−" && a.n * b.d < b.n * a.d) [a, b] = [b, a];
+      if (op === "−" && eq(a, b)) op = "+";
+      const ans = op === "+" ? add(a, b) : sub(a, b);
+      const L = lcm(a.d, b.d);
+      const an = a.n * (L / a.d), bn = b.n * (L / b.d);
+      aHTML = fracHTML(a); bHTML = fracHTML(b);
+      const rawN = op === "+" ? an + bn : an - bn;
+      steps = [`A common denominator for ${a.d} and ${b.d} is ${L}.`, `Rewrite: ${F(an, L)} ${op} ${F(bn, L)}`, `${op === "+" ? "Add" : "Subtract"} the numerators: ${F(rawN, L)}`];
+      if (gcd(rawN, L) !== 1) steps.push(`Simplify: ${F(rawN, L)} = ${fracHTML(ans, false)}${ans.n > ans.d && ans.d !== 1 ? ` = ${fracHTML(ans)}` : ""}`);
+      else if (ans.n > ans.d) steps.push(`As a mixed number: ${fracHTML(ans)}`);
+      let prompt = `Solve.<span class="big">${aHTML} ${op} ${bHTML}</span>`;
+      if (level === 3 && Math.random() < 0.4) {
+        const n = pick(NAMES);
+        prompt = op === "+"
+          ? `<span class="word">${n} hiked ${aHTML} miles in the morning and ${bHTML} miles in the afternoon. How many miles did ${n} hike in all?</span>`
+          : `<span class="word">A trail is ${aHTML} miles long. ${n} has hiked ${bHTML} miles. How many miles are left?</span>`;
+      }
+      return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: `The denominators are different. Rename both fractions so they have the same denominator (try ${L}), then ${op === "+" ? "add" : "subtract"}.`, steps };
+    }
+  },
+
+  fracMul: {
+    name: "Multiply fractions", std: "5.NF.4",
+    gen(level) {
+      let a, b, prompt, steps;
+      if (level === 1) {
+        a = R(ri(2, 12)); const d = pick([2, 3, 4, 5, 6, 8]); b = R(ri(1, d - 1), d); while (b.d !== d) b = R(ri(1, d - 1), d);
+        const ans = mul(a, b);
+        steps = [`${a.n} × ${F(b.n, b.d)} means ${a.n} groups of ${F(b.n, b.d)}.`, `Multiply the whole number by the numerator: ${F(a.n * b.n, b.d)}`, `= ${fracHTML(ans, false)}${ans.d !== 1 && ans.n > ans.d ? " = " + fracHTML(ans) : ""}`];
+        prompt = `Solve.<span class="big">${a.n} × ${F(b.n, b.d)}</span>`;
+        return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: `Think of it as ${a.n} groups of ${F(b.n, b.d)}. Multiply ${a.n} by the numerator and keep the denominator.`, steps };
+      }
+      const dens = [2, 3, 4, 5, 6, 8, 10];
+      const mk = () => { const d = pick(dens); let f; do { f = R(ri(1, d - 1), d); } while (f.d !== d); return f; };
+      a = mk(); b = mk();
+      if (level === 3) a = add(a, R(ri(1, 3)));
+      const ans = mul(a, b);
+      const aShow = fracHTML(a), aImp = F(a.n, a.d);
+      steps = [];
+      if (level === 3) steps.push(`Rename the mixed number: ${aShow} = ${aImp}`);
+      steps.push(`Multiply numerators: ${a.n} × ${b.n} = ${a.n * b.n}. Multiply denominators: ${a.d} × ${b.d} = ${a.d * b.d}.`);
+      steps.push(`${F(a.n * b.n, a.d * b.d)}${(a.n * b.n !== ans.n) ? ` = ${fracHTML(ans, false)}` : ""}${ans.n > ans.d && ans.d !== 1 ? " = " + fracHTML(ans) : ""}`);
+      prompt = `Solve.<span class="big">${aShow} × ${F(b.n, b.d)}</span>`;
+      if (level === 3 && Math.random() < 0.45) {
+        prompt = `<span class="word">A garden bed is ${aShow} meters long and ${F(b.n, b.d)} meter wide. What is its area in square meters?</span>`;
+        steps.unshift("Area = length × width.");
+      }
+      return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: level === 3 ? "Turn the mixed number into a fraction first. Then multiply the numerators and multiply the denominators." : "Multiply the numerators. Multiply the denominators.", steps };
+    }
+  },
+
+  fracDiv: {
+    name: "Divide unit fractions", std: "5.NF.7",
+    gen(level) {
+      const u = ri(2, 8), w = ri(2, 9);
+      const kind = level === 1 ? 0 : level === 2 ? 1 : ri(0, 1);
+      let prompt, ans, steps, hint;
+      if (kind === 0) {
+        ans = R(1, u * w);
+        prompt = `Solve.<span class="big">${F(1, u)} ÷ ${w}</span>`;
+        hint = `Split ${F(1, u)} into ${w} equal parts. How big is each part?`;
+        steps = [`Dividing ${F(1, u)} into ${w} equal parts makes each part ${w} times smaller.`, `${F(1, u)} ÷ ${w} = ${F(1, u + " × " + w)} = ${F(1, u * w)}`, `Check: ${F(1, u * w)} × ${w} = ${F(w, u * w)} = ${F(1, u)}`];
+        if (level === 3) { const n = pick(NAMES); prompt = `<span class="word">${n} has ${F(1, u)} of a pizza left and shares it equally among ${w} friends. What fraction of the whole pizza does each person get?</span>`; }
+      } else {
+        ans = R(w * u);
+        prompt = `Solve.<span class="big">${w} ÷ ${F(1, u)}</span>`;
+        hint = `How many ${F(1, u)}-size pieces fit into 1 whole? Now how many fit into ${w} wholes?`;
+        steps = [`There are ${u} pieces of size ${F(1, u)} in 1 whole.`, `In ${w} wholes there are ${w} × ${u} pieces.`, `${w} ÷ ${F(1, u)} = ${w * u}`];
+        if (level === 3) { prompt = `<span class="word">A ribbon is ${w} feet long. It is cut into pieces that are each ${F(1, u)} foot long. How many pieces are there?</span>`; }
+      }
+      return { prompt, answer: num(ans), inputHint: kind === 0 ? FRAC_HINT : NUM_HINT, hint, steps };
+    }
+  },
+
+  volume: {
+    name: "Volume", std: "5.MD.5",
+    gen(level) {
+      const unit = pick(["cm", "in.", "ft", "m"]), cubic = `cubic ${{ cm: "centimeters", "in.": "inches", ft: "feet", m: "meters" }[unit]}`;
+      if (level === 1) {
+        const l = ri(2, 6), w = ri(2, 4), h = ri(2, 5);
+        return {
+          prompt: `This box is filled with unit cubes. What is its volume in ${cubic}?`,
+          visual: prismSVG(l, w, h, unit, true), answer: num(R(l * w * h)), inputHint: NUM_HINT,
+          hint: `Count the cubes in one layer (${l} × ${w}), then multiply by the number of layers (${h}).`,
+          steps: [`One layer has ${l} × ${w} = ${l * w} cubes.`, `There are ${h} layers.`, `${l * w} × ${h} = ${l * w * h} ${cubic}`]
+        };
+      }
+      if (level === 2) {
+        const l = ri(4, 15), w = ri(3, 10), h = ri(2, 12);
+        return {
+          prompt: `Find the volume of the rectangular prism.`,
+          visual: prismSVG(l, w, h, unit, false), answer: num(R(l * w * h)), inputHint: `${NUM_HINT} (Units are not needed.)`,
+          hint: "Volume = length × width × height.",
+          steps: [`V = ${l} × ${w} × ${h}`, `${l} × ${w} = ${l * w}`, `${l * w} × ${h} = ${comma(l * w * h)} ${cubic}`]
+        };
+      }
+      if (Math.random() < 0.5) {
+        const l = ri(4, 12), w = ri(2, 8), h = ri(2, 9), V = l * w * h;
+        return {
+          prompt: `The volume of this prism is ${comma(V)} ${cubic}. What is the missing height?`,
+          visual: prismSVG(l, w, "?", unit, false, h), answer: num(R(h)), inputHint: NUM_HINT,
+          hint: `First find the area of the base (${l} × ${w}). Then ask: what times that equals ${comma(V)}?`,
+          steps: [`Base area = ${l} × ${w} = ${l * w}`, `${l * w} × h = ${comma(V)}`, `h = ${comma(V)} ÷ ${l * w} = ${h} ${unit}`]
+        };
+      }
+      const a = [ri(3, 8), ri(2, 5), ri(2, 6)], b = [ri(2, 6), ri(2, 5), ri(2, 6)];
+      const va = a[0] * a[1] * a[2], vb = b[0] * b[1] * b[2];
+      return {
+        prompt: `<span class="word">A figure is made by joining two rectangular prisms that do not overlap. Prism A is ${a.join(" × ")} ${unit}. Prism B is ${b.join(" × ")} ${unit}. What is the total volume in ${cubic}?</span>`,
+        answer: num(R(va + vb)), inputHint: NUM_HINT,
+        hint: "Find the volume of each prism separately, then add them.",
+        steps: [`Prism A: ${a.join(" × ")} = ${va}`, `Prism B: ${b.join(" × ")} = ${vb}`, `Total: ${va} + ${vb} = ${va + vb} ${cubic}`]
+      };
+    }
+  },
+
+  coords: {
+    name: "Coordinate plane", std: "5.G.1–2",
+    gen(level) {
+      if (level === 1) {
+        const x = ri(1, 9), y = ri(1, 9); let label = pick(["A", "B", "P", "T"]);
+        return {
+          prompt: `What are the coordinates of point ${label}?`, visual: gridSVG([{ x, y, label }]),
+          answer: { type: "point", x, y }, inputHint: "Type x, then a comma, then y. Example: 3,5",
+          hint: "Start at 0. Count across first to get x, then count up to get y.",
+          steps: [`Go across ${x} on the x-axis.`, `Go up ${y} on the y-axis.`, `Point ${label} is at (${x}, ${y}).`]
+        };
+      }
+      if (level === 2) {
+        const x = ri(0, 6), y = ri(0, 6), dx = ri(1, 4), dy = ri(1, 4);
+        return {
+          prompt: `<span class="word">A hiker starts at camp (${x}, ${y}). The hiker walks ${dx} unit${dx > 1 ? "s" : ""} right and ${dy} unit${dy > 1 ? "s" : ""} up. Where does the hiker end up?</span>`,
+          visual: gridSVG([{ x, y, label: "Camp" }]),
+          answer: { type: "point", x: x + dx, y: y + dy }, inputHint: "Type x, then a comma, then y. Example: 3,5",
+          hint: "Moving right changes x. Moving up changes y.",
+          steps: [`Right ${dx}: x = ${x} + ${dx} = ${x + dx}`, `Up ${dy}: y = ${y} + ${dy} = ${y + dy}`, `The hiker ends at (${x + dx}, ${y + dy}).`]
+        };
+      }
+      const x1 = ri(1, 4), y1 = ri(1, 4), x2 = ri(x1 + 2, 9), y2 = ri(y1 + 2, 9);
+      const corners = shuffle([{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }]);
+      const missing = corners.pop();
+      const pts = corners.map((c, i) => ({ ...c, label: "ABC"[i] }));
+      return {
+        prompt: `Points A, B, and C are three corners of a rectangle. What are the coordinates of the fourth corner?`,
+        visual: gridSVG(pts), answer: { type: "point", x: missing.x, y: missing.y }, inputHint: "Type x, then a comma, then y. Example: 3,5",
+        hint: "A rectangle's sides go straight across and straight up. The missing corner shares its x with one point and its y with another.",
+        steps: [`The rectangle's x-values are ${x1} and ${x2}; its y-values are ${y1} and ${y2}.`, `Every corner uses one x and one y. The combination not shown yet is (${missing.x}, ${missing.y}).`]
+      };
+    }
+  }
+};
+
+/* ---------- Drawings ---------- */
+function prismSVG(l, w, h, unit, grid, realH) {
+  const hh = typeof h === "number" ? h : realH;
+  const dxu = 0.55, dyu = 0.4;
+  const s = Math.min(220 / (l + w * dxu), 150 / (hh + w * dyu), 40);
+  const ox = 64, oy = 18 + hh * s + w * dyu * s;
+  const P = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+  const bx = w * dxu * s, by = -w * dyu * s;
+  const BL = [ox, oy], BR = [ox + l * s, oy], TR = [ox + l * s, oy - hh * s], TL = [ox, oy - hh * s];
+  const plus = (p, k = 1) => [p[0] + bx * k, p[1] + by * k];
+  let g = "";
+  const face = (pts, cls) => `<polygon points="${pts.map(p => P(p[0], p[1])).join(" ")}" class="${cls}"/>`;
+  g += face([TL, TR, plus(TR), plus(TL)], "pf-top");
+  g += face([BR, TR, plus(TR), plus(BR)], "pf-side");
+  g += face([BL, BR, TR, TL], "pf-front");
+  if (grid) {
+    let lines = "";
+    for (let i = 1; i < l; i++) { lines += `M${P(ox + i * s, oy)}L${P(ox + i * s, oy - hh * s)}`; lines += `M${P(ox + i * s, oy - hh * s)}L${P(ox + i * s + bx, oy - hh * s + by)}`; }
+    for (let j = 1; j < hh; j++) { lines += `M${P(ox, oy - j * s)}L${P(ox + l * s, oy - j * s)}`; lines += `M${P(ox + l * s, oy - j * s)}L${P(ox + l * s + bx, oy - j * s + by)}`; }
+    for (let k = 1; k < w; k++) { const kx = bx * k / w, ky = by * k / w; lines += `M${P(TL[0] + kx, TL[1] + ky)}L${P(TR[0] + kx, TR[1] + ky)}`; lines += `M${P(BR[0] + kx, BR[1] + ky)}L${P(TR[0] + kx, TR[1] + ky)}`; }
+    g += `<path d="${lines}" class="pf-grid"/>`;
+  }
+  const W = ox + l * s + bx + 70, H = oy + 34;
+  g += `<text x="${ox + l * s / 2}" y="${oy + 24}" text-anchor="middle" class="pf-lab">${l} ${unit}</text>`;
+  g += `<text x="${ox - 8}" y="${oy - hh * s / 2 + 6}" text-anchor="end" class="pf-lab${typeof h === "number" ? "" : " q"}">${h}${typeof h === "number" ? " " + unit : ""}</text>`;
+  g += `<text x="${BR[0] + bx / 2 + 8}" y="${BR[1] + by / 2 + 14}" class="pf-lab">${w} ${unit}</text>`;
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${Math.min(W, 380).toFixed(0)}" role="img" aria-label="Rectangular prism, length ${l}, width ${w}, height ${h} ${unit}"><style>.pf-front{fill:var(--sun-soft);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}.pf-top{fill:var(--card);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}.pf-side{fill:var(--chip);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}.pf-grid{stroke:var(--ink);stroke-width:.8;opacity:.55;fill:none}.pf-lab{fill:var(--ink);font:700 15px var(--body)}.pf-lab.q{fill:var(--sun);font-size:22px}</style>${g}</svg>`;
+}
+function gridSVG(points) {
+  const n = 10, c = 26, o = 34, size = o + n * c + 20;
+  let g = "";
+  for (let i = 0; i <= n; i++) {
+    g += `<line x1="${o + i * c}" y1="${10}" x2="${o + i * c}" y2="${10 + n * c}" class="gl${i === 0 ? " ax" : ""}"/>`;
+    g += `<line x1="${o}" y1="${10 + i * c}" x2="${o + n * c}" y2="${10 + i * c}" class="gl${i === n ? " ax" : ""}"/>`;
+    g += `<text x="${o + i * c}" y="${10 + n * c + 18}" text-anchor="middle" class="gt">${i}</text>`;
+    if (i) g += `<text x="${o - 8}" y="${10 + (n - i) * c + 5}" text-anchor="end" class="gt">${i}</text>`;
+  }
+  g += `<text x="${o + n * c + 4}" y="${10 + n * c + 18}" class="gt b">x</text><text x="${o - 22}" y="14" class="gt b">y</text>`;
+  points.forEach(p => {
+    const px = o + p.x * c, py = 10 + (n - p.y) * c;
+    g += `<circle cx="${px}" cy="${py}" r="6" class="gp"/><text x="${px + 9}" y="${py - 8}" class="gt b lbl">${p.label}</text>`;
+  });
+  return `<svg viewBox="0 0 ${size} ${size}" width="${Math.min(size, 340)}" role="img" aria-label="Coordinate grid with ${points.map(p => p.label).join(", ")}"><style>.gl{stroke:var(--line);stroke-width:1}.gl.ax{stroke:var(--ink);stroke-width:2}.gt{fill:var(--muted);font:13px var(--body)}.gt.b{fill:var(--ink);font-weight:700}.gt.lbl{font-size:15px;paint-order:stroke;stroke:var(--card);stroke-width:4px}.gp{fill:var(--sun);stroke:var(--card);stroke-width:2}</style>${g}</svg>`;
+}
+
+/* Trail map: 10 switchback steps from the trailhead to the summit */
+const WAY = [[38, 205], [90, 196], [140, 186], [118, 168], [80, 160], [118, 134], [160, 116], [140, 100], [150, 78], [178, 58], [170, 33]];
+function sceneSVG(results, step, opts = {}) {
+  let segs = "";
+  results.forEach((r, i) => { if (i < 10) { const [a, b] = [WAY[i], WAY[i + 1]]; segs += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="t-seg ${r}"/>`; } });
+  const dots = WAY.slice(1, 10).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" class="t-dot"/>`).join("");
+  const pos = WAY[Math.min(step, 10)];
+  const summitFlag = `<line x1="170" y1="33" x2="170" y2="10" class="flag-pole"/><path d="M170 10 L190 15 L170 21 Z" class="flag"/>`;
+  const summits = opts.summits ? `<text x="10" y="24" style="fill:var(--ink);font:800 16px var(--display)">${opts.summits} summit${opts.summits > 1 ? "s" : ""}</text>` : "";
+  return `<svg viewBox="0 0 320 220" role="img" aria-label="Trail map: step ${step} of 10">
+    <circle cx="268" cy="58" r="22" class="m-sun"/>
+    <path d="M0 220 L0 150 L40 120 L70 135 L110 95 L135 110 L150 100 L230 60 L270 95 L320 80 L320 220 Z" class="m-far"/>
+    <path d="M0 220 L20 200 L70 150 L95 160 L170 28 L205 80 L230 70 L320 180 L320 220 Z" class="m-near"/>
+    <path d="M150 63 L170 28 L192 61 L182 57 L174 64 L163 57 Z" class="m-snow"/>
+    <polyline points="${WAY.map(p => p.join(",")).join(" ")}" class="t-path"/>
+    ${segs}${dots}${summitFlag}${summits}
+    <g class="climber" style="transform: translate(${pos[0]}px, ${pos[1]}px)"><circle r="8" class="body"/></g>
+  </svg>`;
+}
+
+/* ---------- Sound ---------- */
+let audioCtx = null, soundOn = true;
+function tone(freqs, dur = 0.12) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * dur;
+      o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+    });
+  } catch (e) { /* audio unavailable */ }
+}
+const sfx = { good: () => tone([660, 880]), hint: () => tone([440, 392]), bad: () => tone([330, 262], 0.16), win: () => tone([523, 659, 784, 1047], 0.14) };
+
+/* ---------- Storage (best scores only; optional) ---------- */
+function loadBest() { try { return JSON.parse(localStorage.getItem("summitMathBest") || "{}"); } catch (e) { return {}; } }
+function saveBest(b) { try { localStorage.setItem("summitMathBest", JSON.stringify(b)); } catch (e) { } }
+
+/* ---------- State ---------- */
+const $ = id => document.getElementById(id);
+const settings = { skills: new Set(["fracAdd", "decimals", "ordops", "volume"]), level: "auto", mode: "climb", name: "" };
+let game = null;
+const LEVEL_NAMES = { 1: "Base camp", 2: "Ridge", 3: "Peak" };
+const SPRINT_SECONDS = 120;
+const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+function show(id) {
+  ["home", "play", "end"].forEach(s => $(s).hidden = s !== id);
+  $("homeBtn").hidden = id !== "play";
+  window.scrollTo({ top: 0 });
+}
+
+/* Home setup */
+function renderSkills() {
+  $("skillList").innerHTML = Object.entries(SKILLS).map(([k, s]) =>
+    `<button type="button" class="skill" data-skill="${k}" aria-pressed="${settings.skills.has(k)}"><b>${s.name}</b><span>${s.std}</span></button>`).join("");
+}
+$("skillList").addEventListener("click", e => {
+  const b = e.target.closest(".skill"); if (!b) return;
+  const k = b.dataset.skill; settings.skills.has(k) ? settings.skills.delete(k) : settings.skills.add(k);
+  b.setAttribute("aria-pressed", settings.skills.has(k)); $("skillWarn").hidden = true;
+});
+$("allSkills").onclick = () => { Object.keys(SKILLS).forEach(k => settings.skills.add(k)); renderSkills(); };
+$("noSkills").onclick = () => { settings.skills.clear(); renderSkills(); };
+function segInit(id, key, attr) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    settings[key] = b.dataset[attr];
+    $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    renderBest();
+  });
+}
+segInit("levelSeg", "level", "level"); segInit("modeSeg", "mode", "mode");
+function renderBest() {
+  const b = loadBest()[settings.mode];
+  $("bestLine").textContent = b ? `Best ${settings.mode === "climb" ? "climb" : "sprint"} on this device: ${b} points` : "";
+}
+$("setupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!settings.skills.size) { $("skillWarn").hidden = false; return; }
+  settings.name = $("playerName").value.trim();
+  startGame();
+});
+$("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`; $("soundBtn").setAttribute("aria-pressed", soundOn); };
+$("homeBtn").onclick = () => { stopTimer(); show("home"); renderBest(); };
+$("againBtn").onclick = () => startGame();
+$("changeBtn").onclick = () => { show("home"); renderBest(); };
+
+/* Keypad */
+const KEYS = ["7", "8", "9", "⌫", "4", "5", "6", "/", "1", "2", "3", ",", "0", ".", "space", "Check"];
+$("keypad").innerHTML = KEYS.map(k => {
+  const label = k === "space" ? "space" : k === "⌫" ? "⌫" : k;
+  const aria = k === "⌫" ? ' aria-label="Delete"' : k === "/" ? ' aria-label="Fraction bar"' : k === "space" ? ' aria-label="Space, for mixed numbers"' : "";
+  const cls = k === "Check" ? "go" : (k === "space" ? "k-sm" : "");
+  return `<button type="button" data-k="${k}" class="${cls}"${aria}>${label}</button>`;
+}).join("");
+$("keypad").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = b.dataset.k, inp = $("answer");
+  if (k === "Check") { submitAnswer(); return; }
+  if (game && game.locked) return;
+  if (k === "⌫") inp.value = inp.value.slice(0, -1);
+  else inp.value += k === "space" ? " " : k;
+  inp.classList.remove("wrong");
+  if (!coarse) inp.focus();
+});
+if (coarse) $("answer").setAttribute("inputmode", "none");
+$("answerForm").addEventListener("submit", e => { e.preventDefault(); submitAnswer(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && game && game.locked && !$("play").hidden) {
+    const nb = $("nextBtn"); if (nb) { e.preventDefault(); nb.click(); }
+  }
+});
+
+/* ---------- Game flow ---------- */
+function startGame() {
+  game = {
+    mode: settings.mode, level: settings.level, skills: [...settings.skills], bag: [],
+    step: 0, score: 0, streak: 0, bestStreak: 0, results: [], history: [], summits: 0,
+    prevStep: 0, skillLevel: {}, skillRun: {}, timeLeft: SPRINT_SECONDS, timer: null, locked: false, lastPrompt: "", over: false
+  };
+  game.skills.forEach(k => { game.skillLevel[k] = settings.level === "auto" ? 1 : +settings.level; game.skillRun[k] = 0; });
+  show("play");
+  $("timerbar").hidden = game.mode !== "sprint";
+  $("progLabel").textContent = game.mode === "sprint" ? "Time" : "Step";
+  if (game.mode === "sprint") {
+    $("timerfill").style.width = "100%";
+    game.timer = setInterval(() => {
+      game.timeLeft--; $("timerfill").style.width = (game.timeLeft / SPRINT_SECONDS * 100) + "%"; updateStats();
+      if (game.timeLeft <= 0) { stopTimer(); endGame(); }
+    }, 1000);
+  }
+  nextQuestion();
+}
+function stopTimer() { if (game && game.timer) { clearInterval(game.timer); game.timer = null; } }
+
+function nextSkill() {
+  if (!game.bag.length) game.bag = shuffle(game.skills);
+  return game.bag.pop();
+}
+function nextQuestion() {
+  const key = nextSkill(), level = game.skillLevel[key];
+  let q, guard = 0;
+  do { q = SKILLS[key].gen(level); guard++; } while (q.prompt === game.lastPrompt && guard < 5);
+  game.lastPrompt = q.prompt;
+  game.current = { ...q, key, level, tries: 0, given: [] };
+  game.locked = false;
+  $("qSkill").textContent = `${SKILLS[key].name} · ${SKILLS[key].std}`;
+  $("qLevel").textContent = LEVEL_NAMES[level] + (game.level === "auto" ? " (auto)" : "");
+  $("qPrompt").innerHTML = q.prompt;
+  $("qVisual").hidden = !q.visual; $("qVisual").innerHTML = q.visual || "";
+  $("feedback").innerHTML = "";
+  const isChoice = q.answer.type === "choice";
+  $("answerForm").hidden = isChoice; $("keypad").hidden = isChoice; $("formatHint").hidden = isChoice;
+  $("choices").hidden = !isChoice;
+  $("formatHint").textContent = q.inputHint || "";
+  const inp = $("answer"); inp.value = ""; inp.disabled = false; inp.classList.remove("wrong");
+  if (isChoice) {
+    $("choices").innerHTML = q.answer.choices.map(c => `<button type="button" data-c="${c}" aria-label="${c === "<" ? "less than" : c === ">" ? "greater than" : "equal to"}">${c === "<" ? "&lt;" : c === ">" ? "&gt;" : "="}</button>`).join("");
+    $("choices").querySelectorAll("button").forEach(b => b.onclick = () => submitAnswer(b.dataset.c, b));
+  }
+  $("qcard").classList.remove("pop"); void $("qcard").offsetWidth; $("qcard").classList.add("pop");
+  updateStats(); renderScene();
+  if (!isChoice && !coarse) inp.focus();
+}
+
+function check(q, raw) {
+  const a = q.answer;
+  if (a.type === "choice") return { ok: raw === a.correct };
+  if (a.type === "point") {
+    const p = parsePoint(raw);
+    if (!p) return { invalid: "Type the point as x,y — for example 4,7." };
+    if (p.x === a.x && p.y === a.y) return { ok: true };
+    if (p.x === a.y && p.y === a.x) return { ok: false, note: "Close! You switched x and y. The first number is how far across; the second is how far up." };
+    return { ok: false };
+  }
+  const v = parseNum(raw);
+  if (!v) return { invalid: "That doesn't look like a number. Try something like 42, 3.5, 3/4, or 2 1/3." };
+  if (eq(v, a.value)) {
+    const m = raw.trim().match(/(\d+)\/(\d+)$/), simplest = !m || gcd(+m[1], +m[2]) === 1;
+    return { ok: true, note: simplest ? "" : `Tip: that's correct! In simplest form it's ${fracText(a.value)}.` };
+  }
+  return { ok: false };
+}
+function answerHTML(q) {
+  const a = q.answer;
+  if (a.type === "choice") return a.correct === "<" ? "&lt;" : a.correct === ">" ? "&gt;" : "=";
+  if (a.type === "point") return `(${a.x}, ${a.y})`;
+  const r = a.value;
+  if (r.d === 1) return comma(r.n);
+  const ds = decStr(r);
+  if (q.inputHint === NUM_HINT || (q.inputHint || "").startsWith(NUM_HINT)) return ds || fracHTML(r);
+  return r.n > r.d ? `${F(r.n, r.d)} = ${fracHTML(r)}` : F(r.n, r.d);
+}
+const plain = html => { const d = document.createElement("div"); d.innerHTML = html.replace(/<span class="big">/g, " ").replace(/<sup>/g, "^"); return d.textContent.replace(/ /g, " ").replace(/\s+/g, " ").trim(); };
+
+function submitAnswer(choice, btn) {
+  if (!game || game.locked || game.over) return;
+  const q = game.current, raw = choice !== undefined ? choice : $("answer").value;
+  if (choice === undefined && !raw.trim()) { $("answer").focus(); return; }
+  const res = check(q, raw);
+  if (res.invalid) { $("feedback").innerHTML = `<div class="feedback hint"><p style="margin:0">${res.invalid}</p></div>`; return; }
+  q.tries++; q.given.push(raw);
+  if (res.ok) {
+    const first = q.tries === 1;
+    let pts = first ? 10 : 5;
+    game.streak = first ? game.streak + 1 : 0;
+    game.bestStreak = Math.max(game.bestStreak, game.streak);
+    const bonus = first && game.streak >= 3 ? 5 : 0; pts += bonus;
+    game.score += pts;
+    finishQuestion(first ? "good" : "ok");
+    sfx.good();
+    $("feedback").innerHTML = `<div class="feedback good"><h3>${first ? pick(["Correct!", "Nice work!", "Right on!", "You got it!"]) : "Correct on the second try!"} +${pts}${bonus ? " (streak bonus)" : ""}</h3>${res.note ? `<p style="margin:0">${res.note}</p>` : ""}<details><summary>See the steps</summary><ol>${q.steps.map(s => `<li>${s}</li>`).join("")}</ol></details>${nextBtn()}</div>`;
+    wireNext();
+  } else if (q.tries === 1) {
+    sfx.hint(); game.streak = 0;
+    if (btn) { btn.classList.add("wrong"); btn.disabled = true; }
+    else { const inp = $("answer"); inp.classList.remove("wrong"); void inp.offsetWidth; inp.classList.add("wrong"); inp.select(); }
+    $("feedback").innerHTML = `<div class="feedback hint"><h3>Not yet. Here's a hint.</h3><p style="margin:0">${res.note || q.hint}</p><p style="margin:0" class="best">You have one more try.</p></div>`;
+    updateStats();
+  } else {
+    sfx.bad(); game.streak = 0;
+    finishQuestion("miss");
+    $("feedback").innerHTML = `<div class="feedback bad"><h3>The answer is ${answerHTML(q)}</h3><ol>${q.steps.map(s => `<li>${s}</li>`).join("")}</ol>${nextBtn()}</div>`;
+    wireNext();
+  }
+}
+function nextBtn() { return `<div><button type="button" class="btn primary" id="nextBtn">${game.mode === "climb" && game.step >= 10 ? "See my summit" : "Next question"}</button></div>`; }
+
+function finishQuestion(result) {
+  const q = game.current;
+  game.locked = true;
+  $("answer").disabled = true;
+  $("choices").querySelectorAll("button").forEach(b => b.disabled = true);
+  game.history.push({ key: q.key, level: q.level, result, prompt: plain(q.prompt), answer: plain(answerHTML(q)), given: q.given.slice(), visualNote: q.answer.type === "point" && q.visual ? "(see grid)" : "" });
+  game.prevStep = game.step;
+  if (game.mode === "climb") { game.results.push(result); game.step++; }
+  else if (result !== "miss") { game.results.push(result); game.step++; if (game.step === 10) game.summits++; }
+  /* auto difficulty */
+  if (game.level === "auto") {
+    const k = q.key;
+    if (result === "good") { game.skillRun[k] = Math.max(0, game.skillRun[k]) + 1; if (game.skillRun[k] >= 2 && game.skillLevel[k] < 3) { game.skillLevel[k]++; game.skillRun[k] = 0; } }
+    else if (result === "miss") { game.skillRun[k] = Math.min(0, game.skillRun[k]) - 1; if (game.skillRun[k] <= -1 && game.skillLevel[k] > 1) { game.skillLevel[k]--; game.skillRun[k] = 0; } }
+    else game.skillRun[k] = 0;
+  }
+  updateStats(); renderScene(true);
+}
+/* call after the feedback (which holds #nextBtn) is on screen */
+function wireNext() {
+  const b = $("nextBtn"); if (!b) return;
+  const g = game;
+  b.onclick = () => {
+    if (game !== g || !g.locked || g.over) return;
+    if (g.mode === "climb" && g.step >= 10) endGame();
+    else {
+      if (g.mode === "sprint" && g.step >= 10) { g.step = 0; g.prevStep = 0; g.results = []; }
+      nextQuestion();
+    }
+  };
+  b.focus();
+}
+
+function updateStats() {
+  if (!game) return;
+  $("sProg").textContent = game.mode === "sprint" ? `${Math.floor(game.timeLeft / 60)}:${String(game.timeLeft % 60).padStart(2, "0")}` : `${Math.min(game.step + (game.locked ? 0 : 1), 10)}/10`;
+  $("sScore").textContent = game.score;
+  $("sStreak").textContent = game.streak;
+  $("sStreak").classList.toggle("hot", game.streak >= 3);
+}
+function renderScene(animate) {
+  const from = animate ? game.prevStep : game.step;
+  $("playScene").innerHTML = sceneSVG(game.results.slice(-10), from, { summits: game.mode === "sprint" ? game.summits : 0 });
+  if (animate && from !== game.step) {
+    const c = $("playScene").querySelector(".climber"), to = WAY[Math.min(game.step, 10)];
+    requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `translate(${to[0]}px, ${to[1]}px)`; }));
+  }
+}
+
+function endGame() {
+  if (game.over) return;
+  game.over = true; game.locked = true; stopTimer();
+  const h = game.history, correct = h.filter(x => x.result !== "miss").length, first = h.filter(x => x.result === "good").length;
+  const best = loadBest(), prev = best[game.mode] || 0, isBest = game.score > prev;
+  if (isBest) { best[game.mode] = game.score; saveBest(best); }
+  $("endEyebrow").textContent = game.mode === "climb" ? "Climb complete" : "Sprint complete";
+  const pct = h.length ? correct / h.length : 0;
+  $("endTitle").textContent = game.mode === "climb"
+    ? (pct >= 0.9 ? "You reached the summit!" : pct >= 0.6 ? "Summit reached. Strong climb!" : "You made it to the top. Keep training!")
+    : `${correct} correct in ${SPRINT_SECONDS / 60} minutes!`;
+  $("eScore").textContent = game.score; $("eCorrect").textContent = `${correct}/${h.length}`; $("eStreak").textContent = game.bestStreak;
+  $("endNote").textContent = (isBest && h.length ? "New best score on this device! " : prev ? `Your best on this device: ${prev}. ` : "") + `${first} of ${h.length} right on the first try.`;
+  $("endScene").innerHTML = sceneSVG(game.mode === "climb" ? game.results : game.results.slice(-10), game.mode === "climb" ? 10 : game.step, { summits: game.mode === "sprint" ? game.summits : 0 });
+  const per = {};
+  h.forEach(x => { per[x.key] = per[x.key] || { n: 0, f: 0, c: 0 }; per[x.key].n++; if (x.result === "good") per[x.key].f++; if (x.result !== "miss") per[x.key].c++; });
+  $("skillTable").innerHTML = Object.entries(per).map(([k, v]) => `<tr><td>${SKILLS[k].name} <span class="best">${SKILLS[k].std}</span></td><td>${v.n}</td><td>${v.f}</td><td>${v.c}</td></tr>`).join("") || `<tr><td colspan="4">No questions answered.</td></tr>`;
+  const missed = h.filter(x => x.result !== "good");
+  $("missedWrap").innerHTML = missed.length
+    ? `<div class="label" style="margin-top:12px">Review these</div><ul>${missed.map(x => `<li><div>${escapeHTML(x.prompt)} ${x.visualNote}</div><div><span class="ans">Answer: ${escapeHTML(x.answer)}</span> · <span class="yours">You tried: ${x.given.map(escapeHTML).join(", ")}</span></div></li>`).join("")}</ul>`
+    : `<p class="best">Every answer was right on the first try. Try a harder level next time!</p>`;
+  $("reportText").hidden = true; $("copied").textContent = "";
+  show("end");
+  if (h.length) sfx.win();
+}
+function escapeHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function reportText() {
+  const h = game.history, correct = h.filter(x => x.result !== "miss").length, first = h.filter(x => x.result === "good").length;
+  const lines = [
+    `Summit Math report${settings.name ? " — " + settings.name : ""}`,
+    `Date: ${new Date().toLocaleString()}`,
+    `Mode: ${game.mode === "climb" ? "Climb (10 questions)" : "Sprint (2 minutes)"} · Difficulty: ${game.level === "auto" ? "Auto" : LEVEL_NAMES[game.level]}`,
+    `Score: ${game.score} points · ${correct}/${h.length} correct · ${first} on first try · best streak ${game.bestStreak}`,
+    "", "By skill:"
+  ];
+  const per = {};
+  h.forEach(x => { per[x.key] = per[x.key] || { n: 0, f: 0, c: 0 }; per[x.key].n++; if (x.result === "good") per[x.key].f++; if (x.result !== "miss") per[x.key].c++; });
+  Object.entries(per).forEach(([k, v]) => lines.push(`  ${SKILLS[k].name} (${SKILLS[k].std}): ${v.c}/${v.n} correct, ${v.f} first try`));
+  const missed = h.filter(x => x.result !== "good");
+  if (missed.length) { lines.push("", "Needed a hint or missed:"); missed.forEach((x, i) => lines.push(`  ${i + 1}. ${x.prompt} ${x.visualNote} → answer ${x.answer}; tried ${x.given.join(", ")}`)); }
+  return lines.join("\n");
+}
+$("copyBtn").onclick = () => {
+  const text = reportText(), ta = $("reportText");
+  ta.value = text;
+  const fallback = () => { ta.hidden = false; ta.focus(); ta.select(); $("copied").textContent = "Select all and copy the text below."; };
+  try {
+    navigator.clipboard.writeText(text).then(() => { $("copied").textContent = "Copied! Paste it into an email, chat, or doc."; ta.hidden = false; }, fallback);
+  } catch (e) { fallback(); }
+};
+
+/* Initial render */
+renderSkills(); renderBest();
+$("homeScene").innerHTML = sceneSVG(["good", "good", "ok", "good", "good", "miss", "good"], 7);
+</script>
+<!--ARTIFACT-END-->
+</html>
