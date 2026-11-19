@@ -47,6 +47,15 @@ Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick s
 - **No classification hierarchies** (such as "every square is a rectangle"). Ohio places hierarchies in high school. Grade 5 questions ask about commonalities and differences.
 - **Remainders are included** in 5.NBT.6 because the model curriculum asks students to decide whether a remainder is left alone, discarded, or forces the quotient to increase.
 
+## Progress, goals, and fixing misses
+
+- **Summit map:** each of the 19 skills is a mountain with three flags (Base camp, Ridge, Peak). A student earns a flag by getting **4 of their last 5** questions at that level right on the first try. Earning a higher flag also fills in the ones below it, and flags are never taken away. The map also shows a growth chart of first-try correct answers across recent climbs, with each goal marked.
+- **Auto difficulty picks up where the student left off:** each skill starts at the level just above the student's highest flag.
+- **Goal before every round:** students choose how many they'll get right on the first try (or correct, in Sprint). The suggestion is one more than last time. A goal meter shows progress during the climb, and the end screen compares the result to the goal and to the last climb.
+- **Fix my misses:** any question that needed a hint or was missed goes on the student's fix list (up to 30). A fix-it round serves a new version of each one at the same skill and level. A first-try correct answer marks it "Fixed it!" and removes it from the list.
+- **Profiles on shared devices:** progress is saved in the browser under the name the student types, so several students can share one Chromebook. Nothing is sent anywhere. Clearing browser data, or switching browsers or devices, starts a fresh map.
+- The teacher report now includes the goal, new flags, misses fixed, and the student's flag total.
+
 ## How it works
 
 - **Modes:** *Climb* (10 questions, untimed) or *Sprint* (2 minutes). Note: the model curriculum says "fluency does not imply timed tests," so Climb is the default. Sprint is optional.
