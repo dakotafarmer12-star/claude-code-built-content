@@ -86,6 +86,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 .setup { display: grid; gap: 20px; }
 .setup fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
 .setup legend { padding: 0; margin-bottom: 8px; }
+.skillgroups { display: grid; gap: 14px; }
+.skillgroup { display: grid; gap: 6px; }
+.grouphead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .85rem; font-weight: 700; }
+.grouphead .linkbtn { font-size: .8rem; }
 .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .skill { text-align: left; border: 1.5px solid var(--line); background: var(--chip); border-radius: 12px; padding: 9px 12px; display: grid; gap: 1px; }
 .skill b { font-size: .98rem; }
@@ -136,6 +140,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 .keypad .k-sm { font-size: .95rem; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
 .choices button { font-family: var(--display); font-size: 2.2rem; font-weight: 800; border: 2px solid var(--line); background: var(--chip); border-radius: 14px; padding: 10px; }
+.choices.words { grid-template-columns: 1fr; }
+.choices.words button { font-family: var(--body); font-size: 1.08rem; font-weight: 700; text-align: left; padding: 12px 16px; }
+.ptable { border-collapse: collapse; font-size: .95rem; }
+.ptable th, .ptable td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
+.ptable tbody th { text-align: left; font-size: .85rem; text-transform: none; letter-spacing: 0; color: var(--ink); }
 .choices button.wrong { border-color: var(--berry); background: var(--berry-soft); }
 .choices button:disabled { opacity: .55; cursor: default; }
 .feedback { border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; }
@@ -203,7 +212,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 36 L15 12 L21 22 L26 15 L38 36 Z" fill="var(--rock)"/><path d="M15 12 L19 19 L16.5 18 L13.5 20 Z" fill="var(--snow)"/><circle cx="31" cy="9" r="4.5" fill="var(--sun)"/></svg>
-      <div><h1>Summit Math</h1><small>Grade 5 practice trail</small></div>
+      <div><h1>Summit Math</h1><small>Ohio Grade 5 math practice</small></div>
     </div>
     <div class="row">
       <button class="iconbtn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
@@ -228,7 +237,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
     <form class="card setup" id="setupForm">
       <fieldset>
         <legend class="label">1 · Skills to practice</legend>
-        <div class="skills" id="skillList"></div>
+        <div id="skillList" class="skillgroups"></div>
         <div class="row"><button type="button" class="linkbtn" id="allSkills">Select all</button><button type="button" class="linkbtn" id="noSkills">Clear</button></div>
       </fieldset>
       <fieldset>
@@ -364,7 +373,7 @@ function mixedToR(w, n, d) { return R(w * d + n, d); }
 
 /* Parse what a student typed into an exact fraction. Accepts 12, 3.75, 3/4, 2 1/2, 1,250 */
 function parseNum(str) {
-  let s = String(str).trim().replace(/[−–]/g, "-").replace(/\s+/g, " ");
+  let s = String(str).trim().replace(/[−–]/g, "-").replace(/\s+/g, " ").replace(/^\$\s*/, "");
   if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
   let m;
   if ((m = s.match(/^(-?)(\d+) (\d+)\/(\d+)$/))) { if (+m[4] === 0) return null; const r = mixedToR(+m[2], +m[3], +m[4]); return m[1] ? R(-r.n, r.d) : r; }
@@ -381,133 +390,314 @@ function parsePoint(str) {
   return m ? { x: +m[1], y: +m[2] } : null;
 }
 
-/* ---------- Question generators, one per skill ---------- */
+/* ---------- Question generators, aligned to Ohio's Learning Standards (2017) and
+   Ohio's Model Curriculum, Grade 5 Mathematics. Scope notes from the model curriculum
+   are written next to each skill so teachers can audit them. ---------- */
 const NAMES = ["Maya", "Diego", "Aisha", "Liam", "Mei", "Jamal", "Sofia", "Kai", "Priya", "Noah", "Zara", "Mateo", "Hana", "Eli", "Amara", "Leo"];
 const NUM_HINT = "Type a whole number or decimal.";
-const FRAC_HINT = "Type a fraction like 3/4, or a mixed number like 2 1/3 (use a space).";
-const num = (r, fmt = "auto") => ({ type: "num", value: r, fmt });
+const FRAC_HINT = "Type a fraction like 3/4 or a mixed number like 2 1/3 (use a space). You don't need to simplify.";
+const PT_HINT = "Type x, then a comma, then y. Example: 3,5";
+const num = r => ({ type: "num", value: r });
+const choice = (correct, wrong, keepOrder) => ({ type: "choice", choices: keepOrder ? [correct, ...wrong] : shuffle([correct, ...wrong]), correct });
+const fixedChoice = (choices, correct) => ({ type: "choice", choices, correct });
+const frT = r => r.d === 1 ? String(r.n) : (r.n > r.d ? `${Math.trunc(r.n / r.d)} ${r.n % r.d}/${r.d}` : `${r.n}/${r.d}`);
+
+function words(n) {
+  const o = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+  const t = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  if (n < 20) return o[n];
+  if (n < 100) return t[Math.floor(n / 10)] + (n % 10 ? "-" + o[n % 10] : "");
+  if (n < 1000) return o[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + words(n % 100) : "");
+  return words(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + words(n % 1000) : "");
+}
+function decWords(whole, k, p) {
+  const unit = ["tenth", "hundredth", "thousandth"][p - 1] + (k === 1 ? "" : "s");
+  return (whole ? words(whole) + " and " : "") + words(k) + " " + unit;
+}
+const PLACE = { 6: "millions", 5: "hundred thousands", 4: "ten thousands", 3: "thousands", 2: "hundreds", 1: "tens", 0: "ones", "-1": "tenths", "-2": "hundredths", "-3": "thousandths" };
+const PLACE_ONE = { 6: "million", 5: "hundred thousand", 4: "ten thousand", 3: "thousand", 2: "hundred", 1: "ten", 0: "whole number", "-1": "tenth", "-2": "hundredth" };
+const placeVal = p => p >= 0 ? R(10 ** p) : R(1, 10 ** -p);
+const placeValHTML = p => p >= 0 ? comma(10 ** p) : `(${F(1, 10 ** -p)})`;
 
 const SKILLS = {
-  ordops: {
-    name: "Order of operations", std: "5.OA.1",
+  /* 5.OA.1–2. Model curriculum: work with 5.OA.1 is exploratory; no nested expressions; no more
+     complex than (8 + 27) + 2 or (6 × 30) + (6 × 7); no formal order of operations; numbers need
+     not always be whole. 5.OA.2: write expressions from words and interpret without evaluating. */
+  expressions: {
+    name: "Parentheses & expressions", std: "5.OA.1–2",
     gen(level) {
-      let expr, val, steps;
-      if (level === 1) {
-        const t = ri(0, 2);
-        if (t === 0) { const a = ri(2, 20), b = ri(2, 9), c = ri(2, 9); expr = `${a} + ${b} × ${c}`; val = a + b * c; steps = [`Multiply first: ${b} × ${c} = ${b * c}`, `Then add: ${a} + ${b * c} = ${val}`]; }
-        else if (t === 1) { const a = ri(3, 9), b = ri(3, 9), c = ri(1, a * b - 1); expr = `${a} × ${b} − ${c}`; val = a * b - c; steps = [`Multiply first: ${a} × ${b} = ${a * b}`, `Then subtract: ${a * b} − ${c} = ${val}`]; }
-        else { const c = ri(2, 9), k = ri(2, 9), a = ri(k + 1, 30); expr = `${a} − ${c * k} ÷ ${c}`; val = a - k; steps = [`Divide first: ${c * k} ÷ ${c} = ${k}`, `Then subtract: ${a} − ${k} = ${val}`]; }
-      } else if (level === 2) {
-        const t = ri(0, 2);
-        if (t === 0) { const a = ri(2, 9), b = ri(2, 12), c = ri(2, 12); expr = `${a} × (${b} + ${c})`; val = a * (b + c); steps = [`Parentheses first: ${b} + ${c} = ${b + c}`, `Then multiply: ${a} × ${b + c} = ${val}`]; }
-        else if (t === 1) { const a = ri(2, 12), b = ri(2, 12), c = ri(2, 6), d = ri(1, Math.min(15, (a + b) * c - 1)); expr = `(${a} + ${b}) × ${c} − ${d}`; val = (a + b) * c - d; steps = [`Parentheses first: ${a} + ${b} = ${a + b}`, `Multiply: ${a + b} × ${c} = ${(a + b) * c}`, `Subtract: ${(a + b) * c} − ${d} = ${val}`]; }
-        else { const b = ri(6, 15), c = ri(1, b - 2), d = ri(2, 5), a = ri((b - c) * d + 1, (b - c) * d + 30); expr = `${a} − (${b} − ${c}) × ${d}`; val = a - (b - c) * d; steps = [`Parentheses first: ${b} − ${c} = ${b - c}`, `Multiply next: ${b - c} × ${d} = ${(b - c) * d}`, `Subtract last: ${a} − ${(b - c) * d} = ${val}`]; }
-      } else {
-        const t = ri(0, 2);
-        if (t === 0) { const a = ri(2, 8), b = ri(2, 12), c = ri(5, 15), d = ri(1, c - 1); expr = `${a} × [${b} + (${c} − ${d})]`; val = a * (b + c - d); steps = [`Innermost ( ) first: ${c} − ${d} = ${c - d}`, `Then the [ ]: ${b} + ${c - d} = ${b + c - d}`, `Multiply: ${a} × ${b + c - d} = ${val}`]; }
-        else if (t === 1) { const d = ri(2, 6), k = ri(2, 6), a = ri(1, 9), b = ri(2, 9), c = d * k; expr = `[(${a} + ${b}) × ${c}] ÷ ${d}`; val = (a + b) * k; steps = [`Parentheses first: ${a} + ${b} = ${a + b}`, `Then the [ ]: ${a + b} × ${c} = ${(a + b) * c}`, `Divide: ${(a + b) * c} ÷ ${d} = ${val}`]; }
-        else { const c = ri(1, 5), d = ri(1, 5), b = ri(c + d + 1, c + d + 9), a = ri(2, 6), e = ri(1, 25); expr = `{${a} × [${b} − (${c} + ${d})]} + ${e}`; val = a * (b - c - d) + e; steps = [`Innermost ( ) first: ${c} + ${d} = ${c + d}`, `Then the [ ]: ${b} − ${c + d} = ${b - c - d}`, `Then the { }: ${a} × ${b - c - d} = ${a * (b - c - d)}`, `Add: ${a * (b - c - d)} + ${e} = ${val}`]; }
+      const roll = Math.random();
+      const evaluate = () => {
+        let expr, val, steps;
+        const t = level === 1 ? ri(0, 2) : level === 2 ? ri(3, 5) : ri(6, 7);
+        if (t === 0) { const a = ri(2, 12), b = ri(2, 12), c = ri(2, 9); expr = `(${a} + ${b}) × ${c}`; val = R((a + b) * c); steps = [`Parentheses first: ${a} + ${b} = ${a + b}`, `Then ${a + b} × ${c} = ${(a + b) * c}`]; }
+        else if (t === 1) { const b = ri(6, 15), c = ri(1, b - 1), a = ri(2, 9); expr = `${a} × (${b} − ${c})`; val = R(a * (b - c)); steps = [`Parentheses first: ${b} − ${c} = ${b - c}`, `Then ${a} × ${b - c} = ${a * (b - c)}`]; }
+        else if (t === 2) { const a = ri(5, 40), b = ri(5, 40), c = ri(1, 9); expr = `(${a} + ${b}) + ${c}`; val = R(a + b + c); steps = [`Parentheses first: ${a} + ${b} = ${a + b}`, `Then ${a + b} + ${c} = ${a + b + c}`]; }
+        else if (t === 3) { const a = ri(2, 9), b = pick([20, 30, 40, 50]), c = ri(2, 9); expr = `(${a} × ${b}) + (${a} × ${c})`; val = R(a * (b + c)); steps = [`First set of parentheses: ${a} × ${b} = ${a * b}`, `Second set: ${a} × ${c} = ${a * c}`, `Add: ${a * b} + ${a * c} = ${a * (b + c)}`, `Notice this is the same as ${a} × ${b + c}.`]; }
+        else if (t === 4) { const c = ri(2, 9), k = ri(2, 12), a = ri(1, c * k - 1), b = c * k - a; expr = `(${a} + ${b}) ÷ ${c}`; val = R(k); steps = [`Parentheses first: ${a} + ${b} = ${a + b}`, `Then ${a + b} ÷ ${c} = ${k}`]; }
+        else if (t === 5) { const a = ri(4, 9), b = ri(4, 9), c = ri(2, 6), d = ri(1, Math.min(9, Math.floor((a * b - 1) / c))); expr = `(${a} × ${b}) − (${c} × ${d})`; val = R(a * b - c * d); steps = [`First set: ${a} × ${b} = ${a * b}`, `Second set: ${c} × ${d} = ${c * d}`, `Subtract: ${a * b} − ${c * d} = ${a * b - c * d}`]; }
+        else if (t === 6) { const x = dec(ri(1, 9) * 10 + 5, 1), y = dec(ri(1, 4) * 10 + 5, 1), c = ri(2, 6); const s = add(x, y); expr = `(${decStr(x)} + ${decStr(y)}) × ${c}`; val = mul(s, R(c)); steps = [`Parentheses first: ${decStr(x)} + ${decStr(y)} = ${decStr(s)}`, `Then ${decStr(s)} × ${c} = ${decStr(val)}`]; }
+        else { const a = ri(3, 9), b = ri(3, 9), c = dec(ri(1, 9), 1); expr = `(${a} × ${b}) + ${decStr(c)}`; val = add(R(a * b), c); steps = [`Parentheses first: ${a} × ${b} = ${a * b}`, `Then ${a * b} + ${decStr(c)} = ${decStr(val)}`]; }
+        return { prompt: `Evaluate the expression.<span class="big">${expr}</span>`, answer: num(val), inputHint: NUM_HINT, hint: "Do the part inside the parentheses first. Then finish the problem.", steps };
+      };
+      const templates = (a, b, c) => [
+        [`add ${a} and ${b}, then multiply by ${c}`, `(${a} + ${b}) × ${c}`],
+        [`multiply ${b} and ${c}, then add ${a}`, `${a} + (${b} × ${c})`],
+        [`multiply ${a} and ${b}, then add ${c}`, `(${a} × ${b}) + ${c}`],
+        [`add ${b} and ${c}, then multiply by ${a}`, `${a} × (${b} + ${c})`],
+        [`add ${a} and ${b}, then subtract ${c}`, `(${a} + ${b}) − ${c}`]
+      ];
+      if (level === 1 && roll < 0.65) return evaluate();
+      const abc = () => shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+      if (level === 1 || (level === 2 && roll < 0.35)) {
+        const [a, b, c] = abc();
+        if (Math.random() < 0.3) {
+          const twice = pick([["Twice", 2], ["Three times", 3]]);
+          return {
+            prompt: `Which expression matches these words?<span class="word">“${twice[0]} the sum of ${a} and ${b}”</span>`,
+            answer: choice(`${twice[1]} × (${a} + ${b})`, [`(${twice[1]} × ${a}) + ${b}`, `${twice[1]} + (${a} × ${b})`]), inputHint: "",
+            hint: `“The sum of ${a} and ${b}” is one group, so it goes in parentheses. Then multiply that group by ${twice[1]}.`,
+            steps: [`The sum of ${a} and ${b} is (${a} + ${b}).`, `${twice[0]} that sum is ${twice[1]} × (${a} + ${b}).`]
+          };
+        }
+        const T = templates(a, b, c), i = ri(0, T.length - 1), others = shuffle(T.filter((_, j) => j !== i)).slice(0, 2).map(x => x[1]);
+        return {
+          prompt: `Which expression matches these words?<span class="word">“${T[i][0][0].toUpperCase() + T[i][0].slice(1)}”</span>`,
+          answer: choice(T[i][1], others), inputHint: "",
+          hint: "The step that happens first goes inside the parentheses.",
+          steps: [`The first step is in parentheses: ${T[i][1].match(/\(([^)]*)\)/)[0]}`, `So the expression is ${T[i][1]}.`]
+        };
       }
+      if (level === 2 && roll < 0.7) {
+        const A = ri(1000, 29999), B = ri(100, 999), k = ri(3, 9), front = Math.random() < 0.5;
+        const e = front ? `${k} × (${comma(A)} + ${comma(B)})` : `(${comma(A)} + ${comma(B)}) × ${k}`;
+        return {
+          prompt: `Don't calculate! <span class="word">${e} is how many times as large as ${comma(A)} + ${comma(B)}?</span>`,
+          answer: num(R(k)), inputHint: NUM_HINT,
+          hint: `Both expressions contain the same sum, ${comma(A)} + ${comma(B)}. What is the first one doing to that sum?`,
+          steps: [`(${comma(A)} + ${comma(B)}) is the same in both expressions.`, `The first expression multiplies that sum by ${k}.`, `So it is ${k} times as large.`]
+        };
+      }
+      if (level === 2) return evaluate();
+      if (roll < 0.5) return evaluate();
+      const [a, b, c] = abc(), T = templates(a, b, c), i = ri(0, T.length - 1);
+      const others = shuffle(T.filter((_, j) => j !== i)).slice(0, 2).map(x => x[0]);
+      const cap = s => s[0].toUpperCase() + s.slice(1);
       return {
-        prompt: `Evaluate the expression.<span class="big">${expr}</span>`,
-        answer: num(R(val)), inputHint: NUM_HINT,
-        hint: level === 3 ? "Work from the inside out: ( ) first, then [ ], then { }." : "Parentheses first. Then multiply or divide, left to right. Add or subtract last.",
-        steps
+        prompt: `Which words match this expression?<span class="big">${T[i][1]}</span>`,
+        answer: choice(cap(T[i][0]), others.map(cap)), inputHint: "",
+        hint: "Find the part in parentheses. That is the first step. What happens to its result?",
+        steps: [`The parentheses show the first step: ${T[i][1].match(/\(([^)]*)\)/)[0]}`, `In words: ${T[i][0]}.`]
       };
     }
   },
 
+  /* 5.OA.3: two rules, corresponding terms, ordered pairs. Model curriculum example rules start at 0. */
+  patterns: {
+    name: "Two-rule patterns", std: "5.OA.3",
+    gen(level) {
+      const a = ri(1, 5), k = ri(2, 4), b = a * k, shown = 4;
+      const termA = n => (n - 1) * a, termB = n => (n - 1) * b;
+      const row = (f, cells) => cells.map(n => `<td>${n <= shown ? f(n) : "?"}</td>`).join("");
+      const ask = level === 1 ? shown + 1 : 0;
+      const cells = [1, 2, 3, 4, ...(level === 1 ? [5] : [])];
+      const table = `<table class="ptable"><thead><tr><th>Term</th>${cells.map(n => `<th>${n}</th>`).join("")}</tr></thead><tbody><tr><th>Rule A: start at 0, add ${a}</th>${row(termA, cells)}</tr><tr><th>Rule B: start at 0, add ${b}</th>${row(termB, cells)}</tr></tbody></table>`;
+      if (level === 1) {
+        const which = Math.random() < 0.5 ? "A" : "B", v = which === "A" ? termA(ask) : termB(ask), step = which === "A" ? a : b;
+        return {
+          prompt: `What is term ${ask} of Rule ${which}?`, visual: table, answer: num(R(v)), inputHint: NUM_HINT,
+          hint: `Rule ${which} adds ${step} each time. Add ${step} to term ${ask - 1}.`,
+          steps: [`Term ${ask - 1} of Rule ${which} is ${which === "A" ? termA(ask - 1) : termB(ask - 1)}.`, `${which === "A" ? termA(ask - 1) : termB(ask - 1)} + ${step} = ${v}`]
+        };
+      }
+      if (level === 2) {
+        if (Math.random() < 0.5) return {
+          prompt: `Look at the matching terms. Each term in Rule B is how many times the matching term in Rule A?`, visual: table,
+          answer: num(R(k)), inputHint: NUM_HINT,
+          hint: "Compare term 2 of each rule, then term 3. What do you multiply the Rule A term by to get the Rule B term?",
+          steps: [`Term 2: ${termA(2)} and ${termB(2)}. ${termA(2)} × ${k} = ${termB(2)}`, `Term 3: ${termA(3)} and ${termB(3)}. ${termA(3)} × ${k} = ${termB(3)}`, `Rule B adds ${b}, which is ${k} times ${a}, so every Rule B term is ${k} times the Rule A term.`]
+        };
+        const n = ri(6, 9);
+        return {
+          prompt: `Term ${n} of Rule A is ${termA(n)}. Without listing more terms, what is term ${n} of Rule B?`, visual: table,
+          answer: num(R(termB(n))), inputHint: NUM_HINT,
+          hint: "How are the matching terms related? Look at term 2 and term 3 of each rule.",
+          steps: [`Each Rule B term is ${k} times the matching Rule A term.`, `${termA(n)} × ${k} = ${termB(n)}`]
+        };
+      }
+      const n = ri(3, 6);
+      return {
+        prompt: `Make an ordered pair from term ${n} of each rule: (Rule A term, Rule B term). What is the ordered pair?`, visual: table,
+        answer: { type: "point", x: termA(n), y: termB(n) }, inputHint: PT_HINT,
+        hint: `Extend both rules to term ${n}. The Rule A term is the x-coordinate; the Rule B term is the y-coordinate.`,
+        steps: [`Term ${n} of Rule A: ${termA(n)}`, `Term ${n} of Rule B: ${termB(n)}`, `The ordered pair is (${termA(n)}, ${termB(n)}).`]
+      };
+    }
+  },
+
+  /* 5.NBT.1 and 5.NBT.3a: 10 times / 1/10 relationships; digit values; standard, word, and expanded form. */
+  placeValue: {
+    name: "Place value & forms", std: "5.NBT.1, 5.NBT.3a",
+    gen(level) {
+      const digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 6);
+      const value = R(digits[0] * 100000 + digits[1] * 10000 + digits[2] * 1000 + digits[3] * 100 + digits[4] * 10 + digits[5], 1000);
+      const shown = decStr(value);
+      if (level === 1) {
+        const i = ri(0, 5), p = 2 - i, d = digits[i], v = mul(R(d), placeVal(p));
+        return {
+          prompt: `What is the value of the digit ${d} in this number?<span class="big">${shown}</span>`,
+          answer: num(v), inputHint: NUM_HINT,
+          hint: "Find the place the digit is in (hundreds, tens, ones, tenths, hundredths, or thousandths). Its value is the digit times that place.",
+          steps: [`The ${d} is in the ${PLACE[p]} place.`, `${d} × ${p >= 0 ? comma(10 ** p) : decStr(placeVal(p))} = ${decStr(v)}`]
+        };
+      }
+      if (level === 2 && Math.random() < 0.55) {
+        const d = ri(1, 9), p1 = ri(-2, 2), p2 = p1 + (Math.random() < 0.5 ? 1 : -1);
+        const build = p => { let ds = { 2: ri(1, 9), 1: ri(0, 9), 0: ri(0, 9), "-1": ri(0, 9), "-2": ri(0, 9) }; Object.keys(ds).forEach(k => { if (ds[k] === d) ds[k] = (d % 9) + 1; }); ds[p] = d; let v = 0; [2, 1, 0, -1, -2].forEach(q => v += ds[q] * 10 ** (q + 2)); return R(v, 100); };
+        let n1 = build(p1), n2 = build(p2), g = 0;
+        while (eq(n1, n2) && g++ < 5) n2 = build(p2);
+        const ans = p1 > p2 ? R(10) : R(1, 10);
+        const s1 = fixed(n1, 2), s2 = fixed(n2, 2);
+        return {
+          prompt: `<span class="word">The ${d} in <b>${s1}</b> is in the ${PLACE[p1]} place. The ${d} in <b>${s2}</b> is in the ${PLACE[p2]} place. The first ${d} is worth how many times as much as the second ${d}?</span>`,
+          answer: num(ans), inputHint: "Type a whole number, a fraction like 1/10, or a decimal.",
+          hint: "Each place is worth 10 times the place to its right, and 1/10 of the place to its left.",
+          steps: [`In ${s1}, the ${d} is worth ${decStr(mul(R(d), placeVal(p1)))}.`, `In ${s2}, the ${d} is worth ${decStr(mul(R(d), placeVal(p2)))}.`, p1 > p2 ? `The ${PLACE[p1]} place is one place to the left, so it is worth 10 times as much.` : `The ${PLACE[p1]} place is one place to the right, so it is worth ${F(1, 10)} as much.`]
+        };
+      }
+      if (level === 2) {
+        const whole = Math.random() < 0.3 ? 0 : ri(1, 999), p = ri(1, 3);
+        let k; do { k = ri(1, 10 ** p - 1); } while (k % 10 === 0 && p > 1);
+        const v = add(R(whole), R(k, 10 ** p));
+        return {
+          prompt: `Write this number in standard form.<span class="word"><b>${decWords(whole, k, p)}</b></span>`,
+          answer: num(v), inputHint: NUM_HINT,
+          hint: `The word “and” marks the decimal point. The last word (${["tenths", "hundredths", "thousandths"][p - 1]}) tells you where the last digit goes.`,
+          steps: [`Whole number part: ${words(whole)} = ${whole}`, `Decimal part: ${words(k)} ${["tenths", "hundredths", "thousandths"][p - 1]}, so the last digit is in the ${["tenths", "hundredths", "thousandths"][p - 1]} place.`, `${decStr(v)}`]
+        };
+      }
+      const ps = [2, 1, 0, -1, -2, -3].filter(() => Math.random() < 0.75);
+      if (ps.length < 3) ps.push(-3, 1);
+      const uniq = [...new Set(ps)].sort((x, y) => y - x);
+      let v = R(0); const parts = [], partsText = [];
+      uniq.forEach(p => { const d = ri(1, 9); v = add(v, mul(R(d), placeVal(p))); parts.push(`${d} × ${placeValHTML(p)}`); partsText.push(`${d} ${d === 1 ? PLACE[p].replace(/s$/, "") : PLACE[p]}`); });
+      if (Math.random() < 0.5) return {
+        prompt: `Write this number in standard form.<span class="big" style="font-size:clamp(1.15rem,3vw,1.5rem)">${parts.join(" + ")}</span>`,
+        answer: num(v), inputHint: NUM_HINT,
+        hint: "Each part tells you one digit and its place. Any place that is missing gets a 0.",
+        steps: [uniq.map((p, i) => partsText[i]).join(", "), `Put each digit in its place (use 0 for empty places): ${decStr(v)}`]
+      };
+      const order = shuffle(uniq.map((p, i) => partsText[i]));
+      return {
+        prompt: `<span class="word">What number has ${order.join(", ").replace(/, ([^,]*)$/, ", and $1")}?</span>`,
+        answer: num(v), inputHint: NUM_HINT,
+        hint: "Write the digits in order from the largest place to the smallest. Use 0 for any place that is not listed.",
+        steps: [uniq.map((p, i) => partsText[i]).join(", "), `Put each digit in its place (use 0 for empty places): ${decStr(v)}`]
+      };
+    }
+  },
+
+  /* 5.NBT.2: zeros when multiplying by powers of 10; decimal point shifts; whole-number exponents.
+     Results kept to thousandths (5.NBT.3) and millions. */
   powers10: {
     name: "Powers of ten", std: "5.NBT.2",
     gen(level) {
-      const p = level === 3 ? ri(2, 3) : ri(1, 3), pow = 10 ** p, times = Math.random() < 0.55;
-      let base, shown;
-      if (level === 1) { base = times ? R(ri(2, 99)) : R(ri(2, 99) * pow); }
-      else { base = dec(ri(11, 999), ri(1, 2)); }
-      const powText = level === 3 ? `10<sup>${p}</sup>` : comma(pow);
-      shown = decStr(base);
-      const ans = times ? mul(base, R(pow)) : div(base, R(pow));
-      const zeros = p === 1 ? "1 place" : `${p} places`;
-      const steps = [];
-      if (level === 3) steps.push(`10<sup>${p}</sup> means ${Array(p).fill("10").join(" × ")} = ${comma(pow)}`);
-      steps.push(times ? `Multiplying by ${comma(pow)} makes each digit worth ${comma(pow)} times as much, so every digit shifts ${zeros} to the left.` : `Dividing by ${comma(pow)} makes each digit worth 1/${comma(pow)} as much, so every digit shifts ${zeros} to the right.`);
-      steps.push(`${shown} ${times ? "×" : "÷"} ${comma(pow)} = ${decStr(ans)}`);
-      return {
-        prompt: `Solve.<span class="big">${shown} ${times ? "×" : "÷"} ${powText}</span>`,
-        answer: num(ans), inputHint: NUM_HINT,
-        hint: `${times ? "Multiplying" : "Dividing"} by ${comma(pow)} shifts every digit ${zeros} to the ${times ? "left (bigger)" : "right (smaller)"}. Count the zeros in ${comma(pow)}.`,
-        steps
-      };
+      for (let tries = 0; tries < 50; tries++) {
+        const p = level === 3 ? ri(1, 4) : ri(1, 3), pow = 10 ** p, times = Math.random() < 0.55;
+        if (level === 3 && Math.random() < 0.2) {
+          return {
+            prompt: `Write as a whole number.<span class="big">10<sup>${Math.max(p, 2)}</sup></span>`, answer: num(R(10 ** Math.max(p, 2))), inputHint: NUM_HINT,
+            hint: `The exponent tells how many 10s are multiplied together.`,
+            steps: [`10<sup>${Math.max(p, 2)}</sup> = ${Array(Math.max(p, 2)).fill("10").join(" × ")}`, `= ${comma(10 ** Math.max(p, 2))}`]
+          };
+        }
+        let base;
+        if (level === 1) base = times ? R(ri(2, 99)) : R(ri(2, 99) * pow);
+        else base = decNZ(11, 999, ri(1, 2));
+        if (level === 3 && p === 4 && base.d !== 1) continue;
+        const ans = times ? mul(base, R(pow)) : div(base, R(pow));
+        if (places(ans) > 3 || ans.n / ans.d >= 10000000) continue;
+        const shown = decStr(base), powText = level === 3 ? `10<sup>${p}</sup>` : comma(pow);
+        const zeros = p === 1 ? "1 place" : `${p} places`;
+        const steps = [];
+        if (level === 3) steps.push(`10<sup>${p}</sup> = ${Array(p).fill("10").join(" × ")} = ${comma(pow)}`);
+        steps.push(times ? `Multiplying by ${comma(pow)} makes each digit worth ${comma(pow)} times as much, so every digit shifts ${zeros} to the left.` : `Dividing by ${comma(pow)} makes each digit worth 1/${comma(pow)} as much, so every digit shifts ${zeros} to the right.`);
+        steps.push(`${shown} ${times ? "×" : "÷"} ${comma(pow)} = ${decStr(ans)}`);
+        return {
+          prompt: `Solve.<span class="big">${shown} ${times ? "×" : "÷"} ${powText}</span>`,
+          answer: num(ans), inputHint: NUM_HINT,
+          hint: `${times ? "Multiplying" : "Dividing"} by ${comma(pow)} shifts every digit ${zeros} to the ${times ? "left (bigger)" : "right (smaller)"}. Count the zeros in ${comma(pow)}.`,
+          steps
+        };
+      }
+      return SKILLS.powers10.gen(1);
     }
   },
 
+  /* 5.NBT.3b: compare to thousandths with >, =, <, including expanded form. */
   compare: {
-    name: "Compare decimals", std: "5.NBT.3",
+    name: "Compare decimals", std: "5.NBT.3b",
     gen(level) {
-      const places = level === 1 ? 2 : 3;
-      const unit = 10 ** places;
-      const w = ri(0, level === 1 ? 9 : 20);
+      const places = level === 1 ? 2 : 3, unit = 10 ** places, w = ri(0, level === 1 ? 9 : 20);
       let a = w * unit + ri(1, unit - 1), b;
       const t = Math.random();
       if (t < 0.2) b = a;
-      else if (t < 0.55) { /* trap: fewer digits but bigger */ b = a + (Math.random() < 0.5 ? ri(1, 9) : -ri(1, 9)); if (b <= w * unit) b = a + 5; }
+      else if (t < 0.55) { b = a + (Math.random() < 0.5 ? ri(1, 9) : -ri(1, 9)); if (b <= w * unit) b = a + 5; }
       else b = w * unit + ri(1, unit - 1);
       if (Math.random() < 0.3 && level > 1) b = w * unit + Math.floor((a % unit) / 10) * 10 + (Math.random() < 0.5 ? 10 : 0);
+      if (level > 1 && Math.random() < 0.2) b = (w + (Math.random() < 0.5 ? 1 : -1)) * unit + ri(1, unit - 1);
+      if (b < 1) b = a;
       const ra = R(a, unit), rb = R(b, unit);
       const fmt = (r, extraZero) => { let s = decStr(r); if (!s.includes(".")) s += ".0"; if (extraZero) s += "0"; return s; };
       const sa = fmt(ra, eq(ra, rb) && Math.random() < 0.7);
-      let leftHTML = sa, leftText = sa;
+      let leftHTML = sa;
       if (level === 3 && Math.random() < 0.6) {
-        /* expanded form on the left */
-        const digits = String(a % unit).padStart(places, "0").split("").map(Number);
-        const parts = [];
-        if (w) parts.push(`${w} × 1`);
-        const unitsText = ["10", "100", "1000"];
-        digits.forEach((dg, i) => { if (dg) parts.push(`${dg} × ${F(1, unitsText[i])}`); });
+        const ds = String(a % unit).padStart(places, "0").split("").map(Number), parts = [];
+        if (w >= 10) parts.push(`${Math.floor(w / 10)} × 10`);
+        if (w % 10) parts.push(`${w % 10} × 1`);
+        ds.forEach((dg, i) => { if (dg) parts.push(`${dg} × ${placeValHTML(-(i + 1))}`); });
         leftHTML = parts.join(" + ");
-        leftText = leftHTML;
       }
-      const sb = fmt(rb, false);
-      const cmp = ra.n * rb.d - rb.n * ra.d;
-      const correct = cmp > 0 ? ">" : cmp < 0 ? "<" : "=";
+      const sb = fmt(rb, false), cmp = ra.n * rb.d - rb.n * ra.d, correct = cmp > 0 ? ">" : cmp < 0 ? "<" : "=";
       const pad = s => { const [i, f = ""] = s.split("."); return i + "." + f.padEnd(places, "0"); };
       return {
-        prompt: `Choose &lt;, &gt;, or = to compare.<span class="big">${leftHTML} &nbsp;◻&nbsp; ${sb}</span>`,
-        answer: { type: "choice", choices: ["<", "=", ">"], correct }, inputHint: "",
+        prompt: `Choose &lt;, &gt;, or = to compare.<span class="big" style="${leftHTML.length > 40 ? "font-size:clamp(1.1rem,3vw,1.5rem)" : ""}">${leftHTML} &nbsp;◻&nbsp; ${sb}</span>`,
+        answer: fixedChoice(["<", "=", ">"], correct), inputHint: "",
         hint: "Line up the decimal points. Add zeros so both numbers have the same number of decimal places, then compare digit by digit from the left.",
-        steps: [`Write both with ${places} decimal places: ${pad(decStr(ra))} and ${pad(decStr(rb))}`, `So ${leftText === sa ? sa : decStr(ra)} ${correct} ${sb}`]
+        steps: [`Write both with ${places} decimal places: ${pad(decStr(ra))} and ${pad(decStr(rb))}`, `So ${decStr(ra)} ${correct} ${sb}`]
       };
     }
   },
 
+  /* 5.NBT.4: round decimals to any place, millions through hundredths. */
   rounding: {
-    name: "Round decimals", std: "5.NBT.4",
+    name: "Rounding", std: "5.NBT.4",
     gen(level) {
-      const targets = [["whole number", 0], ["tenth", 1], ["hundredth", 2]];
-      const [tname, tp] = targets[level - 1];
-      const places = tp + 1 + (level === 1 ? 0 : ri(0, 1));
-      let v; do { v = ri(10 ** places, 99 * 10 ** places); } while (v % 10 === 0);
-      let vv = v;
-      if (Math.random() < 0.25) { /* make the deciding digit a 5 */ const s = 10 ** (places - tp - 1); vv = Math.floor(v / (s * 10)) * s * 10 + 5 * s; }
-      const r = R(vv, 10 ** places);
-      const scale = 10 ** (places - tp);
-      const rounded = R(Math.floor((vv + scale / 2) / scale), 10 ** tp);
-      const shown = decStr(r);
-      const decideDigit = Math.floor(vv / (scale / 10)) % 10;
+      const p = level === 1 ? pick([0, -1]) : level === 2 ? pick([-2, -2, 1, 2, 3]) : pick([4, 5, 6, -2]);
+      const d = p === -2 ? 3 : p === -1 ? 2 : p === 0 ? ri(1, 2) : ri(0, 2);
+      const whole = p <= 0 ? ri(1, 99) : ri(10 ** (p + 1), Math.min(10 ** (p + 2) - 1, 9999999));
+      let fr = 0;
+      if (d > 0) { do { fr = ri(1, 10 ** d - 1); } while (fr % 10 === 0); }
+      let v = whole * 1000 + fr * 10 ** (3 - d);
+      const du = 10 ** (p + 2);
+      if (Math.random() < 0.25) v = v - (Math.floor(v / du) % 10) * du + 5 * du;
+      const scale = 10 ** (p + 3), rounded = Math.floor((v + scale / 2) / scale) * scale;
+      const shown = decStr(R(v, 1000)), ans = R(rounded, 1000), decide = Math.floor(v / du) % 10;
       return {
-        prompt: `Round to the nearest <u>${tname}</u>.<span class="big">${shown}</span>`,
-        answer: num(rounded), inputHint: NUM_HINT,
-        hint: `Find the ${tname === "whole number" ? "ones" : tname + "s"} place. Look at the digit just to its right: 5 or more rounds up, 4 or less stays.`,
-        steps: [`The digit to the right of the ${tname === "whole number" ? "ones" : tname + "s"} place is ${decideDigit}.`, decideDigit >= 5 ? `${decideDigit} is 5 or more, so round up.` : `${decideDigit} is less than 5, so keep the digit the same.`, `${shown} rounds to ${decStr(rounded)}`]
+        prompt: `Round to the nearest <u>${PLACE_ONE[p]}</u>.<span class="big">${shown}</span>`,
+        answer: num(ans), inputHint: NUM_HINT,
+        hint: `Find the ${PLACE[p]} place. Look at the digit just to its right: 5 or more rounds up; 4 or less stays the same.`,
+        steps: [`The digit to the right of the ${PLACE[p]} place is ${decide}.`, decide >= 5 ? `${decide} is 5 or more, so round up.` : `${decide} is less than 5, so the ${PLACE[p]} digit stays the same.`, `${shown} rounds to ${decStr(ans)}`]
       };
     }
   },
 
+  /* 5.NBT.5: fluently multiply multi-digit whole numbers using a standard algorithm. */
   multiply: {
-    name: "Multi-digit multiply", std: "5.NBT.5",
+    name: "Multi-digit multiplication", std: "5.NBT.5",
     gen(level) {
-      const a = level === 1 ? ri(12, 49) : level === 2 ? ri(102, 899) : ri(1005, 4999);
-      const b = level === 1 ? ri(11, 29) : ri(12, 79);
+      const a = level === 1 ? ri(21, 99) : level === 2 ? ri(102, 899) : ri(1005, 4999);
+      const b = level === 1 ? ri(11, 49) : ri(12, 79);
       const tens = Math.floor(b / 10) * 10, ones = b % 10;
       let prompt = `Multiply.<span class="big">${comma(a)} × ${b}</span>`;
       if (level === 3 && Math.random() < 0.5) {
@@ -516,173 +706,410 @@ const SKILLS = {
       }
       return {
         prompt, answer: num(R(a * b)), inputHint: NUM_HINT,
-        hint: `Break ${b} into ${tens} + ${ones}. Find ${comma(a)} × ${tens} and ${comma(a)} × ${ones}, then add.`,
-        steps: [`${comma(a)} × ${tens} = ${comma(a * tens)}`, ones ? `${comma(a)} × ${ones} = ${comma(a * ones)}` : `${comma(a)} × 0 = 0`, `${comma(a * tens)} + ${comma(a * ones)} = ${comma(a * b)}`]
+        hint: `Multiply ${comma(a)} by ${ones} ones, then by ${tens / 10} tens (${tens}). Add the two partial products.`,
+        steps: [`${comma(a)} × ${ones} = ${comma(a * ones)}`, `${comma(a)} × ${tens} = ${comma(a * tens)}`, `${comma(a * ones)} + ${comma(a * tens)} = ${comma(a * b)}`]
       };
     }
   },
 
+  /* 5.NBT.6: up to four-digit dividends and two-digit divisors. Model curriculum: explore remainders and
+     decide whether the remainder is left alone, discarded, or forces the quotient to increase. */
   divide: {
-    name: "Long division", std: "5.NBT.6",
+    name: "Division (2-digit divisors)", std: "5.NBT.6",
     gen(level) {
-      if (level === 3 && Math.random() < 0.45) {
-        const per = pick([24, 28, 32, 36, 45, 52]), people = ri(per * 5 + 1, per * 30);
-        const q = Math.ceil(people / per), n = pick(NAMES);
-        const rem = people % per;
+      if (level === 3 && Math.random() < 0.6) {
+        const per = pick([12, 15, 18, 24, 25, 28, 32, 36, 45]);
+        let total; do { total = ri(per * 8, per * 60); } while (total % per === 0 || total > 9999);
+        const q = Math.floor(total / per), r = total % per, kind = ri(0, 2), n = pick(NAMES);
+        const opts = [
+          { prompt: `${comma(total)} students are going on a field trip. Each bus holds ${per} students. What is the fewest number of buses needed?`, ans: q + 1, why: `The ${r} leftover students still need a bus, so the answer goes up to ${q + 1}.` },
+          { prompt: `A bakery made ${comma(total)} muffins. Each box holds ${per} muffins. How many boxes can be completely filled?`, ans: q, why: `The ${r} leftover muffins cannot fill another box, so the remainder is dropped.` },
+          { prompt: `${n} has ${comma(total)} beads and puts ${per} beads on each bracelet. After making as many bracelets as possible, how many beads are left over?`, ans: r, why: `The question asks for the leftover beads, so the answer is the remainder.` }
+        ][kind];
         return {
-          prompt: `<span class="word">${comma(people)} students are going on a field trip. Each bus holds ${per} students. What is the fewest number of buses needed?</span>`,
-          answer: num(R(q)), inputHint: NUM_HINT,
-          hint: `Divide ${comma(people)} by ${per}. If there is a remainder, those students still need a bus.`,
-          steps: [`${comma(people)} ÷ ${per} = ${Math.floor(people / per)} R ${rem}`, rem ? `The ${rem} leftover students need one more bus.` : "No students are left over.", `${q} buses`]
+          prompt: `<span class="word">${opts.prompt}</span>`, answer: num(R(opts.ans)), inputHint: NUM_HINT,
+          hint: `Divide ${comma(total)} by ${per}. Then think: what does the remainder mean in this story?`,
+          steps: [`${comma(total)} ÷ ${per} = ${q} R ${r}`, `Check: ${per} × ${q} = ${comma(per * q)}, and ${comma(per * q)} + ${r} = ${comma(total)}`, opts.why]
         };
       }
-      const d = level === 1 ? ri(3, 9) : ri(12, 48);
-      const q = level === 1 ? ri(21, 199) : level === 2 ? ri(12, 99) : ri(101, 299);
+      let d, q;
+      if (level === 1) { do { d = ri(11, 49); q = ri(4, 40); } while (d * q < 100 || d * q > 999); }
+      else { do { d = ri(11, 99); q = ri(11, 150); } while (d * q < 1000 || d * q > 9999); }
       const n = d * q;
       return {
         prompt: `Divide.<span class="big">${comma(n)} ÷ ${d}</span>`,
         answer: num(R(q)), inputHint: NUM_HINT,
-        hint: `Estimate first: about how many ${d}s fit in ${comma(n)}? Then check by multiplying your answer by ${d}.`,
+        hint: `Estimate first: round ${d} to ${Math.round(d / 10) * 10}. About how many ${Math.round(d / 10) * 10}s are in ${comma(n)}? Then check by multiplying.`,
         steps: [`Think: ${d} × ? = ${comma(n)}`, `${d} × ${q} = ${comma(n)}`, `So ${comma(n)} ÷ ${d} = ${q}`]
       };
     }
   },
 
+  /* 5.NBT.7 (Ohio limits): a) add/subtract, whole numbers through hundreds and decimals through hundredths;
+     b) multiply WHOLE NUMBERS by decimals (no decimal × decimal); c) divide whole numbers by decimals and
+     decimals by whole numbers: whole numbers through tens, decimals LESS THAN ONE through hundredths,
+     readily modeled (e.g., 0.75 ÷ 5, 18 ÷ 0.6, 0.9 ÷ 3). Metric conversions are applied here. */
   decimals: {
     name: "Decimal operations", std: "5.NBT.7",
     gen(level) {
-      let a, b, op, ans, steps, hint, prompt;
+      const n = pick(NAMES);
       if (level === 1) {
-        a = decNZ(11, 999, ri(1, 2)); b = decNZ(11, 999, ri(1, 2)); op = Math.random() < 0.5 ? "+" : "−";
+        const mk = () => Math.random() < 0.3 ? R(ri(2, 9) * (Math.random() < 0.5 ? 10 : 1) + (Math.random() < 0.3 ? 100 * ri(1, 4) : 0)) : decNZ(Math.random() < 0.3 ? 1001 : 11, Math.random() < 0.3 ? 49999 : 9999, 2);
+        let a = mk(), b = mk(), op = Math.random() < 0.5 ? "+" : "−";
+        if (a.d === 1 && b.d === 1) b = decNZ(11, 999, ri(1, 2));
         if (op === "−" && a.n * b.d < b.n * a.d) [a, b] = [b, a];
         if (op === "−" && eq(a, b)) op = "+";
-        ans = op === "+" ? add(a, b) : sub(a, b);
-        const pl = Math.max(places(a), places(b));
-        hint = "Line up the decimal points. Write zeros in empty places so both numbers have the same number of digits after the point.";
-        steps = [`Line up the decimal points: ${fixed(a, pl)} ${op} ${fixed(b, pl)}`, `${op === "+" ? "Add" : "Subtract"} each place value, starting from the right.`, `= ${decStr(ans)}`];
-      } else if (level === 2) {
-        if (Math.random() < 0.5) { a = decNZ(11, 99, 1); b = R(ri(2, 9)); }
-        else { a = Math.random() < 0.6 ? decNZ(1, 9, 1) : decNZ(11, 49, 1); b = decNZ(1, 9, 1); }
-        op = "×"; ans = mul(a, b);
-        const ia = intOf(a), ib = intOf(b), pl = places(a) + places(b);
-        hint = `Multiply as if there were no decimal points (${ia} × ${ib}). Then count the decimal places in both numbers.`;
-        steps = [`Ignore the decimal points: ${ia} × ${ib} = ${ia * ib}`, `There ${pl === 1 ? "is 1 decimal place" : "are " + pl + " decimal places"} in the problem, so the answer has ${pl === 1 ? "1 decimal place" : pl}.`, `= ${decStr(ans)}`];
-      } else if (Math.random() < 0.5) {
-        b = R(ri(2, 9)); ans = decNZ(11, 99, 1); a = mul(ans, b); op = "÷";
-        hint = "Divide like whole numbers and keep the decimal point in the same spot in the quotient.";
-        steps = [`Think: ${decStr(b)} × ? = ${decStr(a)}`, `${decStr(b)} × ${decStr(ans)} = ${decStr(a)}`, `So ${decStr(a)} ÷ ${decStr(b)} = ${decStr(ans)}`];
-      } else {
-        const per = pick([2, 4, 5, 10]); b = R(1, per); a = R(ri(2, 12)); ans = mul(a, R(per)); op = "÷";
-        hint = `How many groups of ${decStr(b)} fit into ${decStr(a)}? Start with how many ${decStr(b)}s make 1 whole.`;
-        steps = [`There are ${per} groups of ${decStr(b)} in 1 whole.`, `So in ${decStr(a)} wholes there are ${decStr(a)} × ${per} groups.`, `${decStr(a)} ÷ ${decStr(b)} = ${decStr(ans)}`];
-        if (Math.random() < 0.45) {
-          const n = pick(NAMES);
-          prompt = `<span class="word">${n} has ${decStr(a)} liters of juice and pours it into cups that each hold ${decStr(b)} liter. How many cups can ${n} fill?</span>`;
-        }
+        const ans = op === "+" ? add(a, b) : sub(a, b), pl = Math.max(places(a), places(b));
+        let prompt = `Solve.<span class="big">${decStr(a)} ${op} ${decStr(b)}</span>`;
+        if (Math.random() < 0.3 && op === "−" && a.d === 1) prompt = `<span class="word">${n} has $${decStr(a)}. ${n} spends $${fixed(b, 2)} on a gift. How much money is left?</span>`;
+        else if (Math.random() < 0.25 && op === "+") prompt = `<span class="word">${n} ran ${decStr(a)} kilometers on Saturday and ${decStr(b)} kilometers on Sunday. How many kilometers in all?</span>`;
+        return {
+          prompt, answer: num(ans), inputHint: NUM_HINT,
+          hint: "Line up the decimal points. A whole number has a decimal point after its last digit. Fill empty places with zeros.",
+          steps: [`Line up the decimal points: ${fixed(a, pl)} ${op} ${fixed(b, pl)}`, `${op === "+" ? "Add" : "Subtract"} each place value, starting from the right.`, `= ${decStr(ans)}`]
+        };
       }
-      prompt = prompt || `Solve.<span class="big">${decStr(a)} ${op} ${decStr(b)}</span>`;
-      return { prompt, answer: num(ans), inputHint: NUM_HINT, hint, steps };
+      if (level === 2) {
+        if (Math.random() < 0.3) {
+          const conv = pick([["meters", "centimeters", 100], ["meters", "millimeters", 1000], ["kilograms", "grams", 1000], ["liters", "milliliters", 1000], ["kilometers", "meters", 1000]]);
+          const x = decNZ(11, 999, ri(1, 2)), ans = mul(x, R(conv[2]));
+          return {
+            prompt: `<span class="word">A ${conv[0] === "kilograms" ? "bag of flour" : conv[0] === "liters" ? "jug of water" : "trail"} measures ${decStr(x)} ${conv[0]}. How many ${conv[1]} is that? (1 ${conv[0].slice(0, -1)} = ${comma(conv[2])} ${conv[1]})</span>`,
+            answer: num(ans), inputHint: NUM_HINT,
+            hint: `Multiply by ${comma(conv[2])}. Each digit shifts ${String(conv[2]).length - 1} places to the left.`,
+            steps: [`${decStr(x)} × ${comma(conv[2])}`, `Each digit shifts ${String(conv[2]).length - 1} places left: ${decStr(ans)} ${conv[1]}`]
+          };
+        }
+        const t = ri(0, 2);
+        const w = t === 0 ? R(ri(2, 9)) : t === 1 ? R(ri(11, 99)) : R(ri(101, 999));
+        const d = t === 0 ? decNZ(101, 999, 2) : t === 1 ? decNZ(1, 99, ri(1, 2)) : decNZ(1, 9, 1);
+        const ans = mul(w, d), id = intOf(d), pl = places(d);
+        const prompt = Math.random() < 0.35 && t !== 2
+          ? `<span class="word">${n} buys ${w.n} notebooks that cost $${fixed(d, 2)} each. How much does ${n} spend?</span>`
+          : `Solve.<span class="big">${w.n} × ${decStr(d)}</span>`;
+        return {
+          prompt, answer: num(ans), inputHint: NUM_HINT,
+          hint: `Multiply ${w.n} × ${id} as whole numbers. Then place the decimal point: ${decStr(d)} has ${pl} decimal place${pl > 1 ? "s" : ""}.`,
+          steps: [`Think of ${decStr(d)} as ${id} ${pl === 1 ? "tenths" : "hundredths"}.`, `${w.n} × ${id} = ${comma(w.n * id)} ${pl === 1 ? "tenths" : "hundredths"}`, `${comma(w.n * id)} ${pl === 1 ? "tenths" : "hundredths"} = ${decStr(ans)}`]
+        };
+      }
+      if (Math.random() < 0.5) {
+        const w = ri(2, 9), tenths = Math.random() < 0.4;
+        let k; if (tenths) k = ri(1, Math.floor(9 / w)) * 10; else { do { k = ri(1, Math.floor(99 / w)); } while (k % 10 === 0 && Math.random() < 0.7); }
+        const q = R(k, 100), D = mul(q, R(w)), dh = D.n * (100 / D.d);
+        const prompt = Math.random() < 0.4
+          ? `<span class="word">${n} has ${decStr(D)} liter of juice to share equally among ${w} cups. How many liters go in each cup?</span>`
+          : `Solve.<span class="big">${decStr(D)} ÷ ${w}</span>`;
+        return {
+          prompt, answer: num(q), inputHint: NUM_HINT,
+          hint: `Think of ${decStr(D)} as ${dh} hundredths. Share the hundredths equally into ${w} groups.`,
+          steps: [`${decStr(D)} = ${dh} hundredths`, `${dh} hundredths ÷ ${w} = ${k} hundredths`, `${k} hundredths = ${decStr(q)}`]
+        };
+      }
+      const forms = [
+        () => { const k = ri(1, 9); const m = ri(1, Math.floor(99 / k)); return [R(k * m), R(k, 10), R(10 * m), "tenths", 10, k]; },
+        () => { const W = ri(1, 20); return [R(W), R(1, 4), R(4 * W), "hundredths", 100, 25]; },
+        () => { const W = ri(1, 9); return [R(W), R(1, 20), R(20 * W), "hundredths", 100, 5]; },
+        () => { const W = 3 * ri(1, 10); return [R(W), R(3, 4), R(4 * W / 3), "hundredths", 100, 75]; }
+      ];
+      const [W, d, ans, unitName, per, sz] = pick(forms)();
+      const prompt = Math.random() < 0.4
+        ? `<span class="word">${n} has ${W.n} feet of ribbon and cuts it into pieces that are each ${decStr(d)} foot long. How many pieces does ${n} get?</span>`
+        : `Solve.<span class="big">${W.n} ÷ ${decStr(d)}</span>`;
+      return {
+        prompt, answer: num(ans), inputHint: NUM_HINT,
+        hint: `How many groups of ${decStr(d)} fit in ${W.n}? Think in ${unitName}: ${W.n} = ${comma(W.n * per)} ${unitName}.`,
+        steps: [`${W.n} = ${comma(W.n * per)} ${unitName}`, `${decStr(d)} = ${sz} ${unitName}`, `${comma(W.n * per)} ÷ ${sz} = ${comma(ans.n)}`, `Check: ${comma(ans.n)} × ${decStr(d)} = ${W.n}`]
+      };
     }
   },
 
+  /* 5.NF.1–2. Model curriculum: fractions need not be simplified; focus on relatable denominator
+     families (2, 4, 6, 8, 10, 12 / 3, 6, 12 / 5, 10, 100); include mixed numbers and fractions greater
+     than 1; estimate with benchmark fractions and judge reasonableness. */
   fracAdd: {
-    name: "Add & subtract fractions", std: "5.NF.1",
+    name: "Add & subtract fractions", std: "5.NF.1–2",
     gen(level) {
-      let a, b, op = Math.random() < 0.55 ? "+" : "−", aHTML, bHTML, steps;
-      const mk = d => R(ri(1, d - 1), d);
-      if (level === 1) {
-        const d1 = pick([2, 3, 4, 5]), k = pick([2, 3]); const d2 = d1 * k;
-        a = mk(d1); b = mk(d2); while (a.d !== d1) a = mk(d1); while (b.d !== d2) b = R(ri(1, d2 - 1), d2);
-      } else {
-        const dens = [2, 3, 4, 5, 6, 8, 9, 10, 12];
-        let d1, d2; do { d1 = pick(dens); d2 = pick(dens); } while (d1 === d2 || lcm(d1, d2) > 24 || d1 % d2 === 0 || d2 % d1 === 0);
-        a = R(ri(1, d1 - 1), d1); b = R(ri(1, d2 - 1), d2);
-        while (a.d !== d1) a = R(ri(1, d1 - 1), d1);
-        while (b.d !== d2) b = R(ri(1, d2 - 1), d2);
-        if (level === 3) { a = add(a, R(ri(1, 4))); b = add(b, R(ri(1, 3))); }
+      const ONE = [[2, 4], [2, 6], [2, 8], [2, 10], [2, 12], [3, 6], [3, 12], [4, 8], [4, 12], [5, 10], [6, 12], [10, 100]];
+      const BOTH = [[2, 3], [2, 5], [3, 4], [4, 6], [6, 8], [3, 8], [4, 10], [8, 12], [3, 5], [6, 10]];
+      const fr = (d, big) => { let n; do { n = ri(1, big ? 2 * d - 1 : d - 1); } while (n === d || gcd(n, d) !== 1 && d !== 100 && Math.random() < 0.8); return R(n, d); };
+      const mkPair = list => { const pr = shuffle(pick(list)); let a, b, g = 0; do { a = fr(pr[0], level >= 2 && Math.random() < 0.3); b = fr(pr[1]); g++; } while ((a.d !== pr[0] || b.d !== pr[1]) && g < 30); return [a, b]; };
+      if (level >= 2 && Math.random() < 0.3) {
+        const [a, b] = mkPair(BOTH), sum = add(a, b);
+        if (Math.random() < 0.5 && !eq(sum, R(1))) {
+          const more = sum.n > sum.d;
+          return {
+            prompt: `Estimate. Don't find the exact answer.<span class="word">Is ${fracHTML(a)} + ${fracHTML(b)} greater than 1 or less than 1?</span>`,
+            answer: choice(more ? "Greater than 1" : "Less than 1", [more ? "Less than 1" : "Greater than 1"], true), inputHint: "",
+            hint: `Compare each fraction to the benchmark ${F(1, 2)}. Is each one more or less than ${F(1, 2)}?`,
+            steps: [`${fracHTML(a)} is ${a.n * 2 > a.d ? "more" : a.n * 2 < a.d ? "less" : "equal to"}${a.n * 2 === a.d ? "" : " than"} ${F(1, 2)}; ${fracHTML(b)} is ${b.n * 2 > b.d ? "more" : b.n * 2 < b.d ? "less" : "equal to"}${b.n * 2 === b.d ? "" : " than"} ${F(1, 2)}.`, `The exact sum is ${fracHTML(sum)}, which is ${more ? "greater" : "less"} than 1.`]
+          };
+        }
+        const n = pick(NAMES), honest = Math.random() < 0.45;
+        const L = lcm(a.d, b.d), claimHTML = honest ? F(a.n * (L / a.d) + b.n * (L / b.d), L) : F(a.n + b.n, a.d + b.d);
+        const big = a.n * b.d > b.n * a.d ? a : b;
+        return {
+          prompt: `<span class="word">${n} says ${fracHTML(a)} + ${fracHTML(b)} = ${claimHTML}. Is that answer reasonable?</span>`,
+          answer: choice(honest ? "Reasonable" : "Not reasonable", [honest ? "Not reasonable" : "Reasonable"], true), inputHint: "",
+          hint: "When you add two fractions, the sum must be bigger than each fraction you started with.",
+          steps: honest
+            ? [`Rename with denominator ${L}: ${F(a.n * (L / a.d), L)} + ${F(b.n * (L / b.d), L)} = ${claimHTML}`, `The claim is correct, so it is reasonable.`]
+            : [`The sum must be greater than ${fracHTML(big)}, the larger fraction being added.`, `But ${claimHTML} is less than ${fracHTML(big)}. ${n} added the numerators and added the denominators.`, `The correct sum is ${fracHTML(sum)}.`]
+        };
       }
-      if (op === "−" && a.n * b.d < b.n * a.d) [a, b] = [b, a];
+      let [a, b] = mkPair(level === 1 ? ONE : BOTH);
+      let op = Math.random() < 0.55 ? "+" : "−";
+      if (level === 3) { a = add(a, R(ri(1, 4))); if (Math.random() < 0.7) b = add(b, R(ri(1, 3))); }
+      if (op === "−" && a.n * b.d <= b.n * a.d) [a, b] = [b, a];
       if (op === "−" && eq(a, b)) op = "+";
-      const ans = op === "+" ? add(a, b) : sub(a, b);
-      const L = lcm(a.d, b.d);
-      const an = a.n * (L / a.d), bn = b.n * (L / b.d);
-      aHTML = fracHTML(a); bHTML = fracHTML(b);
-      const rawN = op === "+" ? an + bn : an - bn;
-      steps = [`A common denominator for ${a.d} and ${b.d} is ${L}.`, `Rewrite: ${F(an, L)} ${op} ${F(bn, L)}`, `${op === "+" ? "Add" : "Subtract"} the numerators: ${F(rawN, L)}`];
-      if (gcd(rawN, L) !== 1) steps.push(`Simplify: ${F(rawN, L)} = ${fracHTML(ans, false)}${ans.n > ans.d && ans.d !== 1 ? ` = ${fracHTML(ans)}` : ""}`);
-      else if (ans.n > ans.d) steps.push(`As a mixed number: ${fracHTML(ans)}`);
-      let prompt = `Solve.<span class="big">${aHTML} ${op} ${bHTML}</span>`;
-      if (level === 3 && Math.random() < 0.4) {
+      const ans = op === "+" ? add(a, b) : sub(a, b), L = lcm(a.d, b.d);
+      const an = a.n * (L / a.d), bn = b.n * (L / b.d), rawN = op === "+" ? an + bn : an - bn;
+      const steps = [`A common denominator for ${a.d} and ${b.d} is ${L}.`, `Rename: ${F(an, L)} ${op} ${F(bn, L)}`, `${op === "+" ? "Add" : "Subtract"} the numerators: ${F(rawN, L)}${rawN > L ? ` = ${rawN % L ? M(Math.floor(rawN / L), rawN % L, L) : rawN / L}` : ""}`];
+      if (gcd(rawN, L) !== 1) steps.push(`(You may also write it as ${fracHTML(ans)}. Simplifying is optional.)`);
+      let prompt = `Solve.<span class="big">${fracHTML(a)} ${op} ${fracHTML(b)}</span>`;
+      if ((level === 3 && Math.random() < 0.45) || (level === 2 && Math.random() < 0.25)) {
         const n = pick(NAMES);
         prompt = op === "+"
-          ? `<span class="word">${n} hiked ${aHTML} miles in the morning and ${bHTML} miles in the afternoon. How many miles did ${n} hike in all?</span>`
-          : `<span class="word">A trail is ${aHTML} miles long. ${n} has hiked ${bHTML} miles. How many miles are left?</span>`;
+          ? `<span class="word">${n} hiked ${fracHTML(a)} miles in the morning and ${fracHTML(b)} miles in the afternoon. How many miles did ${n} hike in all?</span>`
+          : `<span class="word">A trail is ${fracHTML(a)} miles long. ${n} has hiked ${fracHTML(b)} miles. How many miles are left?</span>`;
       }
       return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: `The denominators are different. Rename both fractions so they have the same denominator (try ${L}), then ${op === "+" ? "add" : "subtract"}.`, steps };
     }
   },
 
-  fracMul: {
-    name: "Multiply fractions", std: "5.NF.4",
+  /* 5.NF.3: a fraction as division; equal-sharing word problems; which two whole numbers. */
+  fracAsDiv: {
+    name: "Fractions as division", std: "5.NF.3",
     gen(level) {
-      let a, b, prompt, steps;
+      const things = [["pizzas", "pizza"], ["sandwiches", "sandwich"], ["pounds of rice", "pound"], ["yards of rope", "yard"], ["brownies", "brownie"]];
       if (level === 1) {
-        a = R(ri(2, 12)); const d = pick([2, 3, 4, 5, 6, 8]); b = R(ri(1, d - 1), d); while (b.d !== d) b = R(ri(1, d - 1), d);
-        const ans = mul(a, b);
-        steps = [`${a.n} × ${F(b.n, b.d)} means ${a.n} groups of ${F(b.n, b.d)}.`, `Multiply the whole number by the numerator: ${F(a.n * b.n, b.d)}`, `= ${fracHTML(ans, false)}${ans.d !== 1 && ans.n > ans.d ? " = " + fracHTML(ans) : ""}`];
-        prompt = `Solve.<span class="big">${a.n} × ${F(b.n, b.d)}</span>`;
-        return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: `Think of it as ${a.n} groups of ${F(b.n, b.d)}. Multiply ${a.n} by the numerator and keep the denominator.`, steps };
+        const p = ri(3, 12), a = ri(1, p - 1), th = pick(things.filter(t => t[0] !== "pounds of rice" && t[0] !== "yards of rope"));
+        if (Math.random() < 0.4) return {
+          prompt: `Write the division as a fraction.<span class="big">${a} ÷ ${p}</span>`, answer: num(R(a, p)), inputHint: FRAC_HINT,
+          hint: "The number being divided is the numerator. The number you divide by is the denominator.",
+          steps: [`${a} ÷ ${p} = ${F(a, p)}`, `Check: ${F(a, p)} × ${p} = ${a}`]
+        };
+        return {
+          prompt: `<span class="word">${a} ${a === 1 ? th[1] : th[0]} ${a === 1 ? "is" : "are"} shared equally by ${p} students. How much ${th[1]} does each student get?</span>`,
+          answer: num(R(a, p)), inputHint: FRAC_HINT,
+          hint: `Sharing ${a} equally among ${p} people is ${a} ÷ ${p}.`,
+          steps: [`Each student gets ${a} ÷ ${p}.`, `${a} ÷ ${p} = ${F(a, p)} of a ${th[1]}.`]
+        };
       }
-      const dens = [2, 3, 4, 5, 6, 8, 10];
-      const mk = () => { const d = pick(dens); let f; do { f = R(ri(1, d - 1), d); } while (f.d !== d); return f; };
-      a = mk(); b = mk();
-      if (level === 3) a = add(a, R(ri(1, 3)));
-      const ans = mul(a, b);
-      const aShow = fracHTML(a), aImp = F(a.n, a.d);
-      steps = [];
-      if (level === 3) steps.push(`Rename the mixed number: ${aShow} = ${aImp}`);
-      steps.push(`Multiply numerators: ${a.n} × ${b.n} = ${a.n * b.n}. Multiply denominators: ${a.d} × ${b.d} = ${a.d * b.d}.`);
-      steps.push(`${F(a.n * b.n, a.d * b.d)}${(a.n * b.n !== ans.n) ? ` = ${fracHTML(ans, false)}` : ""}${ans.n > ans.d && ans.d !== 1 ? " = " + fracHTML(ans) : ""}`);
-      prompt = `Solve.<span class="big">${aShow} × ${F(b.n, b.d)}</span>`;
-      if (level === 3 && Math.random() < 0.45) {
-        prompt = `<span class="word">A garden bed is ${aShow} meters long and ${F(b.n, b.d)} meter wide. What is its area in square meters?</span>`;
-        steps.unshift("Area = length × width.");
-      }
-      return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: level === 3 ? "Turn the mixed number into a fraction first. Then multiply the numerators and multiply the denominators." : "Multiply the numerators. Multiply the denominators.", steps };
+      const p = ri(3, 9); let a; do { a = ri(p + 1, p * 9); } while (a % p === 0);
+      const th = pick(things.slice(2)), lo = Math.floor(a / p);
+      if (level === 2 || Math.random() < 0.35) return {
+        prompt: `<span class="word">${p} people share ${a} ${th[0]} equally. How many ${th[1]}s does each person get?</span>`,
+        answer: num(R(a, p)), inputHint: FRAC_HINT,
+        hint: `Each share is ${a} ÷ ${p}. Write it as a fraction, or find how many wholes and what is left over.`,
+        steps: [`${a} ÷ ${p} = ${F(a, p)}`, `${p} × ${lo} = ${p * lo}, with ${a - p * lo} left over, so ${F(a, p)} = ${M(lo, a - p * lo, p)}`]
+      };
+      if (Math.random() < 0.5) return {
+        prompt: `<span class="word">${p} people share ${a} ${th[0]} equally. Between which two whole numbers is each person's share?</span>`,
+        answer: choice(`${lo} and ${lo + 1}`, [`${lo - 1 < 0 ? lo + 2 : lo - 1} and ${lo - 1 < 0 ? lo + 3 : lo}`, `${lo + 1} and ${lo + 2}`]), inputHint: "",
+        hint: `Find ${a} ÷ ${p}. How many whole ${th[1]}s can each person get before there is not enough for another?`,
+        steps: [`${a} ÷ ${p} = ${F(a, p)} = ${M(lo, a - p * lo, p)}`, `That is more than ${lo} but less than ${lo + 1}.`]
+      };
+      let g1, s1, g2, s2;
+      do { g1 = ri(3, 8); s1 = ri(1, g1 - 1); g2 = ri(3, 8); s2 = ri(1, g2 - 1); } while (g1 === g2 || s1 * g2 === s2 * g1);
+      const firstMore = s1 * g2 > s2 * g1;
+      return {
+        prompt: `<span class="word">Group A: ${g1} students share ${s1} brownie${s1 > 1 ? "s" : ""} equally. Group B: ${g2} students share ${s2} brownie${s2 > 1 ? "s" : ""} equally. Which student gets more brownie?</span>`,
+        answer: choice(firstMore ? "A student in Group A" : "A student in Group B", [firstMore ? "A student in Group B" : "A student in Group A", "They get the same amount"], true), inputHint: "",
+        hint: "Write each share as a fraction (brownies ÷ students). Then compare the fractions.",
+        steps: [`Group A: ${s1} ÷ ${g1} = ${F(s1, g1)}`, `Group B: ${s2} ÷ ${g2} = ${F(s2, g2)}`, `With a common denominator: ${F(s1 * g2, g1 * g2)} vs ${F(s2 * g1, g1 * g2)}, so Group ${firstMore ? "A" : "B"} gets more.`]
+      };
     }
   },
 
+  /* 5.NF.4 and 5.NF.6: (a/b) × q, fraction × fraction, area with fractional sides, mixed numbers in context. */
+  fracMul: {
+    name: "Multiply fractions", std: "5.NF.4, 5.NF.6",
+    gen(level) {
+      const dens = [2, 3, 4, 5, 6, 8, 10, 12];
+      const mk = () => { const d = pick(dens); let f; do { f = R(ri(1, d - 1), d); } while (f.d !== d); return f; };
+      if (level === 1) {
+        const q = ri(2, 12), f = mk(), ans = mul(f, R(q)), front = Math.random() < 0.5;
+        return {
+          prompt: `Solve.<span class="big">${front ? `${F(f.n, f.d)} × ${q}` : `${q} × ${F(f.n, f.d)}`}</span>`,
+          answer: num(ans), inputHint: FRAC_HINT,
+          hint: `Multiply ${q} by the numerator ${f.n}, then divide by the denominator ${f.d}: ${f.n} × ${q} ÷ ${f.d}.`,
+          steps: [`${F(f.n, f.d)} of ${q} means ${f.n} × ${q} ÷ ${f.d}.`, `${f.n} × ${q} = ${f.n * q}, so the product is ${F(f.n * q, f.d)}`, ans.d === 1 ? `= ${ans.n}` : (f.n * q > f.d ? `= ${fracHTML(ans)}` : "")].filter(Boolean)
+        };
+      }
+      let a = mk(), b = mk();
+      if (level === 3) a = add(a, R(ri(1, 3)));
+      const ans = mul(a, b), aShow = fracHTML(a), steps = [];
+      if (level === 3) steps.push(`Rename the mixed number: ${aShow} = ${F(a.n, a.d)}`);
+      steps.push(`Multiply the numerators: ${a.n} × ${b.n} = ${a.n * b.n}. Multiply the denominators: ${a.d} × ${b.d} = ${a.d * b.d}.`);
+      steps.push(`${F(a.n * b.n, a.d * b.d)}${a.n * b.n > a.d * b.d ? ` = ${fracHTML(R(a.n * b.n, a.d * b.d))}` : ""}`);
+      let prompt = `Solve.<span class="big">${aShow} × ${F(b.n, b.d)}</span>`;
+      const r = Math.random(), n = pick(NAMES);
+      if (r < 0.35) { prompt = `<span class="word">A garden bed is ${aShow} ${level === 3 ? "yards" : "yard"} long and ${F(b.n, b.d)} yard wide. What is its area in square yards?</span>`; steps.unshift("Area = length × width."); }
+      else if (level === 3 && r < 0.7) { prompt = `<span class="word">A recipe uses ${aShow} cups of flour. ${n} makes ${F(b.n, b.d)} of the recipe. How many cups of flour does ${n} use?</span>`; steps.unshift(`${F(b.n, b.d)} of ${aShow} means ${F(b.n, b.d)} × ${aShow}.`); }
+      return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: level === 3 ? "Rename the mixed number as a fraction greater than 1. Then multiply the numerators and multiply the denominators." : "Multiply the numerators. Multiply the denominators.", steps };
+    }
+  },
+
+  /* 5.NF.5: multiplication as scaling, without performing the multiplication. */
+  scaling: {
+    name: "Multiplication as scaling", std: "5.NF.5",
+    gen(level) {
+      const kindOf = f => f.n > f.d ? "greater" : f.n < f.d ? "less" : "equal";
+      const mkF = want => { const d = pick([2, 3, 4, 5, 6, 8]); if (want === "equal") return R(d, d); if (want === "less") return R(ri(1, d - 1), d); return R(ri(d + 1, 2 * d + 3), d); };
+      const fShow = f => f.n === f.d ? F(f.n, f.d) : (f.n > f.d && Math.random() < 0.5 ? fracHTML(R(f.n, f.d)) : F(f.n, f.d));
+      if (level === 1) {
+        const want = pick(["greater", "less", "less", "greater", "equal"]), f = mkF(want), n = ri(12, 999);
+        const shownF = want === "equal" ? F(f.d, f.d) : fShow(f);
+        const labels = { greater: `Greater than ${n}`, less: `Less than ${n}`, equal: `Equal to ${n}` };
+        return {
+          prompt: `Don't multiply! <span class="word">Is ${shownF} × ${n} greater than, less than, or equal to ${n}?</span>`,
+          answer: fixedChoice([labels.greater, labels.less, labels.equal], labels[want]), inputHint: "",
+          hint: `Is ${shownF} greater than 1, less than 1, or equal to 1?`,
+          steps: [`${shownF} is ${want === "equal" ? "equal to" : want + " than"} 1.`, want === "greater" ? `Multiplying by a number greater than 1 makes the product greater than ${n}.` : want === "less" ? `Multiplying by a number less than 1 makes the product less than ${n}.` : `Multiplying by 1 does not change the number, so the product equals ${n}.`]
+        };
+      }
+      if (level === 2) {
+        const n = ri(12, 99), d = pick([3, 4, 5, 6, 8]);
+        let x, y; do { x = ri(1, 2 * d); y = ri(1, 2 * d); } while (x === y);
+        const bigger = x > y ? "A" : "B";
+        return {
+          prompt: `Don't multiply! <span class="word">Which product is greater?<br>A: ${F(x, d)} × ${n} &nbsp;&nbsp; B: ${F(y, d)} × ${n}</span>`,
+          answer: fixedChoice(["A", "B", "They are equal"], bigger), inputHint: "",
+          hint: `Both products multiply ${n}. Which factor is bigger: ${F(x, d)} or ${F(y, d)}?`,
+          steps: [`Both multiply ${n}, so compare the other factors.`, `${F(Math.max(x, y), d)} > ${F(Math.min(x, y), d)}, so product ${bigger} is greater.`]
+        };
+      }
+      const a = mkF(pick(["less", "greater"])), b = mkF("less"), target = Math.random() < 0.5 ? "first" : "second";
+      const other = target === "first" ? b : a, base = target === "first" ? a : b;
+      const res = kindOf(other);
+      const labels = { greater: `Greater than ${fracHTML(base)}`, less: `Less than ${fracHTML(base)}`, equal: `Equal to ${fracHTML(base)}` };
+      return {
+        prompt: `Don't multiply! <span class="word">Is ${fracHTML(a)} × ${F(b.n, b.d)} greater than or less than ${fracHTML(base)}?</span>`,
+        answer: fixedChoice(["Greater", "Less"], res === "greater" ? "Greater" : "Less"), inputHint: "",
+        hint: `You are multiplying ${fracHTML(base)} by ${fracHTML(other)}. Is ${fracHTML(other)} greater than 1 or less than 1?`,
+        steps: [`${fracHTML(base)} is being multiplied by ${fracHTML(other)}.`, `${fracHTML(other)} is ${res} than 1, so the product is ${res} than ${fracHTML(base)}.`]
+      };
+    }
+  },
+
+  /* 5.NF.7: unit fraction ÷ whole number and whole number ÷ unit fraction only (no fraction ÷ fraction). */
   fracDiv: {
-    name: "Divide unit fractions", std: "5.NF.7",
+    name: "Divide with unit fractions", std: "5.NF.7",
     gen(level) {
       const u = ri(2, 8), w = ri(2, 9);
       const kind = level === 1 ? 0 : level === 2 ? 1 : ri(0, 1);
-      let prompt, ans, steps, hint;
       if (kind === 0) {
-        ans = R(1, u * w);
-        prompt = `Solve.<span class="big">${F(1, u)} ÷ ${w}</span>`;
-        hint = `Split ${F(1, u)} into ${w} equal parts. How big is each part?`;
-        steps = [`Dividing ${F(1, u)} into ${w} equal parts makes each part ${w} times smaller.`, `${F(1, u)} ÷ ${w} = ${F(1, u + " × " + w)} = ${F(1, u * w)}`, `Check: ${F(1, u * w)} × ${w} = ${F(w, u * w)} = ${F(1, u)}`];
-        if (level === 3) { const n = pick(NAMES); prompt = `<span class="word">${n} has ${F(1, u)} of a pizza left and shares it equally among ${w} friends. What fraction of the whole pizza does each person get?</span>`; }
-      } else {
-        ans = R(w * u);
-        prompt = `Solve.<span class="big">${w} ÷ ${F(1, u)}</span>`;
-        hint = `How many ${F(1, u)}-size pieces fit into 1 whole? Now how many fit into ${w} wholes?`;
-        steps = [`There are ${u} pieces of size ${F(1, u)} in 1 whole.`, `In ${w} wholes there are ${w} × ${u} pieces.`, `${w} ÷ ${F(1, u)} = ${w * u}`];
-        if (level === 3) { prompt = `<span class="word">A ribbon is ${w} feet long. It is cut into pieces that are each ${F(1, u)} foot long. How many pieces are there?</span>`; }
+        let prompt = `Solve.<span class="big">${F(1, u)} ÷ ${w}</span>`;
+        if (level === 3) prompt = pick([
+          `<span class="word">${w} friends share ${F(1, u)} pound of chocolate equally. How much chocolate does each friend get?</span>`,
+          `<span class="word">${F(1, u)} of a sheet pizza is left over. ${w} students share it equally. What fraction of the whole pizza does each student get?</span>`]);
+        return {
+          prompt, answer: num(R(1, u * w)), inputHint: FRAC_HINT,
+          hint: `Split ${F(1, u)} into ${w} equal parts. How many of those parts would make 1 whole?`,
+          steps: [`Splitting each ${F(1, u)} into ${w} parts makes ${u} × ${w} = ${u * w} equal parts in the whole.`, `So ${F(1, u)} ÷ ${w} = ${F(1, u * w)}`, `Check: ${F(1, u * w)} × ${w} = ${F(w, u * w)} = ${F(1, u)}`]
+        };
       }
-      return { prompt, answer: num(ans), inputHint: kind === 0 ? FRAC_HINT : NUM_HINT, hint, steps };
+      let prompt = `Solve.<span class="big">${w} ÷ ${F(1, u)}</span>`;
+      if (level === 3) prompt = pick([
+        `<span class="word">How many ${F(1, u)}-cup servings are in ${w} cups of raisins?</span>`,
+        `<span class="word">A cookie recipe needs ${F(1, u)} cup of sugar. How many batches can be made with ${w} cups of sugar?</span>`,
+        `<span class="word">A ribbon is ${w} feet long. It is cut into pieces that are each ${F(1, u)} foot long. How many pieces are there?</span>`]);
+      return {
+        prompt, answer: num(R(w * u)), inputHint: NUM_HINT,
+        hint: `How many ${F(1, u)}s are in 1 whole? Now how many are in ${w} wholes?`,
+        steps: [`There are ${u} pieces of size ${F(1, u)} in 1 whole.`, `In ${w} wholes there are ${w} × ${u} = ${w * u} pieces.`, `Check: ${w * u} × ${F(1, u)} = ${F(w * u, u)} = ${w}`]
+      };
     }
   },
 
-  volume: {
-    name: "Volume", std: "5.MD.5",
+  /* 5.MD.1: U.S. customary units only, using the model curriculum's conversion list. Multi-step real-world problems. */
+  conversions: {
+    name: "Customary conversions", std: "5.MD.1",
     gen(level) {
-      const unit = pick(["cm", "in.", "ft", "m"]), cubic = `cubic ${{ cm: "centimeters", "in.": "inches", ft: "feet", m: "meters" }[unit]}`;
+      const PAIRS = [["mile", "feet", 5280, "foot"], ["yard", "feet", 3, "foot"], ["foot", "inches", 12, "inch"], ["yard", "inches", 36, "inch"], ["pound", "ounces", 16, "ounce"],
+        ["gallon", "quarts", 4, "quart"], ["gallon", "pints", 8, "pint"], ["gallon", "cups", 16, "cup"], ["quart", "pints", 2, "pint"], ["quart", "cups", 4, "cup"], ["pint", "cups", 2, "cup"], ["cup", "fluid ounces", 8, "fluid ounce"], ["quart", "fluid ounces", 32, "fluid ounce"],
+        ["hour", "minutes", 60, "minute"], ["minute", "seconds", 60, "second"]];
+      const pl = s => ({ foot: "feet", inch: "inches", "fluid ounce": "fluid ounces" }[s] || s + "s");
+      const [big, small, k, smallOne] = pick(PAIRS);
+      const fact = `1 ${big} = ${comma(k)} ${small}`;
+      if (level === 1) {
+        const n = k >= 1000 ? ri(2, 4) : ri(2, 12);
+        return {
+          prompt: `Convert.<span class="big" style="font-size:clamp(1.4rem,4vw,2rem)">${n} ${pl(big)} = ? ${small}</span>`,
+          answer: num(R(n * k)), inputHint: NUM_HINT,
+          hint: `${fact}. A larger unit to a smaller unit means you will have more units, so multiply.`,
+          steps: [fact, `${n} × ${comma(k)} = ${comma(n * k)} ${small}`]
+        };
+      }
+      if (level === 2) {
+        if (Math.random() < 0.5 && k < 1000) {
+          const n = ri(2, 12);
+          return {
+            prompt: `Convert.<span class="big" style="font-size:clamp(1.4rem,4vw,2rem)">${comma(n * k)} ${small} = ? ${pl(big)}</span>`,
+            answer: num(R(n)), inputHint: NUM_HINT,
+            hint: `${fact}. A smaller unit to a larger unit means you will have fewer units, so divide.`,
+            steps: [fact, `${comma(n * k)} ÷ ${comma(k)} = ${n} ${pl(big)}`]
+          };
+        }
+        const n = k >= 1000 ? ri(1, 3) : ri(1, 9), extra = ri(1, Math.min(k - 1, 999));
+        return {
+          prompt: `Convert.<span class="big" style="font-size:clamp(1.3rem,3.6vw,1.8rem)">${n} ${n === 1 ? big : pl(big)} ${extra} ${extra === 1 ? smallOne : small} = ? ${small}</span>`,
+          answer: num(R(n * k + extra)), inputHint: NUM_HINT,
+          hint: `Change the ${pl(big)} to ${small} first (${fact}). Then add the extra ${small}.`,
+          steps: [`${n} × ${comma(k)} = ${comma(n * k)} ${small}`, `${comma(n * k)} + ${extra} = ${comma(n * k + extra)} ${small}`]
+        };
+      }
+      const n = pick(NAMES), t = ri(0, 4);
+      if (t === 0) { const per = pick([2, 3, 4]); let cups; do { cups = per * ri(2, 8); } while (cups % 4); const quarts = cups / 4;
+        return { prompt: `<span class="word">A recipe uses ${per} cups of milk for each batch. ${n} has ${quarts} quarts of milk. How many batches can ${n} make?</span>`, answer: num(R(cups / per)), inputHint: NUM_HINT, hint: "Change quarts to cups first (1 quart = 4 cups). Then divide by the cups in each batch.", steps: [`${quarts} quarts × 4 = ${cups} cups`, `${cups} ÷ ${per} = ${cups / per} batches`] }; }
+      if (t === 1) { const yd = ri(2, 6), piece = pick([4, 6, 8, 9, 12]); const inches = yd * 36; if (inches % piece) return SKILLS.conversions.gen(3);
+        return { prompt: `<span class="word">${n} has ${yd} yards of ribbon. ${n} cuts it into pieces that are each ${piece} inches long. How many pieces are there?</span>`, answer: num(R(inches / piece)), inputHint: NUM_HINT, hint: "Change yards to inches first (1 yard = 36 inches). Then divide by the length of each piece.", steps: [`${yd} × 36 = ${inches} inches`, `${inches} ÷ ${piece} = ${inches / piece} pieces`] }; }
+      if (t === 2) { const h = ri(1, 3), m = ri(5, 55), each = pick([5, 10, 15]); const total = h * 60 + m; if (total % each) return SKILLS.conversions.gen(3);
+        return { prompt: `<span class="word">A movie is ${h} hour${h > 1 ? "s" : ""} ${m} minutes long. A class watches it in ${each}-minute parts. How many parts are there?</span>`, answer: num(R(total / each)), inputHint: NUM_HINT, hint: "Change the hours to minutes (1 hour = 60 minutes) and add the extra minutes. Then divide.", steps: [`${h} × 60 + ${m} = ${total} minutes`, `${total} ÷ ${each} = ${total / each} parts`] }; }
+      if (t === 3) { const bags = ri(3, 9), oz = pick([4, 8, 12]), lb = bags * oz / 16; if ((bags * oz) % 16) return SKILLS.conversions.gen(3);
+        return { prompt: `<span class="word">${n} buys ${bags} bags of trail mix. Each bag weighs ${oz} ounces. How many pounds of trail mix is that?</span>`, answer: num(R(lb)), inputHint: NUM_HINT, hint: "Find the total ounces first. Then change ounces to pounds (16 ounces = 1 pound).", steps: [`${bags} × ${oz} = ${bags * oz} ounces`, `${bags * oz} ÷ 16 = ${lb} pounds`] }; }
+      const gal = ri(1, 3), glass = 8, ppl = ri(4, 12), floz = gal * 128, drunk = ppl * glass;
+      return { prompt: `<span class="word">A cooler holds ${gal} gallon${gal > 1 ? "s" : ""} of lemonade. ${ppl} students each drink one 8-fluid-ounce cup. How many fluid ounces of lemonade are left?</span>`, answer: num(R(floz - drunk)), inputHint: NUM_HINT, hint: "Change gallons to fluid ounces (1 gallon = 128 fluid ounces). Find how much the students drank, then subtract.", steps: [`${gal} × 128 = ${floz} fluid ounces`, `${ppl} × 8 = ${drunk} fluid ounces drunk`, `${floz} − ${drunk} = ${floz - drunk} fluid ounces left`] };
+    }
+  },
+
+  /* 5.MD.2: line plots with fractional units (1/2, 1/4, 1/8), solving problems with grade-5 operations. */
+  linePlot: {
+    name: "Line plots", std: "5.MD.2",
+    gen(level) {
+      const den = level === 1 ? 4 : 8, start = level === 3 ? den : 0, span = level === 3 ? den : den;
+      const vals = []; const cnt = ri(8, 13);
+      for (let i = 0; i < cnt; i++) vals.push(start + ri(1, span));
+      const ctx = pick([["leaf lengths", "inches", "leaves"], ["pencil lengths", "inches", "pencils"], ["bags of beads", "pounds", "bags"], ["rainfall amounts", "inches", "days"]]);
+      const counts = {}; vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
+      const keys = Object.keys(counts).map(Number).sort((x, y) => x - y);
+      const visual = linePlotSVG(vals, start, start + span, den, ctx[1]);
+      const title = `The line plot shows ${ctx[0]} (in ${ctx[1]}). Each × is one of the ${ctx[2]}.`, one = { inches: "inch", pounds: "pound" }[ctx[1]];
+      if (level === 1) {
+        const v = pick(keys), half = Math.random() < 0.5;
+        if (half) { const more = vals.filter(x => x * 2 > den).length;
+          return { prompt: `<span class="word">${title} How many ${ctx[2]} are more than ${F(1, 2)} ${one}?</span>`, visual, answer: num(R(more)), inputHint: NUM_HINT, hint: `Find ${F(1, 2)} on the line. Count the × marks to the right of it.`, steps: [`${F(1, 2)} = ${F(den / 2, den)}`, `Count the marks greater than ${F(den / 2, den)}: ${more}`] }; }
+        return { prompt: `<span class="word">${title} How many ${ctx[2]} measure ${fracHTML(R(v, den))} ${ctx[1]}?</span>`, visual, answer: num(R(counts[v])), inputHint: NUM_HINT, hint: `Find ${fracHTML(R(v, den))} on the number line and count the × marks above it.`, steps: [`There are ${counts[v]} × marks above ${fracHTML(R(v, den))}.`] };
+      }
+      if (level === 2 || Math.random() < 0.4) {
+        const mx = keys[keys.length - 1], mn = keys[0], diff = R(mx - mn, den);
+        return { prompt: `<span class="word">${title} What is the difference between the greatest and the least measurement?</span>`, visual, answer: num(diff), inputHint: FRAC_HINT, hint: "Find the × farthest to the right and the × farthest to the left. Subtract.", steps: [`Greatest: ${fracHTML(R(mx, den))}. Least: ${fracHTML(R(mn, den))}.`, `${F(mx, den)} − ${F(mn, den)} = ${F(mx - mn, den)}${gcd(mx - mn, den) > 1 ? ` (or ${fracHTML(diff)})` : ""}`] };
+      }
+      const v = pick(keys.filter(k => counts[k] >= 2).length ? keys.filter(k => counts[k] >= 2) : keys), tot = R(v * counts[v], den);
+      return { prompt: `<span class="word">${title} Add up all the measurements of ${fracHTML(R(v, den))} ${ctx[1]}. What is the total?</span>`, visual, answer: num(tot), inputHint: FRAC_HINT, hint: `Count the marks above ${fracHTML(R(v, den))}. Then multiply (or add) that many ${fracHTML(R(v, den))}s.`, steps: [`There are ${counts[v]} marks at ${fracHTML(R(v, den))}.`, `${counts[v]} × ${F(v, den)} = ${F(v * counts[v], den)} = ${fracHTML(tot)} ${ctx[1]}`] };
+    }
+  },
+
+  /* 5.MD.3–5: whole-number edge lengths; cubic cm, in, ft; V = l × w × h and V = B × h; additive volume. */
+  volume: {
+    name: "Volume", std: "5.MD.3–5",
+    gen(level) {
+      const unit = pick(["cm", "in.", "ft"]), cubic = `cubic ${{ cm: "centimeters", "in.": "inches", ft: "feet" }[unit]}`;
       if (level === 1) {
         const l = ri(2, 6), w = ri(2, 4), h = ri(2, 5);
         return {
-          prompt: `This box is filled with unit cubes. What is its volume in ${cubic}?`,
+          prompt: `This box is packed with unit cubes. Each cube is 1 ${{ cm: "cubic centimeter", "in.": "cubic inch", ft: "cubic foot" }[unit]}. What is the volume in ${cubic}?`,
           visual: prismSVG(l, w, h, unit, true), answer: num(R(l * w * h)), inputHint: NUM_HINT,
           hint: `Count the cubes in one layer (${l} × ${w}), then multiply by the number of layers (${h}).`,
           steps: [`One layer has ${l} × ${w} = ${l * w} cubes.`, `There are ${h} layers.`, `${l * w} × ${h} = ${l * w * h} ${cubic}`]
@@ -690,17 +1117,25 @@ const SKILLS = {
       }
       if (level === 2) {
         const l = ri(4, 15), w = ri(3, 10), h = ri(2, 12);
+        if (Math.random() < 0.35) {
+          const B = l * w;
+          return {
+            prompt: `<span class="word">The base of a rectangular prism has an area of ${B} square ${unit === "ft" ? "feet" : unit === "cm" ? "centimeters" : "inches"}. The prism is ${h} ${unit} tall. What is its volume in ${cubic}?</span>`,
+            answer: num(R(B * h)), inputHint: NUM_HINT, hint: "Volume = area of the base × height (V = B × h).",
+            steps: [`V = B × h`, `V = ${B} × ${h} = ${comma(B * h)} ${cubic}`]
+          };
+        }
         return {
-          prompt: `Find the volume of the rectangular prism.`,
-          visual: prismSVG(l, w, h, unit, false), answer: num(R(l * w * h)), inputHint: `${NUM_HINT} (Units are not needed.)`,
+          prompt: `Find the volume of the rectangular prism in ${cubic}.`,
+          visual: prismSVG(l, w, h, unit, false), answer: num(R(l * w * h)), inputHint: NUM_HINT,
           hint: "Volume = length × width × height.",
           steps: [`V = ${l} × ${w} × ${h}`, `${l} × ${w} = ${l * w}`, `${l * w} × ${h} = ${comma(l * w * h)} ${cubic}`]
         };
       }
-      if (Math.random() < 0.5) {
+      if (Math.random() < 0.4) {
         const l = ri(4, 12), w = ri(2, 8), h = ri(2, 9), V = l * w * h;
         return {
-          prompt: `The volume of this prism is ${comma(V)} ${cubic}. What is the missing height?`,
+          prompt: `The volume of this prism is ${comma(V)} ${cubic}. What is the missing height in ${unit === "in." ? "inches" : unit === "ft" ? "feet" : "centimeters"}?`,
           visual: prismSVG(l, w, "?", unit, false, h), answer: num(R(h)), inputHint: NUM_HINT,
           hint: `First find the area of the base (${l} × ${w}). Then ask: what times that equals ${comma(V)}?`,
           steps: [`Base area = ${l} × ${w} = ${l * w}`, `${l * w} × h = ${comma(V)}`, `h = ${comma(V)} ÷ ${l * w} = ${h} ${unit}`]
@@ -717,41 +1152,122 @@ const SKILLS = {
     }
   },
 
+  /* 5.G.1–2: first quadrant, whole-number coordinates; paths and distances by counting intervals; rectangles. */
   coords: {
     name: "Coordinate plane", std: "5.G.1–2",
     gen(level) {
       if (level === 1) {
-        const x = ri(1, 9), y = ri(1, 9); let label = pick(["A", "B", "P", "T"]);
+        const x = ri(0, 9), y = ri(0, 9), label = pick(["A", "B", "P", "T"]);
+        if (x === 0 && y === 0) return SKILLS.coords.gen(1);
         return {
           prompt: `What are the coordinates of point ${label}?`, visual: gridSVG([{ x, y, label }]),
-          answer: { type: "point", x, y }, inputHint: "Type x, then a comma, then y. Example: 3,5",
-          hint: "Start at 0. Count across first to get x, then count up to get y.",
+          answer: { type: "point", x, y }, inputHint: PT_HINT,
+          hint: "Start at the origin (0, 0). Count across the x-axis first, then up the y-axis.",
           steps: [`Go across ${x} on the x-axis.`, `Go up ${y} on the y-axis.`, `Point ${label} is at (${x}, ${y}).`]
         };
       }
       if (level === 2) {
-        const x = ri(0, 6), y = ri(0, 6), dx = ri(1, 4), dy = ri(1, 4);
+        if (Math.random() < 0.5) {
+          const x = ri(0, 6), y = ri(0, 6), dx = ri(1, 4), dy = ri(1, 4);
+          return {
+            prompt: `<span class="word">A hiker starts at camp (${x}, ${y}). The hiker walks ${dx} unit${dx > 1 ? "s" : ""} right and ${dy} unit${dy > 1 ? "s" : ""} up. Where does the hiker end up?</span>`,
+            visual: gridSVG([{ x, y, label: "Camp" }]), answer: { type: "point", x: x + dx, y: y + dy }, inputHint: PT_HINT,
+            hint: "Moving right changes x. Moving up changes y.",
+            steps: [`Right ${dx}: x = ${x} + ${dx} = ${x + dx}`, `Up ${dy}: y = ${y} + ${dy} = ${y + dy}`, `The hiker ends at (${x + dx}, ${y + dy}).`]
+          };
+        }
+        const vert = Math.random() < 0.5, c = ri(1, 9); let p1 = ri(0, 9), p2; do { p2 = ri(0, 9); } while (Math.abs(p2 - p1) < 2);
+        const A = vert ? { x: c, y: p1 } : { x: p1, y: c }, B = vert ? { x: c, y: p2 } : { x: p2, y: c };
+        const places = pick([["library", "school"], ["park", "pool"], ["garden", "playground"]]);
         return {
-          prompt: `<span class="word">A hiker starts at camp (${x}, ${y}). The hiker walks ${dx} unit${dx > 1 ? "s" : ""} right and ${dy} unit${dy > 1 ? "s" : ""} up. Where does the hiker end up?</span>`,
-          visual: gridSVG([{ x, y, label: "Camp" }]),
-          answer: { type: "point", x: x + dx, y: y + dy }, inputHint: "Type x, then a comma, then y. Example: 3,5",
-          hint: "Moving right changes x. Moving up changes y.",
-          steps: [`Right ${dx}: x = ${x} + ${dx} = ${x + dx}`, `Up ${dy}: y = ${y} + ${dy} = ${y + dy}`, `The hiker ends at (${x + dx}, ${y + dy}).`]
+          prompt: `<span class="word">On a town map, the ${places[0]} is at (${A.x}, ${A.y}) and the ${places[1]} is at (${B.x}, ${B.y}). How many units apart are they?</span>`,
+          visual: gridSVG([{ ...A, label: places[0][0].toUpperCase() }, { ...B, label: places[1][0].toUpperCase() }]), answer: num(R(Math.abs(p2 - p1))), inputHint: NUM_HINT,
+          hint: `The two points have the same ${vert ? "x" : "y"}-coordinate, so they are on the same ${vert ? "vertical" : "horizontal"} line. Count the units between them.`,
+          steps: [`Same ${vert ? "x" : "y"}-coordinate (${c}).`, `Compare the ${vert ? "y" : "x"}-coordinates: ${Math.max(p1, p2)} − ${Math.min(p1, p2)} = ${Math.abs(p2 - p1)} units`]
         };
       }
       const x1 = ri(1, 4), y1 = ri(1, 4), x2 = ri(x1 + 2, 9), y2 = ri(y1 + 2, 9);
       const corners = shuffle([{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }]);
-      const missing = corners.pop();
-      const pts = corners.map((c, i) => ({ ...c, label: "ABC"[i] }));
+      const missing = corners.pop(), pts = corners.map((c, i) => ({ ...c, label: "ABC"[i] }));
       return {
         prompt: `Points A, B, and C are three corners of a rectangle. What are the coordinates of the fourth corner?`,
-        visual: gridSVG(pts), answer: { type: "point", x: missing.x, y: missing.y }, inputHint: "Type x, then a comma, then y. Example: 3,5",
+        visual: gridSVG(pts), answer: { type: "point", x: missing.x, y: missing.y }, inputHint: PT_HINT,
         hint: "A rectangle's sides go straight across and straight up. The missing corner shares its x with one point and its y with another.",
-        steps: [`The rectangle's x-values are ${x1} and ${x2}; its y-values are ${y1} and ${y2}.`, `Every corner uses one x and one y. The combination not shown yet is (${missing.x}, ${missing.y}).`]
+        steps: [`The rectangle's x-values are ${x1} and ${x2}; its y-values are ${y1} and ${y2}.`, `Every corner uses one x and one y. The pair not shown yet is (${missing.x}, ${missing.y}).`]
+      };
+    }
+  },
+
+  /* 5.G.3–4: commonalities and differences of triangles and quadrilaterals. Ohio lets districts choose the
+     inclusive or exclusive trapezoid definition, so no question here depends on that choice. Isosceles uses
+     Ohio's "at least two sides" meaning, so it is never a wrong option for an equilateral triangle. No hierarchies
+     (those are high school in Ohio). */
+  shapes: {
+    name: "Triangles & quadrilaterals", std: "5.G.3–4",
+    gen(level) {
+      if (level === 1) {
+        const t = ri(0, 1);
+        if (t === 0) {
+          const kind = pick(["right", "acute", "obtuse"]);
+          return {
+            prompt: `Classify this triangle by its angles.`, visual: shapeSVG("tri-" + kind),
+            answer: choice(kind[0].toUpperCase() + kind.slice(1), ["Right", "Acute", "Obtuse"].filter(k => k.toLowerCase() !== kind)), inputHint: "",
+            hint: "Compare each angle to a right angle (a square corner, 90°). Is one exactly 90°? Is one bigger? Are all smaller?",
+            steps: [kind === "right" ? "One angle is a right angle (marked with a small square)." : kind === "obtuse" ? "One angle is greater than 90°, wider than a square corner." : "All three angles are less than 90°.", `So it is ${kind === "right" ? "a" : "an"} ${kind} triangle.`]
+          };
+        }
+        const kind = pick(["isosceles", "scalene", "equilateral"]);
+        const opts = kind === "equilateral" ? ["Equilateral", "Scalene"] : kind === "isosceles" ? ["Isosceles", "Scalene", "Equilateral"] : ["Scalene", "Isosceles", "Equilateral"];
+        return {
+          prompt: kind === "equilateral" ? `This triangle has all three sides the same length. Which name describes its sides?` : `Classify this triangle by its side lengths.`, visual: shapeSVG("side-" + kind),
+          answer: choice(opts[0], opts.slice(1)), inputHint: "",
+          hint: "Look at the side lengths. How many sides are the same length?",
+          steps: [kind === "scalene" ? "All three sides have different lengths." : kind === "isosceles" ? "Exactly two sides have the same length." : "All three sides have the same length.", `So it is ${kind === "isosceles" ? "an" : "a"} ${kind} triangle.`]
+        };
+      }
+      if (level === 2) {
+        const q = pick([["square", 2, 4], ["rectangle", 2, 4], ["rhombus", 2, 0], ["parallelogram", 2, 0], ["trapezoid", 1, 0], ["rtrap", 1, 2]]);
+        const askParallel = Math.random() < 0.5;
+        return {
+          prompt: askParallel ? `How many pairs of parallel sides does this shape have?` : `How many right angles does this shape have?`, visual: shapeSVG("quad-" + q[0], true),
+          answer: num(R(askParallel ? q[1] : q[2])), inputHint: NUM_HINT,
+          hint: askParallel ? "Parallel sides go in the same direction and never meet, like train tracks. Check top/bottom and left/right." : "A right angle is a square corner. Use the grid lines to check each corner.",
+          steps: askParallel ? [`This shape has ${q[1]} pair${q[1] > 1 ? "s" : ""} of parallel sides.`] : [`This shape has ${q[2]} right angle${q[2] === 1 ? "" : "s"}.`]
+        };
+      }
+      const BANK = [
+        ["What do a square and a rectangle always have in common?", "4 right angles", ["4 sides of equal length", "Exactly 1 pair of parallel sides"]],
+        ["What do a square and a rhombus always have in common?", "4 sides of equal length", ["4 right angles", "No parallel sides"]],
+        ["What do a rectangle and a parallelogram always have in common?", "2 pairs of parallel sides", ["4 right angles", "4 sides of equal length"]],
+        ["Which shape always has 4 right angles AND 4 sides of equal length?", "Square", ["Rhombus", "Rectangle"]],
+        ["How is a rhombus different from a square?", "A rhombus does not always have right angles", ["A rhombus has no parallel sides", "A rhombus has sides of different lengths"]],
+        ["How is a rectangle different from a square?", "A rectangle's sides are not always all the same length", ["A rectangle has no right angles", "A rectangle has only 1 pair of parallel sides"]],
+        ["Which kind of triangle has one angle greater than 90°?", "Obtuse", ["Acute", "Right"]],
+        ["Which kind of triangle has all three angles less than 90°?", "Acute", ["Obtuse", "Right"]],
+        ["A triangle with three angles of the same size is called…", "Equiangular", ["Obtuse", "Right"]],
+        ["A triangle with no sides of the same length is called…", "Scalene", ["Isosceles", "Equilateral"]],
+        ["What do all equilateral triangles and all isosceles triangles have in common?", "At least 2 sides of the same length", ["A right angle", "No sides of the same length"]],
+        ["Can a triangle have two right angles?", "No", ["Yes"]],
+        ["What do a rhombus and a parallelogram always have in common?", "2 pairs of parallel sides", ["4 right angles", "4 sides of equal length"]],
+        ["Which shape always has 2 pairs of parallel sides and 4 right angles?", "Rectangle", ["Rhombus", "Parallelogram"]]
+      ];
+      const [qText, right, wrong] = pick(BANK);
+      return {
+        prompt: `<span class="word">${qText}</span>`, answer: choice(right, wrong), inputHint: "",
+        hint: "Think about the sides (equal or not), the angles (right or not), and the parallel sides of each shape.",
+        steps: [`Answer: ${right}.`]
       };
     }
   }
 };
+
+const GROUPS = [
+  ["Operations & Algebraic Thinking", ["expressions", "patterns"]],
+  ["Number & Operations in Base Ten", ["placeValue", "powers10", "compare", "rounding", "multiply", "divide", "decimals"]],
+  ["Number & Operations — Fractions", ["fracAdd", "fracAsDiv", "fracMul", "scaling", "fracDiv"]],
+  ["Measurement & Data", ["conversions", "linePlot", "volume"]],
+  ["Geometry", ["coords", "shapes"]]
+];
 
 /* ---------- Drawings ---------- */
 function prismSVG(l, w, h, unit, grid, realH) {
@@ -798,6 +1314,52 @@ function gridSVG(points) {
   return `<svg viewBox="0 0 ${size} ${size}" width="${Math.min(size, 340)}" role="img" aria-label="Coordinate grid with ${points.map(p => p.label).join(", ")}"><style>.gl{stroke:var(--line);stroke-width:1}.gl.ax{stroke:var(--ink);stroke-width:2}.gt{fill:var(--muted);font:13px var(--body)}.gt.b{fill:var(--ink);font-weight:700}.gt.lbl{font-size:15px;paint-order:stroke;stroke:var(--card);stroke-width:4px}.gp{fill:var(--sun);stroke:var(--card);stroke-width:2}</style>${g}</svg>`;
 }
 
+function linePlotSVG(vals, lo, hi, den, unit) {
+  const W = 400, m = 30, counts = {}; vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
+  const maxC = Math.max(...Object.values(counts)), axisY = 26 + maxC * 17, H = axisY + 42;
+  const x = v => m + (v - lo) / (hi - lo) * (W - 2 * m);
+  let g = `<line x1="${m - 10}" y1="${axisY}" x2="${W - m + 10}" y2="${axisY}" class="lp-axis"/>`;
+  for (let v = lo; v <= hi; v++) {
+    g += `<line x1="${x(v)}" y1="${axisY - 6}" x2="${x(v)}" y2="${axisY + 6}" class="lp-axis"/>`;
+    g += `<text x="${x(v)}" y="${axisY + 24}" text-anchor="middle" class="lp-lab">${frT(R(v, den))}</text>`;
+  }
+  Object.entries(counts).forEach(([v, c]) => { for (let i = 0; i < c; i++) g += `<text x="${x(+v)}" y="${axisY - 10 - i * 17}" text-anchor="middle" class="lp-x">×</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Line plot of ${vals.length} measurements in ${unit}"><style>.lp-axis{stroke:var(--ink);stroke-width:2}.lp-lab{fill:var(--ink);font:600 12px var(--body)}.lp-x{fill:var(--sun);font:800 20px var(--body)}</style>${g}<text x="${W / 2}" y="${H - 2}" text-anchor="middle" class="lp-lab" style="fill:var(--muted)">${unit}</text></svg>`;
+}
+function shapeSVG(kind, grid) {
+  const S = {
+    "tri-right": { pts: [[0, 0], [5, 0], [0, 4]], right: [0] },
+    "tri-acute": { pts: [[0, 0], [6, 0], [2, 5]] },
+    "tri-obtuse": { pts: [[0, 0], [5, 0], [7.5, 3]] },
+    "side-isosceles": { pts: [[0, 0], [6, 0], [3, 4]], labels: ["6 cm", "5 cm", "5 cm"] },
+    "side-scalene": { pts: [[0, 0], [7, 0], [2, 4]], labels: ["7 cm", "6 cm", "4 cm"] },
+    "side-equilateral": { pts: [[0, 0], [6, 0], [3, 5.2]], labels: ["6 cm", "6 cm", "6 cm"] },
+    "quad-square": { pts: [[1, 0], [5, 0], [5, 4], [1, 4]] },
+    "quad-rectangle": { pts: [[0, 0], [7, 0], [7, 3], [0, 3]] },
+    "quad-rhombus": { pts: [[0, 2], [3, 0], [6, 2], [3, 4]] },
+    "quad-parallelogram": { pts: [[0, 0], [5, 0], [7, 3], [2, 3]] },
+    "quad-trapezoid": { pts: [[0, 0], [7, 0], [5, 3], [2, 3]] },
+    "quad-rtrap": { pts: [[0, 0], [6, 0], [4, 3], [0, 3]] }
+  }[kind];
+  const flip = Math.random() < 0.5 && !kind.startsWith("quad-r");
+  const c = 34, pad = 34, maxX = Math.max(...S.pts.map(p => p[0])), maxY = Math.max(...S.pts.map(p => p[1]));
+  const W = maxX * c + pad * 2, H = maxY * c + pad * 2;
+  const P = ([px, py]) => [pad + (flip ? maxX - px : px) * c, H - pad - py * c];
+  const pts = S.pts.map(P);
+  let g = "";
+  if (grid) {
+    for (let i = 0; i <= maxX; i++) g += `<line x1="${pad + i * c}" y1="${pad - 6}" x2="${pad + i * c}" y2="${H - pad + 6}" class="sh-grid"/>`;
+    for (let j = 0; j <= maxY; j++) g += `<line x1="${pad - 6}" y1="${H - pad - j * c}" x2="${W - pad + 6}" y2="${H - pad - j * c}" class="sh-grid"/>`;
+  }
+  g += `<polygon points="${pts.map(p => p.join(",")).join(" ")}" class="sh-fill"/>`;
+  (S.right || []).forEach(i => { const [px, py] = pts[i], sx = flip ? -1 : 1; g += `<path d="M${px + sx * 12} ${py} L${px + sx * 12} ${py - 12} L${px} ${py - 12}" class="sh-mark"/>`; });
+  if (S.labels) {
+    const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; let mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; const dx = mx - cx, dy = my - cy, len = Math.hypot(dx, dy) || 1; mx += dx / len * 18; my += dy / len * 18 + 5; g += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" class="sh-lab">${S.labels[i]}</text>`; });
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="${Math.min(W, 340)}" role="img" aria-label="A ${kind.replace(/^(tri|side|quad)-/, "").replace("rtrap", "trapezoid")} shape"><style>.sh-grid{stroke:var(--line);stroke-width:1}.sh-fill{fill:var(--sun-soft);fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}.sh-grid{stroke:var(--rock);stroke-opacity:.35}.sh-mark{fill:none;stroke:var(--ink);stroke-width:1.5}.sh-lab{fill:var(--ink);font:700 14px var(--body)}</style>${g}</svg>`;
+}
+
 /* Trail map: 10 switchback steps from the trailhead to the summit */
 const WAY = [[38, 205], [90, 196], [140, 186], [118, 168], [80, 160], [118, 134], [160, 116], [140, 100], [150, 78], [178, 58], [170, 33]];
 function sceneSVG(results, step, opts = {}) {
@@ -840,7 +1402,7 @@ function saveBest(b) { try { localStorage.setItem("summitMathBest", JSON.stringi
 
 /* ---------- State ---------- */
 const $ = id => document.getElementById(id);
-const settings = { skills: new Set(["fracAdd", "decimals", "ordops", "volume"]), level: "auto", mode: "climb", name: "" };
+const settings = { skills: new Set(["fracAdd", "fracMul", "fracDiv", "decimals"]), level: "auto", mode: "climb", name: "" };
 let game = null;
 const LEVEL_NAMES = { 1: "Base camp", 2: "Ridge", 3: "Peak" };
 const SPRINT_SECONDS = 120;
@@ -854,10 +1416,12 @@ function show(id) {
 
 /* Home setup */
 function renderSkills() {
-  $("skillList").innerHTML = Object.entries(SKILLS).map(([k, s]) =>
-    `<button type="button" class="skill" data-skill="${k}" aria-pressed="${settings.skills.has(k)}"><b>${s.name}</b><span>${s.std}</span></button>`).join("");
+  $("skillList").innerHTML = GROUPS.map(([g, keys], gi) => `<div class="skillgroup"><div class="grouphead"><span>${g}</span><button type="button" class="linkbtn" data-group="${gi}">Select unit</button></div><div class="skills">${keys.map(k =>
+    `<button type="button" class="skill" data-skill="${k}" aria-pressed="${settings.skills.has(k)}"><b>${SKILLS[k].name}</b><span>${SKILLS[k].std}</span></button>`).join("")}</div></div>`).join("");
 }
 $("skillList").addEventListener("click", e => {
+  const gb = e.target.closest("[data-group]");
+  if (gb) { settings.skills.clear(); GROUPS[+gb.dataset.group][1].forEach(k => settings.skills.add(k)); renderSkills(); $("skillWarn").hidden = true; return; }
   const b = e.target.closest(".skill"); if (!b) return;
   const k = b.dataset.skill; settings.skills.has(k) ? settings.skills.delete(k) : settings.skills.add(k);
   b.setAttribute("aria-pressed", settings.skills.has(k)); $("skillWarn").hidden = true;
@@ -958,8 +1522,13 @@ function nextQuestion() {
   $("formatHint").textContent = q.inputHint || "";
   const inp = $("answer"); inp.value = ""; inp.disabled = false; inp.classList.remove("wrong");
   if (isChoice) {
-    $("choices").innerHTML = q.answer.choices.map(c => `<button type="button" data-c="${c}" aria-label="${c === "<" ? "less than" : c === ">" ? "greater than" : "equal to"}">${c === "<" ? "&lt;" : c === ">" ? "&gt;" : "="}</button>`).join("");
-    $("choices").querySelectorAll("button").forEach(b => b.onclick = () => submitAnswer(b.dataset.c, b));
+    const sym = q.answer.choices.every(c => c.length === 1);
+    $("choices").classList.toggle("words", !sym);
+    const SYM = { "<": ["&lt;", "less than"], ">": ["&gt;", "greater than"], "=": ["=", "equal to"] };
+    $("choices").innerHTML = q.answer.choices.map((c, i) => sym
+      ? `<button type="button" data-i="${i}" aria-label="${SYM[c][1]}">${SYM[c][0]}</button>`
+      : `<button type="button" data-i="${i}">${escapeHTML(c)}</button>`).join("");
+    $("choices").querySelectorAll("button").forEach(b => b.onclick = () => submitAnswer(q.answer.choices[+b.dataset.i], b));
   }
   $("qcard").classList.remove("pop"); void $("qcard").offsetWidth; $("qcard").classList.add("pop");
   updateStats(); renderScene();
@@ -978,15 +1547,12 @@ function check(q, raw) {
   }
   const v = parseNum(raw);
   if (!v) return { invalid: "That doesn't look like a number. Try something like 42, 3.5, 3/4, or 2 1/3." };
-  if (eq(v, a.value)) {
-    const m = raw.trim().match(/(\d+)\/(\d+)$/), simplest = !m || gcd(+m[1], +m[2]) === 1;
-    return { ok: true, note: simplest ? "" : `Tip: that's correct! In simplest form it's ${fracText(a.value)}.` };
-  }
+  if (eq(v, a.value)) return { ok: true };
   return { ok: false };
 }
 function answerHTML(q) {
   const a = q.answer;
-  if (a.type === "choice") return a.correct === "<" ? "&lt;" : a.correct === ">" ? "&gt;" : "=";
+  if (a.type === "choice") return a.correct === "<" ? "&lt;" : a.correct === ">" ? "&gt;" : escapeHTML(a.correct);
   if (a.type === "point") return `(${a.x}, ${a.y})`;
   const r = a.value;
   if (r.d === 1) return comma(r.n);
