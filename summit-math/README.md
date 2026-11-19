@@ -4,6 +4,10 @@ A 5th-grade math practice game aligned to **Ohio's Learning Standards for Mathem
 
 **To play:** open `index.html` in any web browser (Chromebook, laptop, tablet, phone). No installs and no logins.
 
+## Design prototype: 2D vs 3D summit map
+
+`map-compare.html` shows the summit map two ways, side by side: an illustrated 2D panorama and a low-poly 3D mountain range (built with [Three.js](https://threejs.org) r128, MIT license, stored in `vendor/` so school web filters can't block it). It reads the student's saved progress on that Chromebook, or shows sample progress. Each map has a frames-per-second meter for testing on student Chromebooks.
+
 ## Standards coverage
 
 Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick single skills or use **Select unit** to choose a whole domain.
