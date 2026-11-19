@@ -53,6 +53,7 @@ Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick s
 - **Difficulty:** Base camp / Ridge / Peak, or **Auto**, which moves each skill up a level after 2 first-try correct answers and back down after a miss.
 - **Second chances:** a wrong answer gets a hint and one more try. A second miss shows the answer with worked steps.
 - **Answers:** whole numbers, decimals (`3.75`), fractions (`3/4`), mixed numbers (`2 1/3`), dollar amounts (`$12.55`), points (`4,7`), or tapping a choice.
+- **Sound:** off by default. Students can turn it on with the Sound button, and the choice is remembered on that device. Only correct answers and finishing a round make a quiet chime; wrong answers are silent.
 - **Teacher report:** the end screen lists results by skill (with the Ohio code) and every question the student needed help on. *Copy report for teacher* gives plain text to paste into an email or LMS.
 
 Questions are generated randomly, so every round is different. Best scores are saved only in that browser.

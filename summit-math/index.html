@@ -215,7 +215,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
       <div><h1>Summit Math</h1><small>Ohio Grade 5 math practice</small></div>
     </div>
     <div class="row">
-      <button class="iconbtn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+      <button class="iconbtn" id="soundBtn" type="button" aria-pressed="false">Sound: off</button>
       <button class="iconbtn" id="homeBtn" type="button" hidden>Quit to base camp</button>
     </div>
   </header>
@@ -1381,20 +1381,23 @@ function sceneSVG(results, step, opts = {}) {
 }
 
 /* ---------- Sound ---------- */
-let audioCtx = null, soundOn = true;
+/* Sound is off by default (classroom-friendly). Each student's choice is remembered on their device. */
+let audioCtx = null, soundOn = false;
+try { soundOn = localStorage.getItem("summitMathSound") === "on"; } catch (e) { }
 function tone(freqs, dur = 0.12) {
   if (!soundOn) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     freqs.forEach((f, i) => {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * dur;
-      o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.06, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
     });
   } catch (e) { /* audio unavailable */ }
 }
-const sfx = { good: () => tone([660, 880]), hint: () => tone([440, 392]), bad: () => tone([330, 262], 0.16), win: () => tone([523, 659, 784, 1047], 0.14) };
+/* Only positive moments make sound, so a missed answer is never announced to the room. */
+const sfx = { good: () => tone([660, 880], 0.14), win: () => tone([523, 659, 784, 1047], 0.16) };
 
 /* ---------- Storage (best scores only; optional) ---------- */
 function loadBest() { try { return JSON.parse(localStorage.getItem("summitMathBest") || "{}"); } catch (e) { return {}; } }
@@ -1447,7 +1450,9 @@ $("setupForm").addEventListener("submit", e => {
   settings.name = $("playerName").value.trim();
   startGame();
 });
-$("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`; $("soundBtn").setAttribute("aria-pressed", soundOn); };
+function renderSound() { $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`; $("soundBtn").setAttribute("aria-pressed", soundOn); }
+$("soundBtn").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("summitMathSound", soundOn ? "on" : "off"); } catch (e) { } renderSound(); if (soundOn) sfx.good(); };
+renderSound();
 $("homeBtn").onclick = () => { stopTimer(); show("home"); renderBest(); };
 $("againBtn").onclick = () => startGame();
 $("changeBtn").onclick = () => { show("home"); renderBest(); };
@@ -1581,13 +1586,13 @@ function submitAnswer(choice, btn) {
     $("feedback").innerHTML = `<div class="feedback good"><h3>${first ? pick(["Correct!", "Nice work!", "Right on!", "You got it!"]) : "Correct on the second try!"} +${pts}${bonus ? " (streak bonus)" : ""}</h3>${res.note ? `<p style="margin:0">${res.note}</p>` : ""}<details><summary>See the steps</summary><ol>${q.steps.map(s => `<li>${s}</li>`).join("")}</ol></details>${nextBtn()}</div>`;
     wireNext();
   } else if (q.tries === 1) {
-    sfx.hint(); game.streak = 0;
+    game.streak = 0;
     if (btn) { btn.classList.add("wrong"); btn.disabled = true; }
     else { const inp = $("answer"); inp.classList.remove("wrong"); void inp.offsetWidth; inp.classList.add("wrong"); inp.select(); }
     $("feedback").innerHTML = `<div class="feedback hint"><h3>Not yet. Here's a hint.</h3><p style="margin:0">${res.note || q.hint}</p><p style="margin:0" class="best">You have one more try.</p></div>`;
     updateStats();
   } else {
-    sfx.bad(); game.streak = 0;
+    game.streak = 0;
     finishQuestion("miss");
     $("feedback").innerHTML = `<div class="feedback bad"><h3>The answer is ${answerHTML(q)}</h3><ol>${q.steps.map(s => `<li>${s}</li>`).join("")}</ol>${nextBtn()}</div>`;
     wireNext();
