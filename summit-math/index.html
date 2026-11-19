@@ -198,6 +198,12 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .profile .who { font-weight: 700; }
 .profile .best { margin: 0; font-size: .82rem; }
 .profile .btn { padding: 8px 14px; font-size: .92rem; }
+.backup { background: var(--chip); border-radius: 12px; padding: 10px 14px; }
+.backup summary { cursor: pointer; font-weight: 700; font-size: .9rem; }
+.backup[open] { display: grid; gap: 8px; }
+.backup p { margin: 6px 0 0; font-size: .85rem; }
+.backup textarea { min-height: 70px; background: var(--card); }
+.backup .btn { padding: 8px 14px; font-size: .9rem; }
 .goalwrap { max-width: 560px; width: 100%; margin: 0 auto; }
 .goalcard { display: grid; gap: 14px; justify-items: start; }
 .goalcard h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800; }
@@ -317,10 +323,17 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         </div>
       </fieldset>
       <div class="namefield">
-        <label class="label" for="playerName">Your name (saves your map on this device)</label>
+        <label class="label" for="playerName">Your name (shows on your map and report)</label>
         <input id="playerName" autocomplete="off" maxlength="30" placeholder="First name">
       </div>
       <div class="profile" id="profileBox"></div>
+      <details class="backup" id="backupBox">
+        <summary>Back up or restore my progress</summary>
+        <p class="best">Your map is saved on this Chromebook. If you get a different Chromebook or your browser data is cleared, a backup code brings it back. Paste the code somewhere safe, like a Google Doc.</p>
+        <div class="row"><button type="button" class="btn ghost" id="backupCopy">Copy my backup code</button><span class="copied" id="backupMsg" aria-live="polite"></span></div>
+        <textarea class="report" id="backupText" aria-label="Backup code" placeholder="To restore, paste a backup code here." spellcheck="false"></textarea>
+        <div class="row"><button type="button" class="btn ghost" id="backupRestore">Replace my progress with this code</button></div>
+      </details>
       <div class="row">
         <button type="submit" class="btn primary" id="startBtn">Start climbing</button>
         <span class="best" id="bestLine"></span>
@@ -1510,7 +1523,16 @@ try { ALL = JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch (e) { 
 if (typeof ALL !== "object") ALL = {};
 ALL.players = ALL.players || {};
 function saveAll() { try { localStorage.setItem(PKEY, JSON.stringify(ALL)); } catch (e) { } }
-const pid = () => (settings.name || "").trim().toLowerCase() || "_guest";
+/* Students are one-to-one with Chromebooks, so there is one map per device; the name is only a label. */
+const pid = () => "device";
+if (!ALL.players.device) {
+  const ids = Object.keys(ALL.players);
+  if (ids.length) {
+    const lastId = (ALL.last || "").trim().toLowerCase();
+    const best = ALL.players[lastId] ? lastId : ids.sort((a, b) => (ALL.players[b].history || []).length - (ALL.players[a].history || []).length)[0];
+    ALL.players.device = ALL.players[best];
+  }
+}
 function prof() { const id = pid(); const p = ALL.players[id] = ALL.players[id] || {}; p.skills = p.skills || {}; p.misses = p.misses || []; p.history = p.history || []; p.fixed = p.fixed || 0; p.best = p.best || {}; return p; }
 function skillRec(k) { const p = prof(); return p.skills[k] = p.skills[k] || { flags: [false, false, false], recent: [[], [], []] }; }
 function topFlag(k) { const r = prof().skills[k]; if (!r) return 0; return r.flags[2] ? 3 : r.flags[1] ? 2 : r.flags[0] ? 1 : 0; }
@@ -1573,13 +1595,32 @@ $("setupForm").addEventListener("submit", e => {
   settings.name = $("playerName").value.trim();
   openGoal(settings.mode);
 });
-$("playerName").addEventListener("input", () => { settings.name = $("playerName").value.trim(); renderProfile(); renderBest(); });
+$("playerName").addEventListener("input", () => { settings.name = $("playerName").value.trim(); ALL.last = settings.name; saveAll(); renderProfile(); });
+
+/* Backup code: the student's whole map as text they can keep in a Google Doc. */
+function backupCode() { const data = { v: 1, name: settings.name, p: prof() }; return "SUMMIT1-" + btoa(unescape(encodeURIComponent(JSON.stringify(data)))); }
+$("backupCopy").onclick = () => {
+  const code = backupCode(), ta = $("backupText");
+  const fallback = () => { ta.value = code; ta.focus(); ta.select(); $("backupMsg").textContent = "Select the code below and copy it."; };
+  try { navigator.clipboard.writeText(code).then(() => { $("backupMsg").textContent = "Copied! Paste it into a Google Doc to keep it safe."; }, fallback); } catch (e) { fallback(); }
+};
+$("backupRestore").onclick = () => {
+  const raw = $("backupText").value.trim().replace(/\s+/g, "");
+  let data = null;
+  try { if (raw.startsWith("SUMMIT1-")) data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(8))))); } catch (e) { data = null; }
+  if (!data || !data.p || typeof data.p.skills !== "object" || !Array.isArray(data.p.history)) { $("backupMsg").textContent = "That code didn't work. Make sure you pasted the whole code, starting with SUMMIT1-."; return; }
+  ALL.players.device = data.p;
+  if (data.name) { settings.name = data.name; ALL.last = data.name; $("playerName").value = data.name; }
+  saveAll(); renderProfile(); renderBest();
+  $("backupText").value = "";
+  { const f = flagCount(), c = prof().history.length; $("backupMsg").textContent = `Restored! ${f} flag${f === 1 ? "" : "s"} and ${c} climb${c === 1 ? "" : "s"} are back.`; }
+};
 function renderProfile() {
   const p = prof();
   const who = settings.name ? `Climbing as ${escapeHTML(settings.name)}` : "Climbing as Guest";
   $("profileBox").innerHTML = `<div class="who">${who} · ${flagCount()} of ${Object.keys(SKILLS).length * 3} flags · ${p.fixed} fixed</div>
     <div class="row"><button type="button" class="btn ghost" data-act="map">My summit map</button>${p.misses.length ? `<button type="button" class="btn ghost" data-act="fix">Fix my misses (${p.misses.length})</button>` : ""}</div>
-    <p class="best">Progress saves in this browser${settings.name ? " under this name" : ""}. On a shared computer, type your name first.</p>`;
+    <p class="best">Your progress saves on this Chromebook.</p>`;
 }
 $("profileBox").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;

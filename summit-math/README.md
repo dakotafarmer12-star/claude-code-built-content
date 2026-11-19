@@ -53,7 +53,9 @@ Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick s
 - **Auto difficulty picks up where the student left off:** each skill starts at the level just above the student's highest flag.
 - **Goal before every round:** students choose how many they'll get right on the first try (or correct, in Sprint). The suggestion is one more than last time. A goal meter shows progress during the climb, and the end screen compares the result to the goal and to the last climb.
 - **Fix my misses:** any question that needed a hint or was missed goes on the student's fix list (up to 30). A fix-it round serves a new version of each one at the same skill and level. A first-try correct answer marks it "Fixed it!" and removes it from the list.
-- **Profiles on shared devices:** progress is saved in the browser under the name the student types, so several students can share one Chromebook. Nothing is sent anywhere. Clearing browser data, or switching browsers or devices, starts a fresh map.
+- **One map per Chromebook:** progress is saved in the browser on the student's own Chromebook (students are one-to-one). The name is only a label for the map and the teacher report, so changing it never hides progress. Nothing is sent anywhere.
+- **Backup code:** under *Back up or restore my progress*, students can copy a code (paste it into a Google Doc) and restore their map on a new or repaired Chromebook, or after browser data is cleared.
+- **Keep one link:** browser storage belongs to the page's web address. Give students the same link all year; opening the game from a different address starts a fresh map (the backup code can bring it over).
 - The teacher report now includes the goal, new flags, misses fixed, and the student's flag total.
 
 ## How it works
