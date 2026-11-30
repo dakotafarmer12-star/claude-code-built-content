@@ -346,6 +346,7 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
     <h3>My progress</h3>
     <p class="muted">Progress grows as you answer correctly, rate yourself, and take the review.</p>
     <div class="progl" id="prog"></div>
+    <div class="row" style="margin-top:14px"><button type="button" class="btn ghost small reset-btn">Start over: reset my progress</button><span class="reset-msg muted" role="status"></span></div>
   </div>
 </section>
 
@@ -628,7 +629,7 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
     <div class="card"><h3>Practicar en casa</h3><ul class="clean"><li>En la tienda: «Las manzanas cuestan $0.75. ¿Cuánto cuestan 4?»</li><li>Al compartir comida: «Hay 3 pizzas para 4 personas. ¿Cuánto le toca a cada una?»</li><li>Al cocinar: «¿Cuántas medidas de 1/4 de taza hay en 2 tazas?»</li><li>En cualquier momento: «¿6 × 1/2 es más o menos que 6? ¿Cómo lo sabes?»</li></ul></div>
     <div class="card"><h3>Buenas preguntas</h3><ul class="clean"><li>«¿Cuál fue tu estimación?»</li><li>«¿Lo puedes dibujar?»</li><li>«¿Cómo lo puedes comprobar?»</li><li>«¿La respuesta debe ser mayor o menor? ¿Por qué?»</li></ul><p class="muted">Las actividades de práctica de esta herramienta están en inglés, igual que en clase.</p></div>
   </div>
-  <footer>Progress is stored in this browser only. In an embedded copy, it may reset when the page reloads. <button class="btn ghost small" id="resetAll">Reset my progress</button> <span id="resetConfirm"></span></footer>
+  <footer>Progress is stored in this browser only. In an embedded copy, it may reset when the page reloads. <button type="button" class="btn ghost small reset-btn">Reset my progress</button> <span class="reset-msg" role="status"></span></footer>
 </section>
 </main>
 
@@ -1099,7 +1100,11 @@ Object.keys(EXPLORE).forEach(id=>{const x=EXPLORE[id],card=$(id).closest(".card"
   if(explored.has(id)){sh.hidden=true;}else{card.classList.add("exploring");x.set();}});
 
 /* reset */
-$("resetAll").onclick=()=>{const c=$("resetConfirm");if(c.dataset.armed){score={};solved.clear();ican={};store.set("score",score);store.set("solved",[]);store.set("ican",ican);store.set("rv",{});renderScore();c.textContent="Progress reset.";delete c.dataset.armed;document.querySelectorAll(".rate button").forEach(b=>b.setAttribute("aria-pressed","false"));}else{c.dataset.armed="1";c.textContent="Tap again to confirm.";}};
+document.querySelectorAll(".reset-btn").forEach(btn=>{const msg=btn.nextElementSibling;btn.onclick=()=>{
+  if(btn.dataset.armed){try{Object.keys(localStorage).filter(k=>k.startsWith("u3lab:")&&k!=="u3lab:theme").forEach(k=>localStorage.removeItem(k));}catch(e){}
+    msg.textContent="Progress reset.";setTimeout(()=>location.reload(),400);}
+  else{btn.dataset.armed="1";btn.textContent="Tap again to erase everything";msg.textContent="This clears your points, ratings, review scores, and Explore challenges.";
+    setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.closest("footer")?"Reset my progress":"Start over: reset my progress";msg.textContent="";}},6000);}};});
 renderScore();
 }
 </script>
