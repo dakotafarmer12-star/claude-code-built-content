@@ -307,6 +307,38 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .ride small { color: var(--muted); font-size: .74rem; }
 .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); }
 
+.interact { display: grid; gap: 12px; justify-items: start; }
+.interact .row { gap: 10px; }
+.wgrid svg, .wline svg { max-width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; border-radius: 10px; }
+.wgrid svg:focus-visible, .wline svg:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.wread { font-weight: 700; }
+.wbars { display: grid; gap: 10px; width: 100%; max-width: 520px; }
+.wsplit .btn, .wsteps .btn, .wline + .row .btn { padding: 6px 14px; font-size: 1.1rem; min-width: 44px; }
+.wnum { font-family: var(--display); font-size: 1.5rem; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.wbar { display: flex; height: 48px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.wcell { flex: 1; border: 0; border-right: 1.5px solid var(--ink); background: var(--card); padding: 0; min-width: 0; }
+.wcell:last-child { border-right: 0; }
+.wcell.on { background: var(--sun); }
+.wcell:disabled { cursor: default; }
+.wbox { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.wprism svg { max-width: 300px; height: auto; }
+.wsteps { display: grid; gap: 8px; }
+.wlab { min-width: 64px; font-weight: 700; }
+.routepick { display: grid; gap: 12px; }
+.routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.route { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px; display: grid; gap: 4px; justify-items: start; text-align: left; }
+.route:hover, .route:focus-visible { border-color: var(--sun); }
+.route b { font-family: var(--display); font-size: 1.2rem; }
+.route small { color: var(--muted); }
+.route .unknown { width: 44px; height: 44px; border-radius: 50%; border: 2px dashed var(--line); display: grid; place-items: center; font-weight: 800; color: var(--muted); }
+.scrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.souv { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; display: grid; justify-items: center; text-align: center; gap: 2px; font-size: .8rem; background: var(--chip); }
+.souv b { font-size: .85rem; }
+.souv small { color: var(--muted); }
+.souv.locked svg { filter: grayscale(1) opacity(.35); }
+.souv.gold { border: 2.5px solid #d9a21b; background: #fbf1d6; color: #15223b; }
+.souv.gold small { color: #6a5520; }
+
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
 .pop { animation: pop .25s ease-out; }
@@ -408,6 +440,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
       <div class="recall" id="qRecall" hidden></div>
       <div class="prompt" id="qPrompt"></div>
       <div class="visual" id="qVisual" hidden></div>
+      <div class="interact" id="interact" hidden></div>
       <form class="answerrow" id="answerForm" autocomplete="off">
         <label class="sr" for="answer">Your answer</label>
         <input id="answer" type="text" spellcheck="false">
@@ -449,6 +482,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         <div class="mapinfo" id="mapInfo" aria-live="polite"></div>
       </div>
       <div class="bigstats" id="mapStats"></div>
+      <div class="garagewrap"><h3>Scrapbook</h3><p class="best">Your first stamp at a place earns its souvenir. A Gold stamp gives it a gold frame.</p><div id="scrapbook" class="scrap"></div></div>
       <div class="garagewrap"><h3>Garage</h3><p class="best">Pick your ride. Earn stamps to unlock new vehicles. Warm-ups, fixed misses, and challenge wins unlock paint colors.</p><div id="garage"></div></div>
       <div id="growth" class="growth"></div>
       <h3 class="alllabel">All places</h3>
@@ -2156,7 +2190,7 @@ function renderMapInfo(i) {
   const el = $("mapInfo");
   if (i < 0) { el.innerHTML = `<b>Tap a place to see a skill</b><span class="meta">Each place is one skill. Its three dots are your Visit, Explore, and Gold stamps.</span>`; return; }
   const k = PANO_KEYS[i], t = topFlag(k), nx = nextFlag(k);
-  el.innerHTML = `<b>${PLACES[k].name}: ${SKILLS[k].name}</b><span class="meta">${PLACES[k].note[0].toUpperCase() + PLACES[k].note.slice(1)}. · ${REGIONS[PANO_DOM[i]]} · ${SKILLS[k].std}</span>
+  el.innerHTML = `${t ? `<div class="row">${souvenirSVG(k, 40)}<span class="meta">Souvenir: ${SOUVENIRS[k][0]}${t === 3 ? " (gold frame)" : ""}</span></div>` : ""}<b>${PLACES[k].name}: ${SKILLS[k].name}</b><span class="meta">${PLACES[k].note[0].toUpperCase() + PLACES[k].note.slice(1)}. · ${REGIONS[PANO_DOM[i]]} · ${SKILLS[k].std}</span>
     <div class="pills">${[1, 2, 3].map(l => `<span class="pill${t >= l ? " got" + (l === 3 ? " top" : "") : ""}">${t >= l ? "✓ " : ""}${LEVEL_NAMES[l]}</span>`).join("")}</div>
     ${nx ? `<span class="meta">Next: ${LEVEL_NAMES[nx.level]} stamp · ${nx.have} of ${FLAG_NEED} recent first-try answers</span><div class="meter" style="max-width:260px"><i style="width:${nx.have / FLAG_NEED * 100}%"></i></div>` : `<span class="meta">All three stamps earned!</span>`}
     <button type="button" class="btn ghost" data-skill="${k}">Drive here (practice this skill)</button>`;
@@ -2172,6 +2206,7 @@ function openMap() {
     <div class="stat"><div class="label">Trips</div><div class="v">${p.history.length}</div></div>`;
   $("growth").innerHTML = growthChart(p);
   renderGarage();
+  $("scrapbook").innerHTML = PANO_KEYS.map(k => { const t = topFlag(k); return `<div class="souv${t ? "" : " locked"}${t === 3 ? " gold" : ""}">${souvenirSVG(k, 48)}<b>${t ? SOUVENIRS[k][0] : "???"}</b><small>${t ? PLACES[k].name : `Earn a Visit stamp at ${PLACES[k].name}`}</small></div>`; }).join("");
   $("mapGroups").innerHTML = GROUPS.map(([g, keys]) => `<div><h3>${g}</h3><div class="tiles">${keys.map(k => {
     const t = topFlag(k), nx = nextFlag(k);
     return `<div class="tile${t === 3 ? " done" : ""}">${miniMountain(k)}<b>${PLACES[k].name}</b><span class="std">${SKILLS[k].name} · ${SKILLS[k].std}</span>
@@ -2284,6 +2319,231 @@ $("garage").addEventListener("click", e => {
   saveAll(); renderGarage(); if (mapPano) mapPano.kick(); $("homeScene").innerHTML = sceneSVG(["good", "good", "ok", "good", "good", "miss", "good"], 7, { ride: myRide() });
 });
 
+/* ---------- Hands-on questions: plot a point, shade fraction bars, place on a number line, build a box ---------- */
+const HANDS_TYPES = ["plot", "bars", "numline", "box"];
+const HANDS = {
+  /* 5.G.1–2: plot the point instead of typing it */
+  coords(level) {
+    const pt = (x, y, label) => ({ x, y, label });
+    if (level === 1) {
+      let x, y; do { x = ri(0, 10); y = ri(0, 10); } while (x + y === 0 || x === y);
+      return { prompt: `Tap the grid to plot the point <b>(${x}, ${y})</b>.`, answer: { type: "plot", x, y }, plot: { points: [] },
+        hint: "The first number tells how far across to go (x). The second number tells how far up (y).", steps: [`Start at the origin (0, 0).`, `Go ${x} across, then ${y} up.`, `The point is (${x}, ${y}).`] };
+    }
+    if (level === 2) {
+      const x = ri(0, 6), y = ri(0, 6), dx = ri(1, 4), dy = ri(1, 4);
+      return { prompt: `<span class="word">A hiker at Hocking Hills starts at camp (${x}, ${y}), walks ${dx} unit${dx > 1 ? "s" : ""} right and ${dy} unit${dy > 1 ? "s" : ""} up. Tap the grid where the hiker ends up.</span>`,
+        answer: { type: "plot", x: x + dx, y: y + dy }, plot: { points: [pt(x, y, "Camp")] },
+        hint: "Moving right changes the x-coordinate. Moving up changes the y-coordinate.", steps: [`Right ${dx}: x = ${x} + ${dx} = ${x + dx}`, `Up ${dy}: y = ${y} + ${dy} = ${y + dy}`, `The hiker ends at (${x + dx}, ${y + dy}).`] };
+    }
+    const x1 = ri(1, 4), y1 = ri(1, 4), x2 = ri(x1 + 2, 9), y2 = ri(y1 + 2, 9);
+    const corners = shuffle([[x1, y1], [x2, y1], [x2, y2], [x1, y2]]), miss = corners.pop();
+    return { prompt: `Points A, B, and C are three corners of a rectangle. Tap the grid to plot the fourth corner.`,
+      answer: { type: "plot", x: miss[0], y: miss[1] }, plot: { points: corners.map((c, i) => pt(c[0], c[1], "ABC"[i])) },
+      hint: "A rectangle's sides go straight across and straight up. The missing corner shares its x with one point and its y with another.", steps: [`The x-values are ${x1} and ${x2}; the y-values are ${y1} and ${y2}.`, `The pair not used yet is (${miss[0]}, ${miss[1]}).`] };
+  },
+  /* 5.OA.3: plot an ordered pair made from two rules */
+  patterns(level) {
+    if (level < 2) return null;
+    const k = ri(2, 3), a = k === 3 ? 1 : ri(1, 2), b = a * k, n = ri(3, Math.min(6, Math.floor(10 / b) + 1));
+    const tA = m => (m - 1) * a, tB = m => (m - 1) * b;
+    const table = `<table class="ptable"><thead><tr><th>Term</th>${[1, 2, 3].map(m => `<th>${m}</th>`).join("")}</tr></thead><tbody><tr><th>Rule A: start at 0, add ${a}</th>${[1, 2, 3].map(m => `<td>${tA(m)}</td>`).join("")}</tr><tr><th>Rule B: start at 0, add ${b}</th>${[1, 2, 3].map(m => `<td>${tB(m)}</td>`).join("")}</tr></tbody></table>`;
+    return { prompt: `Make an ordered pair from term ${n} of each rule: (Rule A term, Rule B term). Tap the grid to plot it.`, visual: table,
+      answer: { type: "plot", x: tA(n), y: tB(n) }, plot: { points: [1, 2].map(m => ({ x: tA(m), y: tB(m), label: "" })) },
+      hint: `Continue both rules to term ${n}. Rule A gives x; Rule B gives y.`, steps: [`Term ${n} of Rule A: ${tA(n)}`, `Term ${n} of Rule B: ${tB(n)}`, `Plot (${tA(n)}, ${tB(n)}). The dots for terms 1 and 2 are already on the grid.`] };
+  },
+  /* 5.NF.1: build the answer by splitting and shading a fraction bar */
+  fracAdd(level) {
+    if (level > 2) return null;
+    const pairs = level === 1 ? [[2, 4], [2, 6], [3, 6], [4, 8], [2, 8], [3, 12], [4, 12], [6, 12]] : [[2, 3], [3, 4], [2, 5], [4, 6], [3, 8]];
+    for (let g = 0; g < 40; g++) {
+      const pr = shuffle(pick(pairs)), a = R(ri(1, pr[0] - 1), pr[0]), b = R(ri(1, pr[1] - 1), pr[1]);
+      if (a.d !== pr[0] || b.d !== pr[1]) continue;
+      let op = Math.random() < 0.6 ? "+" : "−", x = a, y = b;
+      if (op === "−" && x.n * y.d <= y.n * x.d) [x, y] = [y, x];
+      if (op === "−" && eq(x, y)) continue;
+      const ans = op === "+" ? add(x, y) : sub(x, y), L = lcm(x.d, y.d);
+      if (L > 12 || ans.n > 2 * ans.d) continue;
+      return {
+        prompt: `Use the answer bar to show <b>${F(x.n, x.d)} ${op} ${F(y.n, y.d)}</b>. Split it into equal pieces, then tap pieces to shade the answer.`,
+        visual: fracBars([{ r: x, label: fracText(x) }, { r: y, label: fracText(y), cls: "vm-on2" }]),
+        answer: { type: "bars", value: ans }, bars: { wholes: ans.n > ans.d ? 2 : 1, op },
+        hint: `Split the answer bar so that both ${F(x.n, x.d)} and ${F(y.n, y.d)} fit evenly: ${L} pieces works. Then shade ${op === "+" ? "both amounts" : `${F(x.n, x.d)} and take away ${F(y.n, y.d)}`}.`,
+        steps: [`${x.d} and ${y.d} both go into ${L}, so split the bar into ${L} pieces.`, `${F(x.n, x.d)} = ${F(x.n * L / x.d, L)} and ${F(y.n, y.d)} = ${F(y.n * L / y.d, L)}.`, `${op === "+" ? "Shade" : "Shade the difference:"} ${F(x.n * L / x.d, L)} ${op} ${F(y.n * L / y.d, L)} = ${F(op === "+" ? (x.n * L / x.d + y.n * L / y.d) : (x.n * L / x.d - y.n * L / y.d), L)}`],
+        model: fracBars([{ r: ans, parts: L, label: "answer" }], `The answer, ${fracHTML(ans)}, shaded on a bar cut into ${L} equal pieces.`)
+      };
+    }
+    return null;
+  },
+  /* 5.NBT.3: read decimals by placing them on a number line */
+  compare(level) {
+    const pl = level, unit = 10 ** pl;
+    let w = ri(0, 9), v;
+    const lo = level === 1 ? R(w) : level === 2 ? R(w * 10 + ri(0, 9), 10) : R(w * 100 + ri(0, 99), 100);
+    const step = R(1, unit), k = ri(1, 9); v = add(lo, mul(step, R(k)));
+    const hi = add(lo, mul(step, R(10)));
+    return { prompt: `Drag the arrow to <b>${fixed(v, pl)}</b> on the number line.`, answer: { type: "numline", target: v },
+      numline: { lo, hi, steps: 10, labels: [[0, fixed(lo, pl)], [5, fixed(add(lo, mul(step, R(5))), pl)], [10, fixed(hi, pl)]] },
+      hint: `The line goes from ${fixed(lo, pl)} to ${fixed(hi, pl)}. Each small step is ${decStr(step)}.`, steps: [`Each tick is one ${["tenth", "hundredth", "thousandth"][pl - 1]} (${decStr(step)}).`, `${fixed(v, pl)} is ${k} ticks past ${fixed(lo, pl)}.`] };
+  },
+  /* 5.NBT.4: round by moving to the closer tick */
+  rounding(level) {
+    if (level > 2) return null;
+    if (level === 1) {
+      let v; do { v = ri(11, 989); } while (v % 10 === 5 || v % 10 === 0);
+      const x = R(v, 10), whole = Math.floor(v / 10), lo = R(Math.max(0, whole - 2)), ans = R(Math.round(v / 10));
+      return { prompt: `The dot shows <b>${decStr(x)}</b>. Drag the arrow to ${decStr(x)} rounded to the nearest <u>whole number</u>.`, answer: { type: "numline", target: ans },
+        numline: { lo, hi: add(lo, R(5)), steps: 5, labels: [0, 1, 2, 3, 4, 5].map(i => [i, String(lo.n + i)]), dot: x },
+        hint: "Which whole number is the dot closer to? If it is exactly halfway, round up.", steps: [`${decStr(x)} is between ${whole} and ${whole + 1}.`, `It is closer to ${decStr(ans)}.`] };
+    }
+    let v; do { v = ri(101, 9899); } while (v % 10 === 5 || v % 10 === 0);
+    const x = R(v, 100), t = Math.floor(v / 10), lo = R(t - 2, 10), ans = R(Math.round(v / 10), 10);
+    return { prompt: `The dot shows <b>${decStr(x)}</b>. Drag the arrow to ${decStr(x)} rounded to the nearest <u>tenth</u>.`, answer: { type: "numline", target: ans },
+      numline: { lo, hi: add(lo, R(5, 10)), steps: 5, labels: [0, 1, 2, 3, 4, 5].map(i => [i, fixed(add(lo, R(i, 10)), 1)]), dot: x },
+      hint: "Find the two tenths the dot is between. Which one is it closer to?", steps: [`${decStr(x)} is between ${fixed(R(t, 10), 1)} and ${fixed(R(t + 1, 10), 1)}.`, `The hundredths digit is ${v % 10}, so it rounds to ${fixed(ans, 1)}.`] };
+  },
+  /* 5.MD.3–5: build a box from unit cubes */
+  volume(level) {
+    if (level > 2) return null;
+    const kind = ri(0, 2);
+    if (kind === 0) {
+      const V = pick([12, 16, 18, 20, 24, 30, 36, 40]);
+      return { prompt: `Build a box with a volume of <b>${V} cubic units</b>. Use the buttons to change its length, width, and height.`, answer: { type: "box", V },
+        box: { fixed: {} }, hint: `Volume = length × width × height. Find three numbers that multiply to ${V}.`, steps: [`You need length × width × height = ${V}.`, `Many boxes work, for example ${exampleBox(V)}.`] };
+    }
+    if (kind === 1) {
+      const h = ri(2, 4), l = ri(2, 6), w = ri(2, 5), V = l * w * h;
+      return { prompt: `Build a box with a volume of <b>${V} cubic units</b> and a height of <b>${h}</b>.`, answer: { type: "box", V },
+        box: { fixed: { h } }, hint: `With a height of ${h}, the base must have ${V} ÷ ${h} = ${V / h} cubes in each layer.`, steps: [`Each layer needs ${V} ÷ ${h} = ${V / h} cubes.`, `Any base with length × width = ${V / h} works, like ${l} × ${w}.`] };
+    }
+    const l = ri(2, 6), w = ri(2, 5), h = ri(2, 6), V = l * w * h;
+    return { prompt: `The base of this box is <b>${l} by ${w}</b>. Make the height just right so the volume is <b>${V} cubic units</b>.`, answer: { type: "box", V },
+      box: { fixed: { l, w } }, hint: `One layer has ${l} × ${w} = ${l * w} cubes. How many layers make ${V}?`, steps: [`One layer: ${l} × ${w} = ${l * w} cubes.`, `${V} ÷ ${l * w} = ${h} layers, so the height is ${h}.`] };
+  }
+};
+function exampleBox(V) { for (let l = 9; l >= 1; l--) for (let w = 9; w >= 1; w--) { const h = V / (l * w); if (Number.isInteger(h) && h <= 9 && h >= 1 && l * w > 1) return `${l} × ${w} × ${h}`; } return `${V} × 1 × 1`; }
+
+/* --- widgets: draw the interactive answer area, keep the student's work in q.ws --- */
+const GN = 10, GC = 26, GO = 34;
+function plotGridSVG(q) {
+  const ws = q.ws, size = GO + GN * GC + 20; let g = "";
+  for (let i = 0; i <= GN; i++) {
+    g += `<line x1="${GO + i * GC}" y1="10" x2="${GO + i * GC}" y2="${10 + GN * GC}" class="gl${i === 0 ? " ax" : ""}"/><line x1="${GO}" y1="${10 + i * GC}" x2="${GO + GN * GC}" y2="${10 + i * GC}" class="gl${i === GN ? " ax" : ""}"/>`;
+    g += `<text x="${GO + i * GC}" y="${10 + GN * GC + 18}" text-anchor="middle" class="gt">${i}</text>${i ? `<text x="${GO - 8}" y="${10 + (GN - i) * GC + 5}" text-anchor="end" class="gt">${i}</text>` : ""}`;
+  }
+  g += `<text x="${GO + GN * GC + 4}" y="${10 + GN * GC + 18}" class="gt b">x</text><text x="${GO - 22}" y="14" class="gt b">y</text>`;
+  const at = (x, y) => [GO + x * GC, 10 + (GN - y) * GC];
+  q.plot.points.forEach(p => { const [px, py] = at(p.x, p.y); g += `<circle cx="${px}" cy="${py}" r="6" class="gp"/>${p.label ? `<text x="${px + 9}" y="${py - 8}" class="gt b lbl">${p.label}</text>` : ""}`; });
+  if (ws.show) { const [px, py] = at(q.answer.x, q.answer.y); g += `<circle cx="${px}" cy="${py}" r="9" class="gok"/>`; }
+  if (ws.pt) { const [px, py] = at(ws.pt.x, ws.pt.y); g += `<line x1="${GO}" y1="${py}" x2="${px}" y2="${py}" class="guide"/><line x1="${px}" y1="${10 + GN * GC}" x2="${px}" y2="${py}" class="guide"/><circle cx="${px}" cy="${py}" r="7" class="gme"/>`; }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${Math.min(size, 360)}" class="plotsvg" tabindex="0" role="application" aria-label="Coordinate grid. Tap to place a point, or use the arrow keys."><style>.gl{stroke:var(--line);stroke-width:1}.gl.ax{stroke:var(--ink);stroke-width:2}.gt{fill:var(--muted);font:13px var(--body)}.gt.b{fill:var(--ink);font-weight:700}.gt.lbl{font-size:15px;paint-order:stroke;stroke:var(--card);stroke-width:4px}.gp{fill:var(--rock);stroke:var(--card);stroke-width:2}.gme{fill:var(--sun);stroke:var(--card);stroke-width:2}.gok{fill:none;stroke:var(--pine);stroke-width:4}.guide{stroke:var(--sun);stroke-width:1.5;stroke-dasharray:4 4}</style>${g}<rect x="0" y="0" width="${size}" height="${size}" fill="transparent"/></svg>`;
+}
+function numlineSVG(q) {
+  const nl = q.numline, ws = q.ws, W = 420, x0 = 30, x1 = W - 30, y = 70, X = i => x0 + (x1 - x0) * i / nl.steps;
+  let g = `<line x1="${x0 - 12}" y1="${y}" x2="${x1 + 12}" y2="${y}" class="nl"/>`;
+  for (let i = 0; i <= nl.steps; i++) g += `<line x1="${X(i)}" y1="${y - (i % 5 === 0 ? 10 : 7)}" x2="${X(i)}" y2="${y + (i % 5 === 0 ? 10 : 7)}" class="nl"/>`;
+  nl.labels.forEach(([i, t]) => { g += `<text x="${X(i)}" y="${y + 30}" text-anchor="middle" class="nlt">${t}</text>`; });
+  if (nl.dot) { const fx = x0 + (x1 - x0) * ((nl.dot.n / nl.dot.d) - (nl.lo.n / nl.lo.d)) / ((nl.hi.n / nl.hi.d) - (nl.lo.n / nl.lo.d)); g += `<circle cx="${fx}" cy="${y}" r="6" class="nldot"/>`; }
+  if (ws.show) { const i = Math.round(((q.answer.target.n / q.answer.target.d) - (nl.lo.n / nl.lo.d)) / ((nl.hi.n / nl.hi.d) - (nl.lo.n / nl.lo.d)) * nl.steps); g += `<circle cx="${X(i)}" cy="${y}" r="9" class="nlok"/>`; }
+  if (ws.i !== null) g += `<path d="M${X(ws.i)} ${y - 6} l-9 -18 h18 z" class="nlarrow"/>`;
+  return `<svg viewBox="0 0 ${W} 112" width="${W}" class="nlsvg" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${nl.steps}" aria-valuenow="${ws.i ?? 0}" aria-label="Number line. Tap or use the arrow keys to move the arrow."><style>.nl{stroke:var(--ink);stroke-width:2}.nlt{fill:var(--ink);font:700 14px var(--body)}.nldot{fill:#2f80c8}.nlok{fill:none;stroke:var(--pine);stroke-width:4}.nlarrow{fill:var(--sun);stroke:var(--card);stroke-width:1.5}</style>${g}<rect x="0" y="0" width="${W}" height="112" fill="transparent"/></svg>`;
+}
+function renderWidget(q) {
+  const el = $("interact"), ws = q.ws, locked = ws.locked;
+  const checkBtn = locked ? "" : `<button type="button" class="btn primary" data-w="check">Check</button>`;
+  if (q.answer.type === "plot") {
+    el.innerHTML = `<div class="wgrid">${plotGridSVG(q)}</div><div class="row"><span class="wread" aria-live="polite">${ws.pt ? `Your point: (${ws.pt.x}, ${ws.pt.y})` : "Tap the grid to place your point."}</span>${checkBtn}</div>`;
+  } else if (q.answer.type === "bars") {
+    const n = ws.parts, cells = [];
+    for (let w = 0; w < q.bars.wholes; w++) cells.push(`<div class="wbar">${Array.from({ length: n }, (_, c) => { const idx = w * n + c; return `<button type="button" class="wcell${ws.on.has(idx) ? " on" : ""}" data-cell="${idx}" aria-pressed="${ws.on.has(idx)}" aria-label="Piece ${c + 1} of ${n}${q.bars.wholes > 1 ? ` in bar ${w + 1}` : ""}" ${locked ? "disabled" : ""}></button>`; }).join("")}</div>`);
+    el.innerHTML = `<div class="wbars"><div class="row wsplit"><span>Pieces in each bar:</span><button type="button" class="btn ghost" data-w="minus" aria-label="Fewer pieces" ${locked ? "disabled" : ""}>−</button><b class="wnum">${n}</b><button type="button" class="btn ghost" data-w="plus" aria-label="More pieces" ${locked ? "disabled" : ""}>+</button></div>${cells.join("")}<div class="row"><span class="wread" aria-live="polite">Shaded: ${ws.on.size ? F(ws.on.size, n) : "nothing yet"}</span>${checkBtn}</div>${q.bars.wholes > 1 ? `<p class="best" style="margin:0">There are two bars because the answer may be more than 1 whole.</p>` : ""}</div>`;
+  } else if (q.answer.type === "numline") {
+    el.innerHTML = `<div class="wline">${numlineSVG(q)}</div><div class="row"><button type="button" class="btn ghost" data-w="left" aria-label="Move left" ${locked ? "disabled" : ""}>◀</button><button type="button" class="btn ghost" data-w="right" aria-label="Move right" ${locked ? "disabled" : ""}>▶</button>${checkBtn}</div>`;
+  } else if (q.answer.type === "box") {
+    const f = q.box.fixed, dims = [["l", "Length"], ["w", "Width"], ["h", "Height"]];
+    el.innerHTML = `<div class="wbox"><div class="wprism">${prismSVG(ws.l, ws.w, ws.h, "", true)}</div><div class="wsteps">${dims.map(([k, name]) => `<div class="row"><span class="wlab">${name}</span>${f[k] ? `<b class="wnum">${ws[k]}</b><span class="best">(set)</span>` : `<button type="button" class="btn ghost" data-w="dec-${k}" aria-label="Smaller ${name.toLowerCase()}" ${locked ? "disabled" : ""}>−</button><b class="wnum">${ws[k]}</b><button type="button" class="btn ghost" data-w="inc-${k}" aria-label="Larger ${name.toLowerCase()}" ${locked ? "disabled" : ""}>+</button>`}</div>`).join("")}<div class="row">${checkBtn}</div></div></div>`;
+  }
+  const svg = el.querySelector(".plotsvg, .nlsvg");
+  if (svg && !locked) {
+    svg.addEventListener("click", e => {
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const s = p.matrixTransform(svg.getScreenCTM().inverse());
+      if (q.answer.type === "plot") ws.pt = { x: Math.max(0, Math.min(GN, Math.round((s.x - GO) / GC))), y: Math.max(0, Math.min(GN, Math.round(GN - (s.y - 10) / GC))) };
+      else ws.i = Math.max(0, Math.min(q.numline.steps, Math.round((s.x - 30) / (360 / q.numline.steps))));
+      renderWidget(q); el.querySelector(".plotsvg, .nlsvg").focus();
+    });
+    svg.addEventListener("keydown", e => {
+      const k = e.key; if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"].includes(k)) return; e.preventDefault();
+      if (k === "Enter") { submitWidget(); return; }
+      if (q.answer.type === "plot") { ws.pt = ws.pt || { x: 0, y: 0 }; if (k === "ArrowLeft") ws.pt.x = Math.max(0, ws.pt.x - 1); if (k === "ArrowRight") ws.pt.x = Math.min(GN, ws.pt.x + 1); if (k === "ArrowUp") ws.pt.y = Math.min(GN, ws.pt.y + 1); if (k === "ArrowDown") ws.pt.y = Math.max(0, ws.pt.y - 1); }
+      else { ws.i = ws.i ?? 0; ws.i = Math.max(0, Math.min(q.numline.steps, ws.i + (k === "ArrowLeft" || k === "ArrowDown" ? -1 : 1))); }
+      renderWidget(q); el.querySelector(".plotsvg, .nlsvg").focus();
+    });
+  }
+}
+$("interact").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !game || !game.current || game.current.ws.locked) return;
+  const q = game.current, ws = q.ws, a = b.dataset.w;
+  if (b.dataset.cell) { const i = +b.dataset.cell; ws.on.has(i) ? ws.on.delete(i) : ws.on.add(i); }
+  else if (a === "check") { submitWidget(); return; }
+  else if (a === "minus" || a === "plus") { ws.parts = Math.max(1, Math.min(12, ws.parts + (a === "plus" ? 1 : -1))); ws.on = new Set(); }
+  else if (a === "left" || a === "right") { ws.i = Math.max(0, Math.min(q.numline.steps, (ws.i ?? 0) + (a === "right" ? 1 : -1))); }
+  else if (a && /^(inc|dec)-/.test(a)) { const k = a.slice(4); ws[k] = Math.max(1, Math.min(9, ws[k] + (a.startsWith("inc") ? 1 : -1))); }
+  const focusKey = b.dataset.cell ? `[data-cell="${b.dataset.cell}"]` : a ? `[data-w="${a}"]` : null;
+  renderWidget(q); if (focusKey) { const f = $("interact").querySelector(focusKey); if (f) f.focus(); }
+});
+function initWidget(q) {
+  const t = q.answer.type;
+  q.ws = t === "plot" ? { pt: null } : t === "bars" ? { parts: 1, on: new Set() } : t === "numline" ? { i: null } : { l: q.box.fixed.l || 1, w: q.box.fixed.w || 1, h: q.box.fixed.h || 1 };
+  q.ws.locked = false; q.ws.show = false;
+}
+function widgetDesc(q) {
+  const ws = q.ws, t = q.answer.type;
+  if (t === "plot") return ws.pt ? `(${ws.pt.x}, ${ws.pt.y})` : "";
+  if (t === "bars") return ws.on.size ? `${ws.on.size}/${ws.parts}` : "";
+  if (t === "numline") return ws.i === null ? "" : decStr(add(q.numline.lo, mul(div(sub(q.numline.hi, q.numline.lo), R(q.numline.steps)), R(ws.i))));
+  return `${ws.l} × ${ws.w} × ${ws.h}`;
+}
+function submitWidget() { const q = game && game.current; if (!q || !q.ws || q.ws.locked) return; submitAnswer(widgetDesc(q) || "", null, true); }
+function checkWidget(q) {
+  const ws = q.ws, t = q.answer.type;
+  if (t === "plot") { if (!ws.pt) return { invalid: "Tap the grid to place your point first." }; if (ws.pt.x === q.answer.x && ws.pt.y === q.answer.y) return { ok: true }; if (ws.pt.x === q.answer.y && ws.pt.y === q.answer.x) return { ok: false, note: "Close! You switched x and y. Go across first, then up." }; return { ok: false }; }
+  if (t === "bars") { if (!ws.on.size) return { invalid: "Tap pieces of the answer bar to shade them." }; return { ok: eq(R(ws.on.size, ws.parts), q.answer.value) }; }
+  if (t === "numline") { if (ws.i === null) return { invalid: "Tap the number line or use the arrows to place the arrow." }; return { ok: eq(add(q.numline.lo, mul(div(sub(q.numline.hi, q.numline.lo), R(q.numline.steps)), R(ws.i))), q.answer.target) }; }
+  const fx = q.box.fixed; return { ok: ws.l * ws.w * ws.h === q.answer.V && (!fx.h || ws.h === fx.h) && (!fx.l || ws.l === fx.l) && (!fx.w || ws.w === fx.w), note: ws.l * ws.w * ws.h !== q.answer.V ? `Your box is ${ws.l} × ${ws.w} × ${ws.h} = ${ws.l * ws.w * ws.h} cubic unit${ws.l * ws.w * ws.h === 1 ? "" : "s"}.` : "" };
+}
+function widgetAnswerHTML(q) {
+  const a = q.answer;
+  if (a.type === "plot") return `(${a.x}, ${a.y})`;
+  if (a.type === "bars") return fracHTML(a.value);
+  if (a.type === "numline") return decStr(a.target);
+  return q.box.fixed.l ? `a height of ${a.V / (q.box.fixed.l * q.box.fixed.w)}` : `any box with a volume of ${a.V}, like ${q.box.fixed.h ? `${a.V / q.box.fixed.h / (exampleBase(a.V / q.box.fixed.h))} × ${exampleBase(a.V / q.box.fixed.h)} × ${q.box.fixed.h}` : exampleBox(a.V)}`;
+}
+function exampleBase(area) { for (let w = Math.min(9, area); w >= 1; w--) if (area % w === 0 && area / w <= 9) return w; return 1; }
+
+/* ---------- Souvenirs: one per place, earned with the Visit stamp; framed in gold with the Gold stamp ---------- */
+const SOUVENIRS = {
+  expressions: ["Statehouse postcard", `<rect x="6" y="20" width="28" height="14" fill="#e9e3d3" stroke="#15223b"/><rect x="14" y="11" width="12" height="9" fill="#e9e3d3" stroke="#15223b"/><path d="M12 11 H28" stroke="#15223b" stroke-width="2"/>${[9, 14, 19, 24, 29].map(x => `<line x1="${x}" y1="22" x2="${x}" y2="32" stroke="#15223b"/>`).join("")}`],
+  patterns: ["Cave crystal", `<path d="M20 4 L30 16 L24 36 H16 L10 16 Z" fill="#9b7be0" stroke="#15223b"/><path d="M20 4 L20 36 M10 16 H30" stroke="#fff" stroke-opacity=".6"/>`],
+  placeValue: ["Harbor lighthouse", `<path d="M15 34 L17 12 H23 L25 34 Z" fill="#fff" stroke="#15223b"/><path d="M16 26 H24 L24.6 31 H15.4 Z M16.6 17 H23.4 L23.8 21 H16.2 Z" fill="#c8102e"/><rect x="16" y="7" width="8" height="5" fill="#ffd27a" stroke="#15223b"/><path d="M15 7 L20 3 L25 7 Z" fill="#c8102e"/>`],
+  powers10: ["Brandywine Falls photo", `<rect x="5" y="6" width="30" height="28" rx="2" fill="#86b46d" stroke="#15223b"/><rect x="16" y="6" width="8" height="28" fill="#9cc7e4"/><path d="M18 10 V30 M21 8 V32" stroke="#fff"/>`],
+  compare: ["Toy tire", `<circle cx="20" cy="20" r="14" fill="#2b2f3a"/><circle cx="20" cy="20" r="6" fill="#cdd7e6"/>${[0, 45, 90, 135].map(a => `<line x1="20" y1="20" x2="${20 + 13 * Math.cos(a * Math.PI / 180)}" y2="${20 + 13 * Math.sin(a * Math.PI / 180)}" stroke="#5b6170" stroke-width="2"/>`).join("")}<circle cx="20" cy="20" r="6" fill="#cdd7e6"/>`],
+  rounding: ["Football", `<ellipse cx="20" cy="20" rx="15" ry="9" fill="#8a4b22" stroke="#15223b" transform="rotate(-30 20 20)"/><path d="M15 23 L25 17 M17 18 L19 21 M20 16.5 L22 19.5 M23 15 L25 18" stroke="#fff" stroke-width="1.4"/>`],
+  multiply: ["Steel beam", `<path d="M6 12 H34 V15 H23 V25 H34 V28 H6 V25 H17 V15 H6 Z" fill="#8a8f99" stroke="#15223b"/>`],
+  divide: ["Covered bridge", `<path d="M4 34 V18 L20 8 L36 18 V34 Z" fill="#b22b2b" stroke="#15223b"/><rect x="12" y="22" width="16" height="12" fill="#3a1f1f"/>`],
+  decimals: ["Beach pail", `<path d="M11 14 H29 L26 34 H14 Z" fill="#2f80c8" stroke="#15223b"/><path d="M11 14 Q20 2 29 14" fill="none" stroke="#15223b" stroke-width="1.6"/><path d="M12 19 H28" stroke="#ffd27a" stroke-width="2"/>`],
+  fracAdd: ["Riverboat model", `<path d="M4 26 H36 L32 32 H8 Z" fill="#fff" stroke="#15223b"/><rect x="9" y="18" width="18" height="8" fill="#fff" stroke="#15223b"/><rect x="13" y="12" width="10" height="6" fill="#fff" stroke="#15223b"/><rect x="15" y="5" width="2" height="7" fill="#15223b"/><rect x="19" y="5" width="2" height="7" fill="#15223b"/><circle cx="31" cy="23" r="5" fill="#c8102e" stroke="#15223b"/>`],
+  fracAsDiv: ["Wright Flyer model", `<rect x="6" y="14" width="28" height="2.5" fill="#d9c69a" stroke="#15223b"/><rect x="6" y="24" width="28" height="2.5" fill="#d9c69a" stroke="#15223b"/>${[9, 16, 24, 31].map(x => `<line x1="${x}" y1="16.5" x2="${x}" y2="24" stroke="#15223b"/>`).join("")}<path d="M34 20 H38" stroke="#15223b" stroke-width="2"/>`],
+  fracMul: ["Beech leaf", `<path d="M20 4 C32 12 30 28 20 36 C10 28 8 12 20 4 Z" fill="#4d8a5c" stroke="#15223b"/><path d="M20 6 V36 M20 14 L26 11 M20 20 L27 17 M20 26 L26 24 M20 14 L14 11 M20 20 L13 17 M20 26 L14 24" stroke="#d4e6bd"/>`],
+  scaling: ["Brachiopod fossil", `<path d="M20 34 L6 16 Q20 2 34 16 Z" fill="#cbb88f" stroke="#15223b"/>${[10, 15, 20, 25, 30].map(x => `<line x1="20" y1="33" x2="${x}" y2="12" stroke="#8a7550"/>`).join("")}`],
+  fracDiv: ["Serpent Mound sketch", `<path d="M5 30 C10 22 14 34 19 26 S28 18 24 12 S30 6 33 10" fill="none" stroke="#4d8a5c" stroke-width="4" stroke-linecap="round"/><ellipse cx="33" cy="10" rx="4" ry="3" fill="none" stroke="#4d8a5c" stroke-width="2"/>`],
+  conversions: ["Hiking boot", `<path d="M10 6 H20 V22 L32 26 Q35 27 35 31 V34 H8 Z" fill="#8a5a2b" stroke="#15223b"/><path d="M8 31 H35" stroke="#15223b" stroke-width="2"/><path d="M12 11 H18 M12 15 H18" stroke="#ffd27a"/>`],
+  linePlot: ["Pioneer cabin model", `<path d="M5 18 L20 7 L35 18 Z" fill="#6b4a2b" stroke="#15223b"/><rect x="8" y="18" width="24" height="16" fill="#a9743f" stroke="#15223b"/>${[22, 26, 30].map(y => `<line x1="8" y1="${y}" x2="32" y2="${y}" stroke="#6b4a2b"/>`).join("")}<rect x="17" y="25" width="6" height="9" fill="#3a2414"/>`],
+  volume: ["Street brick", `<rect x="5" y="13" width="30" height="14" rx="1" fill="#b5523b" stroke="#15223b"/><path d="M8 17 H32" stroke="#d9876f"/><text x="20" y="24" text-anchor="middle" style="font:700 6px var(--body);fill:#fff">ATHENS</text>`],
+  coords: ["Glass bottle", `<path d="M17 4 H23 V12 Q30 16 30 22 V34 H10 V22 Q10 16 17 12 Z" fill="#5fb3b3" fill-opacity=".8" stroke="#15223b"/><path d="M14 22 V30" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`],
+  shapes: ["Sailboat", `<path d="M6 28 H34 L30 34 H10 Z" fill="#c8102e" stroke="#15223b"/><path d="M20 4 V28" stroke="#15223b" stroke-width="1.5"/><path d="M21 6 L32 26 H21 Z" fill="#fff" stroke="#15223b"/><path d="M19 10 L10 26 H19 Z" fill="#ffd27a" stroke="#15223b"/>`]
+};
+function souvenirSVG(k, size = 44) { return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">${SOUVENIRS[k][1]}</svg>`; }
+
 /* ---------- Game flow ---------- */
 function startGame(cfg) {
   const p = prof();
@@ -2316,14 +2576,14 @@ function nextSkill() {
   if (!game.bag.length) game.bag = shuffle(game.skills);
   return game.bag.pop();
 }
-function nextQuestion() {
+function nextQuestion(chosenKey) {
   let key, level, recall = null;
   if (game.mode === "fix") {
     const m = prof().misses.find(x => x.id === game.fixQueue[game.qIndex]);
     if (!m) { endGame(); return; }
     key = m.key; level = m.level; recall = m.prompt;
   } else if (game.mode === "warmup") { ({ key, level } = game.warmQueue[game.qIndex]); }
-  else { key = nextSkill(); level = game.skillLevel[key]; }
+  else { key = chosenKey || nextSkill(); level = game.skillLevel[key]; }
   /* an accepted challenge: one level harder, or a find-the-mistake question at the top level */
   const challenge = game.challengeNext; game.challengeNext = false;
   let forceMistake = false;
@@ -2333,9 +2593,16 @@ function nextQuestion() {
   $("qRecall").innerHTML = recall ? `You missed a question like this before: <b>${escapeHTML(recall.length > 140 ? recall.slice(0, 140) + "…" : recall)}</b><br>Here is a new one.` : "";
   let q, guard = 0;
   const useMistake = MISTAKES[key] && game.mode !== "sprint" && (forceMistake || (level >= 2 && Math.random() < 0.15));
-  do { q = useMistake ? MISTAKES[key](level) : SKILLS[key].gen(level); guard++; } while (q.prompt === game.lastPrompt && guard < 5);
+  /* hands-on version of this skill about a third of the time (not in timed sprints) */
+  const tryHands = !useMistake && HANDS[key] && game.mode !== "sprint" && Math.random() < 0.35;
+  do {
+    q = null;
+    if (tryHands) { const h = HANDS[key](level); if (h) q = { inputHint: "", ...h }; }
+    if (!q) q = useMistake ? MISTAKES[key](level) : attachModel(key, level, SKILLS[key].gen(level));
+    guard++;
+  } while (q.prompt === game.lastPrompt && guard < 5);
   game.lastPrompt = q.prompt;
-  if (!useMistake) q = attachModel(key, level, q);
+  game.visits = game.visits || {}; game.visits[key] = (game.visits[key] || 0) + 1;
   game.current = { ...q, key, level, tries: 0, given: [], challenge };
   game.locked = false;
   $("qSkill").textContent = `${SKILLS[key].name} · ${SKILLS[key].std}`;
@@ -2345,8 +2612,10 @@ function nextQuestion() {
   $("qPrompt").innerHTML = q.prompt;
   $("qVisual").hidden = !q.visual; $("qVisual").innerHTML = q.visual || "";
   $("feedback").innerHTML = "";
-  const isChoice = q.answer.type === "choice";
-  $("answerForm").hidden = isChoice; $("keypad").hidden = isChoice; $("formatHint").hidden = isChoice;
+  const isChoice = q.answer.type === "choice", isHands = HANDS_TYPES.includes(q.answer.type);
+  $("answerForm").hidden = isChoice || isHands; $("keypad").hidden = isChoice || isHands; $("formatHint").hidden = isChoice || isHands;
+  $("interact").hidden = !isHands;
+  if (isHands) { initWidget(game.current); renderWidget(game.current); } else $("interact").innerHTML = "";
   $("choices").hidden = !isChoice;
   $("formatHint").textContent = q.inputHint || "";
   const inp = $("answer"); inp.value = ""; inp.disabled = false; inp.classList.remove("wrong");
@@ -2361,11 +2630,12 @@ function nextQuestion() {
   }
   $("qcard").classList.remove("pop"); void $("qcard").offsetWidth; $("qcard").classList.add("pop");
   updateStats(); renderScene();
-  if (!isChoice && !coarse) inp.focus();
+  if (!isChoice && !isHands && !coarse) inp.focus();
 }
 
 function check(q, raw) {
   const a = q.answer;
+  if (q.ws) return checkWidget(q);
   if (a.type === "choice") return { ok: raw === a.correct };
   if (a.type === "point") {
     const p = parsePoint(raw);
@@ -2381,6 +2651,7 @@ function check(q, raw) {
 }
 function answerHTML(q) {
   const a = q.answer;
+  if (q.ws) return widgetAnswerHTML(q);
   if (a.type === "choice") return a.correct === "<" ? "&lt;" : a.correct === ">" ? "&gt;" : escapeHTML(a.correct);
   if (a.type === "point") return `(${a.x}, ${a.y})`;
   const r = a.value;
@@ -2391,12 +2662,13 @@ function answerHTML(q) {
 }
 const plain = html => { const d = document.createElement("div"); d.innerHTML = html.replace(/<span class="big">/g, " ").replace(/<sup>/g, "^"); return d.textContent.replace(/ /g, " ").replace(/\s+/g, " ").trim(); };
 
-function submitAnswer(choice, btn) {
+function submitAnswer(choice, btn, fromWidget) {
   if (!game || game.locked || game.over) return;
   const q = game.current, raw = choice !== undefined ? choice : $("answer").value;
   if (choice === undefined && !raw.trim()) { $("answer").focus(); return; }
   const res = check(q, raw);
   if (res.invalid) { $("feedback").innerHTML = `<div class="feedback hint"><p style="margin:0">${res.invalid}</p></div>`; return; }
+  if (q.ws && !fromWidget) return;
   q.tries++; q.given.push(raw);
   if (res.ok) {
     const first = q.tries === 1;
@@ -2420,10 +2692,11 @@ function submitAnswer(choice, btn) {
     game.streak = 0;
     if (btn) { btn.classList.add("wrong"); btn.disabled = true; }
     else { const inp = $("answer"); inp.classList.remove("wrong"); void inp.offsetWidth; inp.classList.add("wrong"); inp.select(); }
-    $("feedback").innerHTML = `<div class="feedback hint"><div class="row" style="justify-content:space-between"><h3>Not yet. Here's a hint.</h3>${canSpeak ? `<button type="button" class="readbtn" data-read="1" aria-label="Read the hint aloud"><span>Read hint</span></button>` : ""}</div><p style="margin:0" data-say="1">${res.note || q.hint}</p><p style="margin:0" class="best">You have one more try.</p></div>`;
+    $("feedback").innerHTML = `<div class="feedback hint"><div class="row" style="justify-content:space-between"><h3>Not yet. Here's a hint.</h3>${canSpeak ? `<button type="button" class="readbtn" data-read="1" aria-label="Read the hint aloud"><span>Read hint</span></button>` : ""}</div><p style="margin:0" data-say="1">${res.note ? (q.ws ? `${res.note} ${q.hint}` : res.note) : q.hint}</p><p style="margin:0" class="best">You have one more try.</p></div>`;
     updateStats();
   } else {
     game.streak = 0;
+    if (q.ws) q.ws.show = true;
     finishQuestion("miss");
     $("feedback").innerHTML = `<div class="feedback bad"><h3>The answer is ${answerHTML(q)}</h3><p style="margin:0">${q.challenge ? "Challenge questions are extra, so this one won't go on your fix list." : game.mode === "fix" ? "This one stays on your fix list. You'll get another try later." : "It's saved to your fix list so you can try a new version later."}</p><div class="row" style="justify-content:flex-end">${canSpeak ? `<button type="button" class="readbtn" data-read="1" aria-label="Read the steps aloud"><span>Read steps</span></button>` : ""}</div><ol data-say="1">${q.steps.map(s => `<li>${s}</li>`).join("")}</ol>${q.model ? `<div class="model">${q.model}</div>` : ""}${nextBtn()}</div>`;
     wireNext();
@@ -2435,6 +2708,7 @@ function flagNote() { return game.flagJust ? `<p class="flagnote"><span class="f
 function finishQuestion(result) {
   const q = game.current;
   game.locked = true;
+  if (q.ws) { q.ws.locked = true; renderWidget(q); }
   $("answer").disabled = true;
   $("choices").querySelectorAll("button").forEach(b => b.disabled = true);
   game.history.push({ key: q.key, level: q.level, result, prompt: plain(q.prompt), answer: plain(answerHTML(q)), given: q.given.slice(), visualNote: q.answer.type === "point" && q.visual ? "(see grid)" : "" });
@@ -2459,6 +2733,17 @@ function finishQuestion(result) {
   }
   updateStats(); renderScene(true);
 }
+/* Road trips with more than one skill: the student picks the next stop */
+function showRoutePicker() {
+  const g = game, cur = g.current.key, visits = g.visits || {};
+  const opts = shuffle(g.skills.filter(k => k !== cur)).sort((a, b) => (visits[a] || 0) - (visits[b] || 0)).slice(0, 3);
+  ["answerForm", "keypad", "formatHint", "choices", "interact", "qVisual", "qRecall"].forEach(id => $(id).hidden = true);
+  $("qSkill").textContent = "Road trip"; $("qLevel").innerHTML = "";
+  $("qPrompt").innerHTML = `Where to next?<span class="word">Pick your next stop on the trip.</span>`;
+  $("feedback").innerHTML = `<div class="routepick"><div class="routes">${opts.map(k => { const t = topFlag(k); return `<button type="button" class="route" data-go="${k}">${t ? souvenirSVG(k, 40) : `<span class="unknown">?</span>`}<b>${PLACES[k].name}</b><span>${SKILLS[k].name}</span><small>${REGIONS[PANO_DOM[PANO_KEYS.indexOf(k)]]} · ${t ? `${LEVEL_NAMES[t]} stamp earned` : "No stamp yet"}</small></button>`; }).join("")}</div><div><button type="button" class="btn ghost" data-go="">Surprise me</button></div></div>`;
+  $("feedback").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (game !== g) return; nextQuestion(b.dataset.go || undefined); });
+  const first = $("feedback").querySelector(".route"); if (first) first.focus();
+}
 /* call after the feedback (which holds #nextBtn) is on screen */
 function wireNext() {
   const b = $("nextBtn"); if (!b) return;
@@ -2468,7 +2753,7 @@ function wireNext() {
     if (g.mode !== "sprint" && g.step >= g.total) endGame();
     else {
       if (g.mode === "sprint" && g.step >= 10) { g.step = 0; g.prevStep = 0; g.results = []; }
-      nextQuestion();
+      if (g.mode === "climb" && g.skills.length > 1 && !g.challengeNext) showRoutePicker(); else nextQuestion();
     }
   };
   b.focus();
@@ -2523,6 +2808,7 @@ function endGame() {
   const unlockAfter = unlockedSet(), newUnlocks = [...unlockAfter].filter(u => !game.unlockBefore.has(u));
   $("newFlags").innerHTML = (game.newFlags.length ? `<div class="flagnote">${game.newFlags.map(f => `<span class="flagchip">${FLAG_ICON} ${LEVEL_NAMES[f.level]} stamp · ${PLACES[f.key].name}</span>`).join("")}</div>` : "")
     + (newUnlocks.length ? `<div class="flagnote">${newUnlocks.map(u => `<span class="flagchip" style="background:var(--pine-soft)">New unlock: ${unlockName(u)}! Pick it in your garage.</span>`).join("")}</div>` : "")
+    + (() => { const got = PANO_KEYS.filter(k => !(game.flagsBefore[k] > 0) && topFlag(k) > 0); return got.length ? `<div class="flagnote">${got.map(k => `<span class="flagchip">${souvenirSVG(k, 22)} New souvenir: ${SOUVENIRS[k][0]} from ${PLACES[k].name}</span>`).join("")}</div>` : ""; })()
     + (game.challengesWon ? `<div class="flagnote"><span class="flagchip">Challenges won: ${game.challengesWon}</span></div>` : "");
   const nMiss = p.misses.length;
   $("endFixBtn").hidden = !nMiss || game.mode === "fix";

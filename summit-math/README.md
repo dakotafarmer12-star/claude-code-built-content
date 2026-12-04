@@ -22,6 +22,15 @@ Each place has three passport stamps: **Visit → Explore → Gold** (the three 
 - **Daily warm-up:** 5 quick questions from skills the student has already practiced, starting with the ones practiced longest ago (spaced review), at the level of their highest stamp. No timer and no goal screen.
 - **Visual models:** fraction bars (add/subtract), area models (fraction × fraction, multi-digit multiplication), tape diagrams (unit fraction division), hundredths grids (decimal ÷ whole number), and number lines (rounding). Models shown during a question never give away the answer; the full model appears in the worked solution.
 - **Find the mistake:** a classmate's 3-step solution with one wrong step, for 8 skills (powers of ten, rounding, multiplication, decimals, adding fractions, multiplying fractions, dividing unit fractions, volume). Each targets a common misconception, such as adding denominators or treating 10³ as 10 × 3.
+- **Hands-on questions:** about a third of the time, these skills use a hands-on version instead of a typed answer:
+  - *Coordinate plane* and *two-rule patterns:* tap the grid to plot the point.
+  - *Add & subtract fractions:* split the answer bar into equal pieces and tap pieces to shade the answer (any equivalent fraction counts).
+  - *Compare decimals:* drag the arrow to a decimal on a number line in tenths, hundredths, or thousandths. *Rounding:* drag the arrow to the rounded value, using a dot that shows the number.
+  - *Volume:* build a box from unit cubes with length, width, and height buttons ("make a volume of 24", "height of 3", or "find the height").
+
+  Every hands-on question also works by keyboard (arrow keys and Enter) and gets the same hints, second try, stamps, and worked solution.
+- **Choose your next stop:** on a road trip with more than one skill, students pick their next place from three choices (or "Surprise me"). The choices favor places they haven't visited yet on that trip.
+- **Souvenirs and scrapbook:** each place has a souvenir (a Statehouse postcard from Columbus, a glass bottle from Toledo, a brachiopod fossil from Caesar Creek, and so on). The first stamp at a place earns it, and a Gold stamp adds a gold frame. The scrapbook on the passport map shows all 19, with locked ones in gray.
 - **Ohio word problems:** the Ohio State Fair, the Statehouse, Hocking Hills, Lake Erie, Cuyahoga Valley, buckeye candy, a Toledo glass factory, and more.
 - **Challenge questions:** after some correct answers on a road trip, students may take an optional harder question for double points. A missed challenge never goes on the fix list.
 - **Unlockables (garage):** vehicles unlock with stamps (pickup at 5, camper van at 12, convertible at 20, tour bus at 30, hot-air balloon at 45). Paint colors unlock with daily warm-ups, fixed misses, challenge wins, and Gold stamps. These are cosmetic only.
