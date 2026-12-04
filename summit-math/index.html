@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--ARTIFACT-START-->
-<title>Summit Math</title>
+<title>Ohio Math Road Trip</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,6 +142,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 .choices button { font-family: var(--display); font-size: 2.2rem; font-weight: 800; border: 2px solid var(--line); background: var(--chip); border-radius: 14px; padding: 10px; }
 .choices.words { grid-template-columns: 1fr; }
 .choices.words button { font-family: var(--body); font-size: 1.08rem; font-weight: 700; text-align: left; padding: 12px 16px; }
+.worksteps { margin: 0; padding: 12px 14px 12px 2.2em; background: var(--chip); border-radius: 12px; display: grid; gap: 6px; font-size: 1.08rem; text-align: left; width: 100%; }
+.model { margin-top: 10px; overflow-x: auto; }
+figure.vm { margin: 0; display: grid; gap: 4px; justify-items: center; }
+figure.vm figcaption { font-size: .9rem; color: var(--muted); text-align: center; max-width: 46ch; }
+.model svg, .visual svg { max-width: 100%; height: auto; }
 .ptable { border-collapse: collapse; font-size: .95rem; }
 .ptable th, .ptable td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
 .ptable tbody th { text-align: left; font-size: .85rem; text-transform: none; letter-spacing: 0; color: var(--ink); }
@@ -160,12 +165,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 
 /* Trail map */
 .scene svg { width: 100%; height: auto; display: block; }
+.s-sky { fill: var(--chip); }
+.s-hill2 { fill: #b9d3a0; } .s-hill1 { fill: #9cc283; }
+.s-road { fill: none; stroke: #8b8f99; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.s-lane { fill: none; stroke: #fff6d8; stroke-width: 1.6; stroke-dasharray: 6 7; stroke-linecap: round; stroke-linejoin: round; }
+.s-tree { fill: #3f7350; } .s-town rect { fill: #7d8ca6; }
 .m-far { fill: var(--rock-far); }
 .m-near { fill: var(--rock); }
 .m-snow { fill: var(--snow); }
 .m-sun { fill: var(--sun); opacity: .9; }
 .t-path { fill: none; stroke: var(--snow); stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .9; }
-.t-seg { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.t-seg { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .t-seg.good { stroke: var(--pine); }
 .t-seg.ok { stroke: var(--sun); }
 .t-seg.miss { stroke: var(--berry); stroke-dasharray: 4 5; }
@@ -239,10 +249,10 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .mapgroups { display: grid; gap: 16px; }
 .alllabel { font-size: 1.2rem; margin-top: 4px; }
 .pano { display: grid; gap: 10px; }
-.stage { position: relative; width: 100%; aspect-ratio: 16 / 8; max-height: 440px; border-radius: 12px; overflow: hidden; background: #bcd3ea; touch-action: pan-y; }
+.stage { position: relative; width: 100%; aspect-ratio: 10 / 9; max-height: 620px; border-radius: 12px; overflow: hidden; background: #bcd3ea; touch-action: pan-y; }
 .stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .stage canvas.dragging { cursor: grabbing; }
-.endpano { aspect-ratio: 16 / 10; margin-top: 14px; }
+.endpano { aspect-ratio: 10 / 9; margin-top: 14px; }
 .panoctl .btn { padding: 8px 14px; font-size: .92rem; }
 .panoctl .best { font-size: .85rem; }
 .mapinfo { background: var(--chip); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; min-height: 92px; align-content: start; }
@@ -252,7 +262,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .pills { display: flex; gap: 6px; flex-wrap: wrap; }
 .pill { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; border: 1.5px dashed var(--line); color: var(--muted); }
 .pill.got { border-style: solid; border-color: var(--sun); background: var(--sun-soft); color: var(--ink); }
-.pill.got.top { border-color: var(--pine); background: var(--pine-soft); }
+.pill.got.top { border-color: #d9a21b; background: #f8e7b6; color: #15223b; }
 .mapgroups h3 { font-size: .95rem; margin-bottom: 8px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .tile { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }
@@ -275,6 +285,28 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .gr-hit { fill: transparent; }
 .gr-hit:hover + .gr-bar, .gr-col:hover .gr-bar { opacity: .8; }
 
+.readbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 700; }
+.readbtn svg { width: 18px; height: 18px; }
+.readbtn[aria-pressed="true"] { background: var(--sun-soft); border-color: var(--sun); }
+.warmup { display: grid; gap: 8px; background: var(--sun-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+.warmup b { font-family: var(--display); font-size: 1.15rem; }
+.warmup p { margin: 0; font-size: .9rem; }
+.warmup.done { background: var(--pine-soft); }
+.warmup .btn { justify-self: start; padding: 9px 16px; }
+.challenge-offer { border: 2px dashed var(--sun); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: var(--card); }
+.challenge-offer .row .btn { padding: 8px 14px; font-size: .95rem; }
+.chip-challenge { background: var(--sun); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .78rem; font-weight: 700; }
+.garagewrap { display: grid; gap: 8px; }
+.garagewrap h3 { font-size: 1.2rem; }
+.garagewrap .best { margin: 0; }
+.garage-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.ride { border: 1.5px solid var(--line); background: var(--chip); border-radius: 12px; padding: 8px; display: grid; gap: 2px; justify-items: center; text-align: center; font-size: .85rem; }
+.ride svg { width: 70px; height: 42px; }
+.ride[aria-pressed="true"] { border-color: var(--sun); background: var(--sun-soft); }
+.ride:disabled { opacity: .55; cursor: default; }
+.ride small { color: var(--muted); font-size: .74rem; }
+.swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); }
+
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
 .pop { animation: pop .25s ease-out; }
@@ -293,21 +325,21 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 36 L15 12 L21 22 L26 15 L38 36 Z" fill="var(--rock)"/><path d="M15 12 L19 19 L16.5 18 L13.5 20 Z" fill="var(--snow)"/><circle cx="31" cy="9" r="4.5" fill="var(--sun)"/></svg>
-      <div><h1>Summit Math</h1><small>Ohio Grade 5 math practice</small></div>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 C12 2 7 8 7 15 C7 25 20 38 20 38 C20 38 33 25 33 15 C33 8 28 2 20 2 Z" fill="var(--sun)"/><circle cx="20" cy="15" r="5.5" fill="var(--card)"/></svg>
+      <div><h1>Ohio Math Road Trip</h1><small>Grade 5 · Ohio's Learning Standards</small></div>
     </div>
     <div class="row">
       <button class="iconbtn" id="soundBtn" type="button" aria-pressed="false">Sound: off</button>
-      <button class="iconbtn" id="homeBtn" type="button" hidden>Quit to base camp</button>
+      <button class="iconbtn" id="homeBtn" type="button" hidden>Quit to home</button>
     </div>
   </header>
 
   <!-- HOME -->
   <section id="home" class="home">
     <div class="card hero">
-      <div class="label">Choose a route, then climb</div>
-      <h2>Ten questions.<br>One <em>summit.</em></h2>
-      <p>Set a goal, climb ten questions, and fill in your summit map. Get it right on the first try for a green step. Miss it and you get a hint and one more try.</p>
+      <div class="label">Plan your route, then drive</div>
+      <h2>Ten questions.<br>One <em>road trip.</em></h2>
+      <p>Set a goal, drive ten questions, and collect passport stamps from places all over Ohio. Get it right on the first try for a green mile. Miss it and you get a hint and one more try.</p>
       <div class="scene" id="homeScene"></div>
       <div class="legend" aria-hidden="true">
         <span><i style="background:var(--pine)"></i>First try</span>
@@ -317,6 +349,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
     </div>
 
     <form class="card setup" id="setupForm">
+      <div class="warmup" id="warmupBox"></div>
       <fieldset>
         <legend class="label">1 · Skills to practice</legend>
         <div id="skillList" class="skillgroups"></div>
@@ -326,20 +359,20 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         <legend class="label">2 · Difficulty</legend>
         <div class="seg" id="levelSeg">
           <button type="button" data-level="auto" aria-pressed="true"><b>Auto</b><span>Adjusts as you go</span></button>
-          <button type="button" data-level="1" aria-pressed="false"><b>Base camp</b><span>Warm-up</span></button>
-          <button type="button" data-level="2" aria-pressed="false"><b>Ridge</b><span>On grade level</span></button>
-          <button type="button" data-level="3" aria-pressed="false"><b>Peak</b><span>Challenge</span></button>
+          <button type="button" data-level="1" aria-pressed="false"><b>Visit</b><span>Warm-up</span></button>
+          <button type="button" data-level="2" aria-pressed="false"><b>Explore</b><span>On grade level</span></button>
+          <button type="button" data-level="3" aria-pressed="false"><b>Gold</b><span>Challenge</span></button>
         </div>
       </fieldset>
       <fieldset>
         <legend class="label">3 · Mode</legend>
         <div class="seg" id="modeSeg">
-          <button type="button" data-mode="climb" aria-pressed="true"><b>Climb</b><span>10 questions, no timer</span></button>
+          <button type="button" data-mode="climb" aria-pressed="true"><b>Road trip</b><span>10 questions, no timer</span></button>
           <button type="button" data-mode="sprint" aria-pressed="false"><b>Sprint</b><span>As many as you can in 2 minutes</span></button>
         </div>
       </fieldset>
       <div class="namefield">
-        <label class="label" for="playerName">Your name (shows on your map and report)</label>
+        <label class="label" for="playerName">Your name (shows on your passport and report)</label>
         <input id="playerName" autocomplete="off" maxlength="30" placeholder="First name">
       </div>
       <div class="profile" id="profileBox"></div>
@@ -351,7 +384,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         <div class="row"><button type="button" class="btn ghost" id="backupRestore">Replace my progress with this code</button></div>
       </details>
       <div class="row">
-        <button type="submit" class="btn primary" id="startBtn">Start climbing</button>
+        <button type="submit" class="btn primary" id="startBtn">Start driving</button>
         <span class="best" id="bestLine"></span>
       </div>
       <p class="hintline" id="skillWarn" hidden>Pick at least one skill to start.</p>
@@ -365,13 +398,13 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
       <div class="timerbar" id="timerbar" hidden><i id="timerfill"></i></div>
       <div class="goalbar" id="goalbar"><div class="goaltext" id="goalText"></div><div class="meter"><i id="goalFill"></i></div></div>
       <div class="stats">
-        <div class="stat"><div class="label" id="progLabel">Step</div><div class="v" id="sProg">1/10</div></div>
+        <div class="stat"><div class="label" id="progLabel">Mile</div><div class="v" id="sProg">1/10</div></div>
         <div class="stat"><div class="label">Points</div><div class="v" id="sScore">0</div></div>
         <div class="stat"><div class="label">Streak</div><div class="v" id="sStreak">0</div></div>
       </div>
     </aside>
     <div class="card qcard" id="qcard">
-      <div class="qhead"><span class="tag" id="qSkill"></span><span class="lvl" id="qLevel"></span></div>
+      <div class="qhead"><span class="tag" id="qSkill"></span><span class="row" style="gap:8px"><span class="lvl" id="qLevel"></span><button type="button" class="readbtn" id="readBtn" aria-label="Read the question aloud"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5 H6.5 L11 3.5 V16.5 L6.5 12.5 H3 Z" fill="currentColor"/><path d="M13.5 7 Q15.5 10 13.5 13 M15.5 5 Q19 10 15.5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Read aloud</span></button></span></div>
       <div class="recall" id="qRecall" hidden></div>
       <div class="prompt" id="qPrompt"></div>
       <div class="visual" id="qVisual" hidden></div>
@@ -389,7 +422,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
   <!-- GOAL -->
   <section id="goal" class="goalwrap" hidden>
     <div class="card goalcard">
-      <div class="label" id="goalEyebrow">Before you climb</div>
+      <div class="label" id="goalEyebrow">Before you drive</div>
       <h2>Set your goal</h2>
       <p id="goalQ" class="goalq"></p>
       <div class="stepper">
@@ -398,7 +431,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         <button type="button" id="goalPlus" aria-label="Raise goal">+</button>
       </div>
       <p class="best" id="goalTip"></p>
-      <div class="row"><button class="btn primary" id="goalGo" type="button">Start climbing</button><button class="btn ghost" id="goalBack" type="button">Back</button></div>
+      <div class="row"><button class="btn primary" id="goalGo" type="button">Start driving</button><button class="btn ghost" id="goalBack" type="button">Back</button></div>
     </div>
   </section>
 
@@ -406,18 +439,19 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
   <section id="map" hidden>
     <div class="card mapcard">
       <div class="maphead">
-        <div><div class="label">Summit map</div><h2 id="mapTitle">Your summit map</h2>
-        <p class="best">Earn a flag on a skill by getting <b>4 of your last 5</b> questions at that level right on the first try. Flags are yours to keep.</p></div>
+        <div><div class="label">Passport map</div><h2 id="mapTitle">Your passport map</h2>
+        <p class="best">Each place is one skill. Earn a stamp by getting <b>4 of your last 5</b> questions at that level right on the first try: Visit, then Explore, then Gold. Stamps are yours to keep.</p></div>
         <div class="row" id="mapActions"></div>
       </div>
       <div class="pano">
-        <div class="stage" id="mapStage"><canvas id="mapCanvas" tabindex="0" aria-label="Summit map picture. Use Previous and Next to move between skills."></canvas></div>
-        <div class="row panoctl"><button type="button" class="btn ghost" data-pano="prev" aria-label="Previous skill">◀ Prev</button><button type="button" class="btn ghost" data-pano="next" aria-label="Next skill">Next ▶</button><span class="best">Drag sideways to explore. Tap a peak to see that skill.</span></div>
+        <div class="stage" id="mapStage"><canvas id="mapCanvas" tabindex="0" aria-label="Map of Ohio with your road trip. Use Previous and Next to move between places."></canvas></div>
+        <div class="row panoctl"><button type="button" class="btn ghost" data-pano="prev" aria-label="Previous skill">◀ Prev</button><button type="button" class="btn ghost" data-pano="next" aria-label="Next skill">Next ▶</button><span class="best">Tap a place to see that skill.</span></div>
         <div class="mapinfo" id="mapInfo" aria-live="polite"></div>
       </div>
       <div class="bigstats" id="mapStats"></div>
+      <div class="garagewrap"><h3>Garage</h3><p class="best">Pick your ride. Earn stamps to unlock new vehicles. Warm-ups, fixed misses, and challenge wins unlock paint colors.</p><div id="garage"></div></div>
       <div id="growth" class="growth"></div>
-      <h3 class="alllabel">All skills</h3>
+      <h3 class="alllabel">All places</h3>
       <div id="mapGroups" class="mapgroups"></div>
     </div>
   </section>
@@ -425,8 +459,8 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
   <!-- END -->
   <section id="end" class="end" hidden>
     <div class="card">
-      <div class="label" id="endEyebrow">Climb complete</div>
-      <h2 id="endTitle">You reached the summit!</h2>
+      <div class="label" id="endEyebrow">Trip complete</div>
+      <h2 id="endTitle">You made it!</h2>
       <div id="goalResult" class="goalresult"></div>
       <div id="newFlags"></div>
       <div class="bigstats">
@@ -435,17 +469,17 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
         <div class="stat"><div class="label">Best streak</div><div class="v" id="eStreak">0</div></div>
       </div>
       <p id="endNote" class="best"></p>
-      <div class="stage endpano" id="endStage" hidden><canvas id="endCanvas" aria-label="Your new flag being planted on the summit map"></canvas></div>
+      <div class="stage endpano" id="endStage" hidden><canvas id="endCanvas" aria-label="Your new passport stamp on the Ohio map"></canvas></div>
       <div class="scene" id="endScene"></div>
       <div class="row" style="margin-top:14px">
-        <button class="btn primary" id="againBtn" type="button">Climb again</button>
+        <button class="btn primary" id="againBtn" type="button">Drive again</button>
         <button class="btn ghost" id="endMapBtn" type="button">See my map</button>
         <button class="btn ghost" id="endFixBtn" type="button" hidden>Fix my misses</button>
         <button class="btn ghost" id="changeBtn" type="button">Change route</button>
       </div>
     </div>
     <div class="card">
-      <h3>Trail report</h3>
+      <h3>Trip report</h3>
       <div class="tablewrap"><table><thead><tr><th>Skill</th><th>Tried</th><th>First try</th><th>Total correct</th></tr></thead><tbody id="skillTable"></tbody></table></div>
       <div class="missed" id="missedWrap"></div>
       <div style="margin-top:16px; display:grid; gap:8px">
@@ -818,7 +852,7 @@ const SKILLS = {
       const shown = decStr(R(v, 1000)), ans = R(rounded, 1000), decide = Math.floor(v / du) % 10;
       return {
         prompt: `Round to the nearest <u>${PLACE_ONE[p]}</u>.<span class="big">${shown}</span>`,
-        answer: num(ans), inputHint: NUM_HINT,
+        answer: num(ans), inputHint: NUM_HINT, meta: { v, scale },
         hint: `Find the ${PLACE[p]} place. Look at the digit just to its right: 5 or more rounds up; 4 or less stays the same.`,
         steps: [`The digit to the right of the ${PLACE[p]} place is ${decide}.`, decide >= 5 ? `${decide} is 5 or more, so round up.` : `${decide} is less than 5, so the ${PLACE[p]} digit stays the same.`, `${shown} rounds to ${decStr(ans)}`]
       };
@@ -834,11 +868,13 @@ const SKILLS = {
       const tens = Math.floor(b / 10) * 10, ones = b % 10;
       let prompt = `Multiply.<span class="big">${comma(a)} × ${b}</span>`;
       if (level === 3 && Math.random() < 0.5) {
-        const n = pick(NAMES), thing = pick([["boxes", "pencils"], ["crates", "apples"], ["rolls", "stickers"], ["shelves", "books"]]);
-        prompt = `<span class="word">${n} orders ${b} ${thing[0]}. Each one holds ${comma(a)} ${thing[1]}. How many ${thing[1]} is that in all?</span>`;
+        prompt = `<span class="word">${pick([
+          `A glass factory in Toledo makes ${comma(a)} bottles every hour. How many bottles does it make in ${b} hours?`,
+          `At the Ohio State Fair, ${comma(a)} people ride the big Ferris wheel each day. How many rides is that in ${b} days?`,
+          `A Lake Erie fishing boat brings in ${comma(a)} pounds of fish each week. How many pounds is that in ${b} weeks?`])}</span>`;
       }
       return {
-        prompt, answer: num(R(a * b)), inputHint: NUM_HINT,
+        prompt, answer: num(R(a * b)), inputHint: NUM_HINT, meta: { a, b },
         hint: `Multiply ${comma(a)} by ${ones} ones, then by ${tens / 10} tens (${tens}). Add the two partial products.`,
         steps: [`${comma(a)} × ${ones} = ${comma(a * ones)}`, `${comma(a)} × ${tens} = ${comma(a * tens)}`, `${comma(a * ones)} + ${comma(a * tens)} = ${comma(a * b)}`]
       };
@@ -855,9 +891,9 @@ const SKILLS = {
         let total; do { total = ri(per * 8, per * 60); } while (total % per === 0 || total > 9999);
         const q = Math.floor(total / per), r = total % per, kind = ri(0, 2), n = pick(NAMES);
         const opts = [
-          { prompt: `${comma(total)} students are going on a field trip. Each bus holds ${per} students. What is the fewest number of buses needed?`, ans: q + 1, why: `The ${r} leftover students still need a bus, so the answer goes up to ${q + 1}.` },
-          { prompt: `A bakery made ${comma(total)} muffins. Each box holds ${per} muffins. How many boxes can be completely filled?`, ans: q, why: `The ${r} leftover muffins cannot fill another box, so the remainder is dropped.` },
-          { prompt: `${n} has ${comma(total)} beads and puts ${per} beads on each bracelet. After making as many bracelets as possible, how many beads are left over?`, ans: r, why: `The question asks for the leftover beads, so the answer is the remainder.` }
+          { prompt: `${comma(total)} students are going on a field trip to the Ohio Statehouse in Columbus. Each bus holds ${per} students. What is the fewest number of buses needed?`, ans: q + 1, why: `The ${r} leftover students still need a bus, so the answer goes up to ${q + 1}.` },
+          { prompt: `A bakery in Cincinnati made ${comma(total)} muffins. Each box holds ${per} muffins. How many boxes can be completely filled?`, ans: q, why: `The ${r} leftover muffins cannot fill another box, so the remainder is dropped.` },
+          { prompt: `${n} has ${comma(total)} brown and tan beads for buckeye bracelets and puts ${per} beads on each bracelet. After making as many bracelets as possible, how many beads are left over?`, ans: r, why: `The question asks for the leftover beads, so the answer is the remainder.` }
         ][kind];
         return {
           prompt: `<span class="word">${opts.prompt}</span>`, answer: num(R(opts.ans)), inputHint: NUM_HINT,
@@ -894,8 +930,8 @@ const SKILLS = {
         if (op === "−" && eq(a, b)) op = "+";
         const ans = op === "+" ? add(a, b) : sub(a, b), pl = Math.max(places(a), places(b));
         let prompt = `Solve.<span class="big">${decStr(a)} ${op} ${decStr(b)}</span>`;
-        if (Math.random() < 0.3 && op === "−" && a.d === 1) prompt = `<span class="word">${n} has $${decStr(a)}. ${n} spends $${fixed(b, 2)} on a gift. How much money is left?</span>`;
-        else if (Math.random() < 0.25 && op === "+") prompt = `<span class="word">${n} ran ${decStr(a)} kilometers on Saturday and ${decStr(b)} kilometers on Sunday. How many kilometers in all?</span>`;
+        if (Math.random() < 0.3 && op === "−" && a.d === 1) prompt = `<span class="word">${n} brings $${decStr(a)} to the Ohio State Fair. ${n} spends $${fixed(b, 2)} on a gift. How much money is left?</span>`;
+        else if (Math.random() < 0.25 && op === "+") prompt = `<span class="word">${n} biked ${decStr(a)} kilometers on the Little Miami Scenic Trail on Saturday and ${decStr(b)} kilometers on Sunday. How many kilometers in all?</span>`;
         return {
           prompt, answer: num(ans), inputHint: NUM_HINT,
           hint: "Line up the decimal points. A whole number has a decimal point after its last digit. Fill empty places with zeros.",
@@ -907,7 +943,7 @@ const SKILLS = {
           const conv = pick([["meters", "centimeters", 100], ["meters", "millimeters", 1000], ["kilograms", "grams", 1000], ["liters", "milliliters", 1000], ["kilometers", "meters", 1000]]);
           const x = decNZ(11, 999, ri(1, 2)), ans = mul(x, R(conv[2]));
           return {
-            prompt: `<span class="word">A ${conv[0] === "kilograms" ? "bag of flour" : conv[0] === "liters" ? "jug of water" : "trail"} measures ${decStr(x)} ${conv[0]}. How many ${conv[1]} is that? (1 ${conv[0].slice(0, -1)} = ${comma(conv[2])} ${conv[1]})</span>`,
+            prompt: `<span class="word">A ${conv[0] === "kilograms" ? "bag of flour" : conv[0] === "liters" ? "jug of apple cider from an Ohio orchard" : "hiking trail at Hocking Hills"} measures ${decStr(x)} ${conv[0]}. How many ${conv[1]} is that? (1 ${conv[0].slice(0, -1)} = ${comma(conv[2])} ${conv[1]})</span>`,
             answer: num(ans), inputHint: NUM_HINT,
             hint: `Multiply by ${comma(conv[2])}. Each digit shifts ${String(conv[2]).length - 1} places to the left.`,
             steps: [`${decStr(x)} × ${comma(conv[2])}`, `Each digit shifts ${String(conv[2]).length - 1} places left: ${decStr(ans)} ${conv[1]}`]
@@ -931,10 +967,10 @@ const SKILLS = {
         let k; if (tenths) k = ri(1, Math.floor(9 / w)) * 10; else { do { k = ri(1, Math.floor(99 / w)); } while (k % 10 === 0 && Math.random() < 0.7); }
         const q = R(k, 100), D = mul(q, R(w)), dh = D.n * (100 / D.d);
         const prompt = Math.random() < 0.4
-          ? `<span class="word">${n} has ${decStr(D)} liter of juice to share equally among ${w} cups. How many liters go in each cup?</span>`
+          ? `<span class="word">${n} has ${decStr(D)} liter of lemonade from the Ohio State Fair to share equally among ${w} cups. How many liters go in each cup?</span>`
           : `Solve.<span class="big">${decStr(D)} ÷ ${w}</span>`;
         return {
-          prompt, answer: num(q), inputHint: NUM_HINT,
+          prompt, answer: num(q), inputHint: NUM_HINT, meta: { dh, w },
           hint: `Think of ${decStr(D)} as ${dh} hundredths. Share the hundredths equally into ${w} groups.`,
           steps: [`${decStr(D)} = ${dh} hundredths`, `${dh} hundredths ÷ ${w} = ${k} hundredths`, `${k} hundredths = ${decStr(q)}`]
         };
@@ -947,7 +983,7 @@ const SKILLS = {
       ];
       const [W, d, ans, unitName, per, sz] = pick(forms)();
       const prompt = Math.random() < 0.4
-        ? `<span class="word">${n} has ${W.n} feet of ribbon and cuts it into pieces that are each ${decStr(d)} foot long. How many pieces does ${n} get?</span>`
+        ? `<span class="word">${n} has ${W.n} feet of scarlet and gray ribbon and cuts it into pieces that are each ${decStr(d)} foot long. How many pieces does ${n} get?</span>`
         : `Solve.<span class="big">${W.n} ÷ ${decStr(d)}</span>`;
       return {
         prompt, answer: num(ans), inputHint: NUM_HINT,
@@ -1003,10 +1039,10 @@ const SKILLS = {
       if ((level === 3 && Math.random() < 0.45) || (level === 2 && Math.random() < 0.25)) {
         const n = pick(NAMES);
         prompt = op === "+"
-          ? `<span class="word">${n} hiked ${fracHTML(a)} miles in the morning and ${fracHTML(b)} miles in the afternoon. How many miles did ${n} hike in all?</span>`
-          : `<span class="word">A trail is ${fracHTML(a)} miles long. ${n} has hiked ${fracHTML(b)} miles. How many miles are left?</span>`;
+          ? `<span class="word">${n} hiked ${fracHTML(a)} miles at Hocking Hills in the morning and ${fracHTML(b)} miles in the afternoon. How many miles did ${n} hike in all?</span>`
+          : `<span class="word">A trail in Cuyahoga Valley National Park is ${fracHTML(a)} miles long. ${n} has hiked ${fracHTML(b)} miles. How many miles are left?</span>`;
       }
-      return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: `The denominators are different. Rename both fractions so they have the same denominator (try ${L}), then ${op === "+" ? "add" : "subtract"}.`, steps };
+      return { prompt, answer: num(ans), inputHint: FRAC_HINT, meta: { a, b, L }, hint: `The denominators are different. Rename both fractions so they have the same denominator (try ${L}), then ${op === "+" ? "add" : "subtract"}.`, steps };
     }
   },
 
@@ -1078,9 +1114,9 @@ const SKILLS = {
       steps.push(`${F(a.n * b.n, a.d * b.d)}${a.n * b.n > a.d * b.d ? ` = ${fracHTML(R(a.n * b.n, a.d * b.d))}` : ""}`);
       let prompt = `Solve.<span class="big">${aShow} × ${F(b.n, b.d)}</span>`;
       const r = Math.random(), n = pick(NAMES);
-      if (r < 0.35) { prompt = `<span class="word">A garden bed is ${aShow} ${level === 3 ? "yards" : "yard"} long and ${F(b.n, b.d)} yard wide. What is its area in square yards?</span>`; steps.unshift("Area = length × width."); }
-      else if (level === 3 && r < 0.7) { prompt = `<span class="word">A recipe uses ${aShow} cups of flour. ${n} makes ${F(b.n, b.d)} of the recipe. How many cups of flour does ${n} use?</span>`; steps.unshift(`${F(b.n, b.d)} of ${aShow} means ${F(b.n, b.d)} × ${aShow}.`); }
-      return { prompt, answer: num(ans), inputHint: FRAC_HINT, hint: level === 3 ? "Rename the mixed number as a fraction greater than 1. Then multiply the numerators and multiply the denominators." : "Multiply the numerators. Multiply the denominators.", steps };
+      if (r < 0.35) { prompt = `<span class="word">A community garden bed in Dayton is ${aShow} ${level === 3 ? "yards" : "yard"} long and ${F(b.n, b.d)} yard wide. What is its area in square yards?</span>`; steps.unshift("Area = length × width."); }
+      else if (level === 3 && r < 0.7) { prompt = `<span class="word">A buckeye candy recipe uses ${aShow} cups of peanut butter. ${n} makes ${F(b.n, b.d)} of the recipe. How many cups of peanut butter does ${n} use?</span>`; steps.unshift(`${F(b.n, b.d)} of ${aShow} means ${F(b.n, b.d)} × ${aShow}.`); }
+      return { prompt, answer: num(ans), inputHint: FRAC_HINT, meta: { a, b }, hint: level === 3 ? "Rename the mixed number as a fraction greater than 1. Then multiply the numerators and multiply the denominators." : "Multiply the numerators. Multiply the denominators.", steps };
     }
   },
 
@@ -1135,21 +1171,21 @@ const SKILLS = {
       if (kind === 0) {
         let prompt = `Solve.<span class="big">${F(1, u)} ÷ ${w}</span>`;
         if (level === 3) prompt = pick([
-          `<span class="word">${w} friends share ${F(1, u)} pound of chocolate equally. How much chocolate does each friend get?</span>`,
-          `<span class="word">${F(1, u)} of a sheet pizza is left over. ${w} students share it equally. What fraction of the whole pizza does each student get?</span>`]);
+          `<span class="word">${w} friends share ${F(1, u)} pound of buckeye candy equally. How much candy does each friend get?</span>`,
+          `<span class="word">${F(1, u)} of a sheet pizza is left over after a class party in Columbus. ${w} students share it equally. What fraction of the whole pizza does each student get?</span>`]);
         return {
-          prompt, answer: num(R(1, u * w)), inputHint: FRAC_HINT,
+          prompt, answer: num(R(1, u * w)), inputHint: FRAC_HINT, meta: { kind: 0, u, w },
           hint: `Split ${F(1, u)} into ${w} equal parts. How many of those parts would make 1 whole?`,
           steps: [`Splitting each ${F(1, u)} into ${w} parts makes ${u} × ${w} = ${u * w} equal parts in the whole.`, `So ${F(1, u)} ÷ ${w} = ${F(1, u * w)}`, `Check: ${F(1, u * w)} × ${w} = ${F(w, u * w)} = ${F(1, u)}`]
         };
       }
       let prompt = `Solve.<span class="big">${w} ÷ ${F(1, u)}</span>`;
       if (level === 3) prompt = pick([
-        `<span class="word">How many ${F(1, u)}-cup servings are in ${w} cups of raisins?</span>`,
+        `<span class="word">How many ${F(1, u)}-cup servings are in ${w} cups of trail mix for a hike at Hocking Hills?</span>`,
         `<span class="word">A cookie recipe needs ${F(1, u)} cup of sugar. How many batches can be made with ${w} cups of sugar?</span>`,
-        `<span class="word">A ribbon is ${w} feet long. It is cut into pieces that are each ${F(1, u)} foot long. How many pieces are there?</span>`]);
+        `<span class="word">A ribbon for a county fair prize is ${w} feet long. It is cut into pieces that are each ${F(1, u)} foot long. How many pieces are there?</span>`]);
       return {
-        prompt, answer: num(R(w * u)), inputHint: NUM_HINT,
+        prompt, answer: num(R(w * u)), inputHint: NUM_HINT, meta: { kind: 1, u, w },
         hint: `How many ${F(1, u)}s are in 1 whole? Now how many are in ${w} wholes?`,
         steps: [`There are ${u} pieces of size ${F(1, u)} in 1 whole.`, `In ${w} wholes there are ${w} × ${u} = ${w * u} pieces.`, `Check: ${w * u} × ${F(1, u)} = ${F(w * u, u)} = ${w}`]
       };
@@ -1199,11 +1235,11 @@ const SKILLS = {
       if (t === 1) { const yd = ri(2, 6), piece = pick([4, 6, 8, 9, 12]); const inches = yd * 36; if (inches % piece) return SKILLS.conversions.gen(3);
         return { prompt: `<span class="word">${n} has ${yd} yards of ribbon. ${n} cuts it into pieces that are each ${piece} inches long. How many pieces are there?</span>`, answer: num(R(inches / piece)), inputHint: NUM_HINT, hint: "Change yards to inches first (1 yard = 36 inches). Then divide by the length of each piece.", steps: [`${yd} × 36 = ${inches} inches`, `${inches} ÷ ${piece} = ${inches / piece} pieces`] }; }
       if (t === 2) { const h = ri(1, 3), m = ri(5, 55), each = pick([5, 10, 15]); const total = h * 60 + m; if (total % each) return SKILLS.conversions.gen(3);
-        return { prompt: `<span class="word">A movie is ${h} hour${h > 1 ? "s" : ""} ${m} minutes long. A class watches it in ${each}-minute parts. How many parts are there?</span>`, answer: num(R(total / each)), inputHint: NUM_HINT, hint: "Change the hours to minutes (1 hour = 60 minutes) and add the extra minutes. Then divide.", steps: [`${h} × 60 + ${m} = ${total} minutes`, `${total} ÷ ${each} = ${total / each} parts`] }; }
+        return { prompt: `<span class="word">A boat tour of the Lake Erie islands lasts ${h} hour${h > 1 ? "s" : ""} ${m} minutes. The guide gives a talk every ${each} minutes. How many talks is that?</span>`, answer: num(R(total / each)), inputHint: NUM_HINT, hint: "Change the hours to minutes (1 hour = 60 minutes) and add the extra minutes. Then divide.", steps: [`${h} × 60 + ${m} = ${total} minutes`, `${total} ÷ ${each} = ${total / each} parts`] }; }
       if (t === 3) { const bags = ri(3, 9), oz = pick([4, 8, 12]), lb = bags * oz / 16; if ((bags * oz) % 16) return SKILLS.conversions.gen(3);
-        return { prompt: `<span class="word">${n} buys ${bags} bags of trail mix. Each bag weighs ${oz} ounces. How many pounds of trail mix is that?</span>`, answer: num(R(lb)), inputHint: NUM_HINT, hint: "Find the total ounces first. Then change ounces to pounds (16 ounces = 1 pound).", steps: [`${bags} × ${oz} = ${bags * oz} ounces`, `${bags * oz} ÷ 16 = ${lb} pounds`] }; }
+        return { prompt: `<span class="word">${n} buys ${bags} bags of trail mix for a Hocking Hills hike. Each bag weighs ${oz} ounces. How many pounds of trail mix is that?</span>`, answer: num(R(lb)), inputHint: NUM_HINT, hint: "Find the total ounces first. Then change ounces to pounds (16 ounces = 1 pound).", steps: [`${bags} × ${oz} = ${bags * oz} ounces`, `${bags * oz} ÷ 16 = ${lb} pounds`] }; }
       const gal = ri(1, 3), glass = 8, ppl = ri(4, 12), floz = gal * 128, drunk = ppl * glass;
-      return { prompt: `<span class="word">A cooler holds ${gal} gallon${gal > 1 ? "s" : ""} of lemonade. ${ppl} students each drink one 8-fluid-ounce cup. How many fluid ounces of lemonade are left?</span>`, answer: num(R(floz - drunk)), inputHint: NUM_HINT, hint: "Change gallons to fluid ounces (1 gallon = 128 fluid ounces). Find how much the students drank, then subtract.", steps: [`${gal} × 128 = ${floz} fluid ounces`, `${ppl} × 8 = ${drunk} fluid ounces drunk`, `${floz} − ${drunk} = ${floz - drunk} fluid ounces left`] };
+      return { prompt: `<span class="word">A cooler at the Ohio State Fair holds ${gal} gallon${gal > 1 ? "s" : ""} of lemonade. ${ppl} students each drink one 8-fluid-ounce cup. How many fluid ounces of lemonade are left?</span>`, answer: num(R(floz - drunk)), inputHint: NUM_HINT, hint: "Change gallons to fluid ounces (1 gallon = 128 fluid ounces). Find how much the students drank, then subtract.", steps: [`${gal} × 128 = ${floz} fluid ounces`, `${ppl} × 8 = ${drunk} fluid ounces drunk`, `${floz} − ${drunk} = ${floz - drunk} fluid ounces left`] };
     }
   },
 
@@ -1214,7 +1250,7 @@ const SKILLS = {
       const den = level === 1 ? 4 : 8, start = level === 3 ? den : 0, span = level === 3 ? den : den;
       const vals = []; const cnt = ri(8, 13);
       for (let i = 0; i < cnt; i++) vals.push(start + ri(1, span));
-      const ctx = pick([["leaf lengths", "inches", "leaves"], ["pencil lengths", "inches", "pencils"], ["bags of beads", "pounds", "bags"], ["rainfall amounts", "inches", "days"]]);
+      const ctx = pick([["buckeye nut widths", "inches", "buckeyes"], ["leaf lengths from Hueston Woods", "inches", "leaves"], ["fossil lengths from Caesar Creek", "inches", "fossils"], ["rainfall amounts in Cleveland", "inches", "days"], ["bags of Ohio apples", "pounds", "bags"]]);
       const counts = {}; vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
       const keys = Object.keys(counts).map(Number).sort((x, y) => x - y);
       const visual = linePlotSVG(vals, start, start + span, den, ctx[1]);
@@ -1277,7 +1313,7 @@ const SKILLS = {
       const a = [ri(3, 8), ri(2, 5), ri(2, 6)], b = [ri(2, 6), ri(2, 5), ri(2, 6)];
       const va = a[0] * a[1] * a[2], vb = b[0] * b[1] * b[2];
       return {
-        prompt: `<span class="word">A figure is made by joining two rectangular prisms that do not overlap. Prism A is ${a.join(" × ")} ${unit}. Prism B is ${b.join(" × ")} ${unit}. What is the total volume in ${cubic}?</span>`,
+        prompt: `<span class="word">A storage building at the Port of Toledo is made of two rectangular prisms that do not overlap. Prism A is ${a.join(" × ")} ${unit}. Prism B is ${b.join(" × ")} ${unit}. What is the total volume in ${cubic}?</span>`,
         answer: num(R(va + vb)), inputHint: NUM_HINT,
         hint: "Find the volume of each prism separately, then add them.",
         steps: [`Prism A: ${a.join(" × ")} = ${va}`, `Prism B: ${b.join(" × ")} = ${vb}`, `Total: ${va} + ${vb} = ${va + vb} ${cubic}`]
@@ -1311,9 +1347,9 @@ const SKILLS = {
         }
         const vert = Math.random() < 0.5, c = ri(1, 9); let p1 = ri(0, 9), p2; do { p2 = ri(0, 9); } while (Math.abs(p2 - p1) < 2);
         const A = vert ? { x: c, y: p1 } : { x: p1, y: c }, B = vert ? { x: c, y: p2 } : { x: p2, y: c };
-        const places = pick([["library", "school"], ["park", "pool"], ["garden", "playground"]]);
+        const places = pick([["Statehouse", "library"], ["zoo", "park"], ["museum", "river trail"]]);
         return {
-          prompt: `<span class="word">On a town map, the ${places[0]} is at (${A.x}, ${A.y}) and the ${places[1]} is at (${B.x}, ${B.y}). How many units apart are they?</span>`,
+          prompt: `<span class="word">On a map of Columbus, the ${places[0]} is at (${A.x}, ${A.y}) and the ${places[1]} is at (${B.x}, ${B.y}). How many units apart are they?</span>`,
           visual: gridSVG([{ ...A, label: places[0][0].toUpperCase() }, { ...B, label: places[1][0].toUpperCase() }]), answer: num(R(Math.abs(p2 - p1))), inputHint: NUM_HINT,
           hint: `The two points have the same ${vert ? "x" : "y"}-coordinate, so they are on the same ${vert ? "vertical" : "horizontal"} line. Count the units between them.`,
           steps: [`Same ${vert ? "x" : "y"}-coordinate (${c}).`, `Compare the ${vert ? "y" : "x"}-coordinates: ${Math.max(p1, p2)} − ${Math.min(p1, p2)} = ${Math.abs(p2 - p1)} units`]
@@ -1493,148 +1529,398 @@ function shapeSVG(kind, grid) {
   return `<svg viewBox="0 0 ${W} ${H}" width="${Math.min(W, 340)}" role="img" aria-label="A ${kind.replace(/^(tri|side|quad)-/, "").replace("rtrap", "trapezoid")} shape"><style>.sh-grid{stroke:var(--line);stroke-width:1}.sh-fill{fill:var(--sun-soft);fill-opacity:.55;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}.sh-grid{stroke:var(--rock);stroke-opacity:.35}.sh-mark{fill:none;stroke:var(--ink);stroke-width:1.5}.sh-lab{fill:var(--ink);font:700 14px var(--body)}</style>${g}</svg>`;
 }
 
-/* ---------- Illustrated 2D summit panorama (the map students chose) ---------- */
+/* ---------- Visual models (Ohio's model curriculum asks for fraction models, area models, number lines) ---------- */
+const MSTYLE = `<style>.vm-cell{fill:var(--card);stroke:var(--ink);stroke-width:1.2}.vm-on{fill:var(--sun);fill-opacity:.75}.vm-on2{fill:#2f80c8;fill-opacity:.55}.vm-lab{fill:var(--ink);font:700 13px var(--body)}.vm-cap{fill:var(--muted);font:12px var(--body)}.vm-line{stroke:var(--ink);stroke-width:2}.vm-g0{fill:#e8702f;fill-opacity:.8}.vm-g1{fill:#2f80c8;fill-opacity:.7}.vm-g2{fill:#23805a;fill-opacity:.75}.vm-g3{fill:#7a4cc2;fill-opacity:.65}</style>`;
+const svgWrap = (w, h, body, label, cap) => `<figure class="vm"><svg viewBox="0 0 ${w} ${h}" width="${Math.min(w * 1.25, 480)}" role="img" aria-label="${label}">${MSTYLE}${body}</svg>${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+/* fraction bars: each row is a fraction split into `parts` per whole */
+function fracBars(rows, caption) {
+  const BW = 150, H = 26, LW = 64, gap = 8;
+  const maxW = Math.max(...rows.map(r => Math.max(1, Math.ceil(r.r.n / r.r.d))));
+  let g = "", y = 6;
+  rows.forEach(row => {
+    const parts = row.parts || row.r.d, on = row.r.n * (parts / row.r.d), wholes = Math.max(1, Math.ceil(on / parts));
+    g += `<text x="0" y="${y + 18}" class="vm-lab">${row.label}</text>`;
+    for (let w = 0; w < wholes; w++) for (let c = 0; c < parts; c++) {
+      const x = LW + w * (BW + gap) + c * BW / parts, idx = w * parts + c;
+      g += `<rect x="${x.toFixed(1)}" y="${y}" width="${(BW / parts).toFixed(1)}" height="${H}" class="vm-cell"/>${idx < on ? `<rect x="${x.toFixed(1)}" y="${y}" width="${(BW / parts).toFixed(1)}" height="${H}" class="${row.cls || "vm-on"}"/>` : ""}`;
+    }
+    y += H + 12;
+  });
+  return svgWrap(LW + maxW * (BW + gap) + 4, y, g, "Fraction bar model", caption);
+}
+/* area model for a fraction times a fraction */
+function areaFrac(a, b, reveal = true) {
+  const S = 160, x0 = 40, y0 = 28; let g = "";
+  for (let i = 0; i < a.d; i++) for (let j = 0; j < b.d; j++) {
+    const x = x0 + i * S / a.d, y = y0 + j * S / b.d, w = S / a.d, h = S / b.d;
+    g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="vm-cell"/>`;
+    if (i < a.n) g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="vm-on"/>`;
+    if (j < b.n) g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="vm-on2"/>`;
+  }
+  g += `<text x="${x0}" y="18" class="vm-lab">${a.n}/${a.d} across</text><text x="0" y="${y0 + S / 2}" class="vm-lab" transform="rotate(-90 12 ${y0 + S / 2})">${b.n}/${b.d} down</text>`;
+  return svgWrap(x0 + S + 100, y0 + S + 6, g, `Area model for ${a.n}/${a.d} times ${b.n}/${b.d}`, reveal ? `The overlap is ${a.n * b.n} of ${a.d * b.d} equal parts.` : `Orange shows ${a.n}/${a.d}. Blue shows ${b.n}/${b.d}. Where do they overlap?`);
+}
+/* tape diagrams for dividing with unit fractions */
+function tapeUnitDiv(u, w, reveal = true) {
+  const BW = 300, H = 34, x0 = 10; let g = "";
+  for (let i = 0; i < u; i++) {
+    const x = x0 + i * BW / u, cw = BW / u;
+    g += `<rect x="${x}" y="10" width="${cw}" height="${H}" class="vm-cell"/>`;
+    if (i === 0) for (let k = 0; k < w; k++) g += `<rect x="${x + k * cw / w}" y="10" width="${cw / w}" height="${H}" class="vm-cell"/><rect x="${x}" y="10" width="${cw / w}" height="${H}" class="vm-on"/>`;
+  }
+  return svgWrap(BW + 2 * x0, 52, g, `Tape diagram for 1/${u} divided by ${w}`, `1 whole cut into ${u} parts. One part is split into ${w} pieces.${reveal ? ` Each piece is 1/${u * w} of the whole.` : " What fraction of the whole is one piece?"}`);
+}
+function tapeWholeDiv(w, u) {
+  const BW = 96, H = 24, per = 3; let g = "";
+  for (let b = 0; b < w; b++) {
+    const x0 = 10 + (b % per) * (BW + 12), y = 8 + Math.floor(b / per) * (H + 10);
+    for (let c = 0; c < u; c++) g += `<rect x="${x0 + c * BW / u}" y="${y}" width="${BW / u}" height="${H}" class="vm-cell"/><rect x="${x0 + c * BW / u}" y="${y}" width="${BW / u}" height="${H}" class="${(b * u + c) % 2 ? "vm-on" : "vm-on2"}"/>`;
+  }
+  const rows = Math.ceil(w / per), y = 8 + rows * (H + 10);
+  return svgWrap(per * (BW + 12) + 10, y, g, `${w} wholes each split into ${u} parts`, `${w} wholes, each cut into ${u} pieces of 1/${u}.`);
+}
+/* area model for multi-digit multiplication (partial products) */
+function areaMult(a, b) {
+  const tens = Math.floor(b / 10) * 10, ones = b % 10, W1 = 200, W2 = ones ? 90 : 0, H = 70, x0 = 70, y0 = 26;
+  let g = `<text x="${x0 + W1 / 2}" y="18" text-anchor="middle" class="vm-lab">${tens}</text><text x="8" y="${y0 + H / 2 + 5}" class="vm-lab">${comma(a)}</text>`;
+  g += `<rect x="${x0}" y="${y0}" width="${W1}" height="${H}" class="vm-cell"/><rect x="${x0}" y="${y0}" width="${W1}" height="${H}" class="vm-on" style="fill-opacity:.25"/><text x="${x0 + W1 / 2}" y="${y0 + H / 2 + 5}" text-anchor="middle" class="vm-lab">${comma(a * tens)}</text>`;
+  if (ones) g += `<text x="${x0 + W1 + W2 / 2}" y="18" text-anchor="middle" class="vm-lab">${ones}</text><rect x="${x0 + W1}" y="${y0}" width="${W2}" height="${H}" class="vm-cell"/><rect x="${x0 + W1}" y="${y0}" width="${W2}" height="${H}" class="vm-on2" style="fill-opacity:.3"/><text x="${x0 + W1 + W2 / 2}" y="${y0 + H / 2 + 5}" text-anchor="middle" class="vm-lab">${comma(a * ones)}</text>`;
+  return svgWrap(x0 + W1 + W2 + 20, y0 + H + 6, g, `Area model for ${a} times ${b}`, `Add the two parts: ${comma(a * tens)} + ${comma(a * ones)} = ${comma(a * b)}`);
+}
+/* number line for rounding: the two possible answers, the halfway point, and the number */
+function roundLine(v, scale) {
+  const lo = Math.floor(v / scale) * scale, hi = lo + scale, mid = lo + scale / 2, W = 360, x0 = 30, y = 40;
+  const X = t => x0 + (t - lo) / scale * W, lab = t => decStr(R(t, 1000));
+  let g = `<line x1="${x0 - 10}" y1="${y}" x2="${x0 + W + 10}" y2="${y}" class="vm-line"/>`;
+  [[lo, lab(lo)], [mid, "halfway"], [hi, lab(hi)]].forEach(([t, s], i) => { g += `<line x1="${X(t)}" y1="${y - 8}" x2="${X(t)}" y2="${y + 8}" class="vm-line"/><text x="${X(t)}" y="${y + 26}" text-anchor="middle" class="${i === 1 ? "vm-cap" : "vm-lab"}">${s}</text>`; });
+  g += `<circle cx="${X(v)}" cy="${y}" r="7" class="vm-on" style="fill-opacity:1"/><text x="${X(v)}" y="${y - 14}" text-anchor="middle" class="vm-lab">${lab(v)}</text>`;
+  return svgWrap(W + 2 * x0 + 30, 78, g, `Number line from ${lab(lo)} to ${lab(hi)}`);
+}
+/* hundredths grid for sharing a decimal less than 1 into equal groups */
+function hundredGrid(dh, w) {
+  const C = 16, x0 = 6, y0 = 6, k = dh / w; let g = "";
+  for (let i = 0; i < 100; i++) {
+    const x = x0 + (i % 10) * C, y = y0 + Math.floor(i / 10) * C;
+    g += `<rect x="${x}" y="${y}" width="${C}" height="${C}" class="vm-cell" style="stroke-width:.6"/>${i < dh ? `<rect x="${x}" y="${y}" width="${C}" height="${C}" class="vm-g${Math.floor(i / k) % 4}"/>` : ""}`;
+  }
+  g += `<text x="${x0 + 10 * C + 14}" y="${y0 + 20}" class="vm-lab">${dh} hundredths</text><text x="${x0 + 10 * C + 14}" y="${y0 + 42}" class="vm-cap">shared into ${w} groups</text><text x="${x0 + 10 * C + 14}" y="${y0 + 60}" class="vm-cap">of ${k} hundredths each</text>`;
+  return svgWrap(x0 + 10 * C + 190, y0 + 10 * C + 8, g, `Hundredths grid showing ${dh} hundredths in ${w} groups`);
+}
+/* add visuals to a question from the numbers its generator reports in q.meta */
+function attachModel(key, level, q) {
+  const m = q.meta; if (!m) return q;
+  if (key === "rounding") { q.model = roundLine(m.v, m.scale); if (level === 1 && !q.visual) q.visual = q.model; }
+  if (key === "multiply") q.model = areaMult(m.a, m.b);
+  if (key === "fracAdd" && m.a.n <= 3 * m.a.d && m.b.n <= 3 * m.b.d) {
+    if (level <= 2 && Math.random() < 0.6) q.visual = fracBars([{ r: m.a, label: fracText(m.a).split(" (")[0] }, { r: m.b, label: fracText(m.b).split(" (")[0], cls: "vm-on2" }]);
+    q.model = fracBars([{ r: m.a, parts: m.L, label: "first" }, { r: m.b, parts: m.L, label: "second", cls: "vm-on2" }], `Both bars cut into ${m.L} equal parts`);
+  }
+  if (key === "fracMul" && m.a && m.a.n < m.a.d && m.b.n < m.b.d) { q.model = areaFrac(m.a, m.b); if (level === 2 && Math.random() < 0.5) q.visual = areaFrac(m.a, m.b, false); }
+  if (key === "fracDiv") { q.model = m.kind === 0 ? tapeUnitDiv(m.u, m.w) : tapeWholeDiv(m.w, m.u); if (level < 3) q.visual = m.kind === 0 ? tapeUnitDiv(m.u, m.w, false) : q.model; }
+  if (key === "decimals" && m.dh) q.model = hundredGrid(m.dh, m.w);
+  return q;
+}
+
+/* ---------- Find the mistake: a classmate's worked solution with one wrong step ---------- */
+function worksteps(lines) { return `<ol class="worksteps">${lines.map((t, i) => `<li><b>Step ${i + 1}:</b> ${t}</li>`).join("")}</ol>`; }
+function mistakeQ(name, problem, lines, bad, why, fix, answer) {
+  return {
+    prompt: `<span class="word">${name} solved <b>${problem}</b> but made one mistake. Which step is wrong?</span>`,
+    visual: worksteps(lines), answer: fixedChoice(["Step 1", "Step 2", "Step 3"], `Step ${bad}`), inputHint: "",
+    hint: "Redo each step yourself and compare. The mistake can be a wrong rule, not just a wrong number.",
+    steps: [`Step ${bad} is wrong. ${why}`, `Correct step: ${fix}`, `The correct answer is ${answer}.`], mistake: true
+  };
+}
+const MISTAKES = {
+  fracAdd() {
+    const pr = pick([[2, 3], [3, 4], [2, 5], [4, 6], [2, 4], [3, 6], [2, 8]]), n = pick(NAMES);
+    const a = R(ri(1, pr[0] - 1), pr[0]), b = R(ri(1, pr[1] - 1), pr[1]), L = lcm(a.d, b.d), an = a.n * L / a.d, bn = b.n * L / b.d;
+    const prob = `${F(a.n, a.d)} + ${F(b.n, b.d)}`, right = R(an + bn, L);
+    if (Math.random() < 0.5 || (an === a.n && bn === b.n)) return mistakeQ(n, prob,
+      [`A common denominator for ${a.d} and ${b.d} is ${L}.`, `Rename: ${F(an, L)} + ${F(bn, L)}`, `Add: ${F(an + bn, L + L)}`],
+      3, "When you add fractions with a common denominator, you add only the numerators. The denominator stays the same.", `${F(an, L)} + ${F(bn, L)} = ${F(an + bn, L)}`, fracText(right));
+    return mistakeQ(n, prob,
+      [`A common denominator for ${a.d} and ${b.d} is ${L}.`, `Rename: ${F(a.n, L)} + ${F(b.n, L)}`, `Add: ${F(a.n + b.n, L)}`],
+      2, "Changing the denominator means you must multiply the numerator by the same number.", `${F(a.n, a.d)} = ${F(an, L)} and ${F(b.n, b.d)} = ${F(bn, L)}`, fracText(right));
+  },
+  decimals() {
+    const n = pick(NAMES), w = ri(3, 9), d = decNZ(1, 9, 1), id = intOf(d), right = mul(R(w), d);
+    const prob = `${w} × ${decStr(d)}`;
+    if (Math.random() < 0.5) return mistakeQ(n, prob,
+      [`${w} × ${id} = ${w * id}`, `${decStr(d)} has 1 decimal place, so the answer has 1 decimal place.`, `So ${prob} = ${w * id}`],
+      3, "The answer needs 1 decimal place, but the decimal point was left out.", `${w * id} tenths = ${decStr(right)}`, decStr(right));
+    return mistakeQ(n, prob,
+      [`${w} × ${id} = ${w * id}`, `${decStr(d)} has 2 decimal places, so the answer has 2 decimal places.`, `So ${prob} = ${decStr(R(w * id, 100))}`],
+      2, `${decStr(d)} has only 1 decimal place (tenths).`, `${decStr(d)} has 1 decimal place, so the answer is ${decStr(right)}`, decStr(right));
+  },
+  multiply(level) {
+    const n = pick(NAMES), a = level >= 3 ? ri(102, 499) : ri(21, 99), b = ri(12, 49), tens = Math.floor(b / 10) * 10, ones = b % 10 || 1, bb = tens + ones;
+    const prob = `${comma(a)} × ${bb}`;
+    if (Math.random() < 0.6) return mistakeQ(n, prob,
+      [`${comma(a)} × ${ones} = ${comma(a * ones)}`, `${comma(a)} × ${tens} = ${comma(a * tens / 10)}`, `${comma(a * ones)} + ${comma(a * tens / 10)} = ${comma(a * ones + a * tens / 10)}`],
+      2, `The ${tens / 10} in ${bb} is ${tens / 10} tens, so this partial product needs a zero in the ones place.`, `${comma(a)} × ${tens} = ${comma(a * tens)}`, comma(a * bb));
+    return mistakeQ(n, prob,
+      [`${comma(a)} × ${ones} = ${comma(a * ones)}`, `${comma(a)} × ${tens} = ${comma(a * tens)}`, `${comma(a * ones)} + ${comma(a * tens)} = ${comma(a * bb + 100)}`],
+      3, "The two partial products were added wrong.", `${comma(a * ones)} + ${comma(a * tens)} = ${comma(a * bb)}`, comma(a * bb));
+  },
+  powers10() {
+    const n = pick(NAMES), p = ri(2, 3), pow = 10 ** p, x = decNZ(11, 99, 1), right = mul(x, R(pow));
+    const prob = `${decStr(x)} × 10<sup>${p}</sup>`;
+    if (Math.random() < 0.5) return mistakeQ(n, prob,
+      [`10<sup>${p}</sup> = 10 × ${p} = ${10 * p}`, `Multiply ${decStr(x)} by ${10 * p}.`, `${decStr(x)} × ${10 * p} = ${decStr(mul(x, R(10 * p)))}`],
+      1, `An exponent tells how many 10s are multiplied together, not 10 times the exponent.`, `10<sup>${p}</sup> = ${Array(p).fill("10").join(" × ")} = ${comma(pow)}`, decStr(right));
+    return mistakeQ(n, prob,
+      [`10<sup>${p}</sup> = ${comma(pow)}`, `Multiplying by ${comma(pow)} moves every digit ${p} places to the right.`, `So ${decStr(x)} × ${comma(pow)} = ${decStr(div(x, R(pow)))}`],
+      2, "Multiplying by a power of 10 makes a number bigger, so the digits move to the left.", `The digits move ${p} places to the left: ${decStr(right)}`, decStr(right));
+  },
+  volume() {
+    const n = pick(NAMES), l = ri(3, 9), w = ri(2, 7), h = ri(2, 8), unit = pick(["cm", "in.", "ft"]);
+    const prob = `the volume of a ${l} × ${w} × ${h} ${unit} box`;
+    if (Math.random() < 0.5) return mistakeQ(n, prob,
+      [`Area of the base: ${l} × ${w} = ${l * w}`, `Volume = base area + height = ${l * w} + ${h}`, `Volume = ${l * w + h} cubic ${unit}`],
+      2, "Volume is the base area times the height (how many layers), not plus.", `V = ${l * w} × ${h} = ${l * w * h}`, `${l * w * h} cubic ${unit}`);
+    return mistakeQ(n, prob,
+      [`Area of the base: ${l} + ${w} = ${l + w}`, `Volume = base area × height = ${l + w} × ${h}`, `Volume = ${(l + w) * h} cubic ${unit}`],
+      1, "The area of the base is length times width.", `${l} × ${w} = ${l * w}`, `${l * w * h} cubic ${unit}`);
+  },
+  rounding() {
+    const n = pick(NAMES); let v; do { v = ri(1001, 9999); } while (v % 10 === 0 || Math.floor(v / 10) % 10 === 5);
+    const x = R(v, 1000), tenthDigit = Math.floor(v / 100) % 10, next = Math.floor(v / 10) % 10, right = R(Math.floor((v + 50) / 100) * 100, 1000);
+    const prob = `round ${decStr(x)} to the nearest tenth`;
+    if (Math.random() < 0.5) {
+      const wrongDigit = v % 10, wrongAns = wrongDigit >= 5 ? R(Math.floor(v / 100) * 100 + 100, 1000) : R(Math.floor(v / 100) * 100, 1000);
+      if (eq(wrongAns, right)) return MISTAKES.rounding();
+      return mistakeQ(n, prob,
+        [`The tenths digit is ${tenthDigit}.`, `Look at the thousandths digit: ${wrongDigit}.`, `${wrongDigit >= 5 ? `${wrongDigit} is 5 or more, so round up` : `${wrongDigit} is less than 5, so keep the ${tenthDigit}`}: ${decStr(wrongAns)}`],
+        2, "To round to the tenths, look at the digit just to the right of the tenths place: the hundredths digit.", `The hundredths digit is ${next}, so the answer is ${decStr(right)}`, decStr(right));
+    }
+    const wrongAns = next >= 5 ? R(Math.floor(v / 100) * 100, 1000) : R(Math.floor(v / 100) * 100 + 100, 1000);
+    return mistakeQ(n, prob,
+      [`The tenths digit is ${tenthDigit}.`, `Look at the hundredths digit: ${next}.`, `${next >= 5 ? `${next} is 5 or more, so keep the ${tenthDigit}` : `${next} is less than 5, so round up`}: ${decStr(wrongAns)}`],
+      3, next >= 5 ? `${next} is 5 or more, so the tenths digit should go up by one.` : `${next} is less than 5, so the tenths digit should stay the same.`, `${decStr(x)} rounds to ${decStr(right)}`, decStr(right));
+  },
+  fracMul() {
+    const n = pick(NAMES), dens = [2, 3, 4, 5, 6, 8];
+    let a, b; do { a = R(ri(1, 5), pick(dens)); b = R(ri(1, 5), pick(dens)); } while (a.n >= a.d || b.n >= b.d);
+    const prob = `${F(a.n, a.d)} × ${F(b.n, b.d)}`, right = R(a.n * b.n, a.d * b.d);
+    if (Math.random() < 0.5) return mistakeQ(n, prob,
+      [`Multiply the numerators: ${a.n} × ${b.n} = ${a.n * b.n}`, `Keep the denominator: ${a.d}`, `Answer: ${F(a.n * b.n, a.d)}`],
+      2, "When you multiply fractions, you multiply the denominators too.", `${a.d} × ${b.d} = ${a.d * b.d}`, F(a.n * b.n, a.d * b.d));
+    return mistakeQ(n, prob,
+      [`Multiply the numerators: ${a.n} + ${b.n} = ${a.n + b.n}`, `Multiply the denominators: ${a.d} × ${b.d} = ${a.d * b.d}`, `Answer: ${F(a.n + b.n, a.d * b.d)}`],
+      1, "The numerators were added instead of multiplied.", `${a.n} × ${b.n} = ${a.n * b.n}`, F(a.n * b.n, a.d * b.d));
+  },
+  fracDiv() {
+    const n = pick(NAMES), u = ri(2, 6), w = ri(2, 5);
+    const prob = `${F(1, u)} ÷ ${w}`;
+    if (Math.random() < 0.5) return mistakeQ(n, prob,
+      [`Split ${F(1, u)} into ${w} equal parts.`, `That makes ${u} + ${w} = ${u + w} parts in the whole.`, `So each part is ${F(1, u + w)}`],
+      2, `If each of the ${u} parts is split into ${w} pieces, there are ${u} × ${w} pieces in the whole.`, `${u} × ${w} = ${u * w}`, F(1, u * w));
+    return mistakeQ(n, prob,
+      [`Split ${F(1, u)} into ${w} equal parts.`, `That makes ${u} × ${w} = ${u * w} parts in the whole.`, `So each part is ${F(w, u)}`],
+      3, `Each part is one of the ${u * w} equal pieces, so it is ${F(1, u * w)}. Dividing by ${w} makes the piece smaller, not bigger.`, `${F(1, u)} ÷ ${w} = ${F(1, u * w)}`, F(1, u * w));
+  }
+};
+
+/* ---------- Ohio road trip: places, map, vehicles ---------- */
+/* Each skill is a real Ohio place; each standards domain is a region of the state. */
+const PLACES = {
+  expressions: { name: "Columbus", note: "Ohio's capital city", lat: 39.96, lon: -83.00 },
+  patterns: { name: "Ohio Caverns", note: "colorful underground caves", lat: 40.25, lon: -83.71 },
+  placeValue: { name: "Cleveland", note: "on the shore of Lake Erie", lat: 41.50, lon: -81.69 },
+  powers10: { name: "Cuyahoga Valley National Park", note: "Ohio's national park", lat: 41.26, lon: -81.57 },
+  compare: { name: "Akron", note: "the biggest city in Summit County", lat: 41.08, lon: -81.52 },
+  rounding: { name: "Canton", note: "home of the Pro Football Hall of Fame", lat: 40.80, lon: -81.38 },
+  multiply: { name: "Youngstown", note: "a city in the Mahoning Valley", lat: 41.10, lon: -80.65 },
+  divide: { name: "Ashtabula County", note: "Ohio's covered bridge county", lat: 41.76, lon: -80.72 },
+  decimals: { name: "Headlands Beach", note: "Ohio's longest natural beach", lat: 41.76, lon: -81.29 },
+  fracAdd: { name: "Cincinnati", note: "on the Ohio River", lat: 39.10, lon: -84.51 },
+  fracAsDiv: { name: "Dayton", note: "hometown of the Wright brothers", lat: 39.76, lon: -84.19 },
+  fracMul: { name: "Hueston Woods", note: "a state park with old-growth forest", lat: 39.58, lon: -84.74 },
+  scaling: { name: "Caesar Creek", note: "a state park known for fossil hunting", lat: 39.50, lon: -84.05 },
+  fracDiv: { name: "Serpent Mound", note: "an ancient effigy mound", lat: 39.03, lon: -83.43 },
+  conversions: { name: "Hocking Hills", note: "caves, cliffs, and waterfalls", lat: 39.44, lon: -82.54 },
+  linePlot: { name: "Marietta", note: "Ohio's first permanent settlement", lat: 39.42, lon: -81.46 },
+  volume: { name: "Athens", note: "a college town in the hills", lat: 39.33, lon: -82.10 },
+  coords: { name: "Toledo", note: "the Glass City", lat: 41.66, lon: -83.56 },
+  shapes: { name: "Put-in-Bay", note: "an island village in Lake Erie", lat: 41.65, lon: -82.82 }
+};
+/* map label: shorter name and which side of the marker it sits on */
+const LABELS = { expressions: ["Columbus", "e"], patterns: ["Ohio Caverns", "n"], placeValue: ["Cleveland", "w"], powers10: ["Cuyahoga Valley", "w"], compare: ["Akron", "e"], rounding: ["Canton", "s"],
+  multiply: ["Youngstown", "s"], divide: ["Ashtabula", "n"], decimals: ["Headlands", "n"], fracAdd: ["Cincinnati", "s"], fracAsDiv: ["Dayton", "n"], fracMul: ["Hueston Woods", "n"], scaling: ["Caesar Creek", "e"],
+  fracDiv: ["Serpent Mound", "s"], conversions: ["Hocking Hills", "n"], linePlot: ["Marietta", "n"], volume: ["Athens", "s"], coords: ["Toledo", "s"], shapes: ["Put-in-Bay", "n"] };
+const REGIONS = ["Central Ohio", "Northeast Ohio", "Southwest Ohio", "Southeast Ohio", "Northwest Ohio"];
+/* the road loops around the state in this order */
+const LOOP = ["expressions", "patterns", "fracAsDiv", "fracMul", "fracAdd", "scaling", "fracDiv", "conversions", "volume", "linePlot", "rounding", "multiply", "divide", "decimals", "placeValue", "powers10", "compare", "shapes", "coords"];
+/* simplified state outline (lon, lat), clockwise from the Indiana–Michigan corner */
+const OHIO = [[-84.82, 41.70], [-83.45, 41.73], [-83.30, 41.64], [-83.07, 41.59], [-82.94, 41.52], [-82.80, 41.47], [-82.71, 41.45], [-82.55, 41.40], [-82.36, 41.43], [-82.18, 41.47], [-81.95, 41.49], [-81.69, 41.50], [-81.48, 41.60], [-81.27, 41.76], [-81.00, 41.85], [-80.79, 41.91], [-80.52, 41.98],
+  [-80.52, 40.64], [-80.60, 40.62], [-80.61, 40.40], [-80.70, 40.15], [-80.74, 39.98], [-80.83, 39.72], [-81.10, 39.52], [-81.37, 39.37], [-81.57, 39.27], [-81.75, 39.18], [-81.75, 38.98], [-81.95, 38.99], [-82.10, 38.88], [-82.20, 38.80], [-82.22, 38.60], [-82.30, 38.45], [-82.59, 38.42], [-82.73, 38.55], [-82.85, 38.72], [-83.03, 38.73], [-83.20, 38.62], [-83.38, 38.63], [-83.67, 38.63], [-83.85, 38.75], [-84.05, 38.77], [-84.23, 38.81], [-84.30, 38.99], [-84.45, 39.09], [-84.62, 39.07], [-84.82, 39.10]];
+const SHORE_END = 16, RIVER_START = 17;
+
+/* Vehicles and colors students unlock. Parts are drawn the same way in SVG and on canvas. */
+const VEHICLES = [
+  { id: "sedan", name: "Car", need: 0, parts: [["body", "M3 15 Q3 11 7 11 L11 11 L15 6 Q16 5 18 5 L27 5 Q29 5 30 6 L34 11 Q37 11 38 13 L38 17 Q38 18 37 18 L4 18 Q3 18 3 17 Z"], ["glass", "M16 7 L19.5 7 L19.5 11 L13 11 Z"], ["glass", "M21 7 L27 7 Q28 7 28.5 8 L31 11 L21 11 Z"]], wheels: [11, 30] },
+  { id: "pickup", name: "Pickup truck", need: 5, parts: [["body", "M3 11 L20 11 L20 6 Q20 5 21 5 L28 5 Q30 5 31 7 L33 11 Q37 11 38 13 L38 17 Q38 18 37 18 L4 18 Q3 18 3 17 Z"], ["glass", "M22 7 L28 7 L30.5 11 L22 11 Z"], ["dark", "M3 11 L20 11 L20 12.5 L3 12.5 Z"]], wheels: [10, 30] },
+  { id: "camper", name: "Camper van", need: 12, parts: [["body", "M3 6 Q3 4 5 4 L30 4 Q33 4 35 8 L38 12 L38 17 Q38 18 37 18 L4 18 Q3 18 3 17 Z"], ["glass", "M28 6 L31 6 L34.5 11 L28 11 Z"], ["glass", "M8 7 L14 7 L14 11 L8 11 Z"], ["glass", "M16 7 L22 7 L22 11 L16 11 Z"], ["white", "M3 13 L38 13 L38 14.5 L3 14.5 Z"]], wheels: [10, 30] },
+  { id: "convertible", name: "Convertible", need: 20, parts: [["body", "M3 14 Q3 11 7 11 L25 11 L27 9 L29 9 L31 11 Q37 11 38 13 L38 17 Q38 18 37 18 L4 18 Q3 18 3 17 Z"], ["glass", "M26.5 5.5 L28 5.5 L30 11 L28 11 Z"], ["dark", "M17.5 9 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 Z"]], wheels: [10, 30] },
+  { id: "bus", name: "Tour bus", need: 30, parts: [["body", "M2 5 Q2 3 4 3 L36 3 Q38 3 38 5 L38 17 Q38 18 37 18 L3 18 Q2 18 2 17 Z"], ["glass", "M5 6 L10 6 L10 10 L5 10 Z"], ["glass", "M12 6 L17 6 L17 10 L12 10 Z"], ["glass", "M19 6 L24 6 L24 10 L19 10 Z"], ["glass", "M26 6 L31 6 L31 10 L26 10 Z"], ["glass", "M33 6 L36.5 6 L36.5 12 L33 12 Z"], ["white", "M2 12.5 L32 12.5 L32 14 L2 14 Z"]], wheels: [9, 31] },
+  { id: "balloon", name: "Hot-air balloon", need: 45, parts: [["body", "M20 1 C30 1 33 9 28 14 L24 17 L16 17 L12 14 C7 9 10 1 20 1 Z"], ["white", "M20 1 C23 4 23 12 21.5 17 L18.5 17 C17 12 17 4 20 1 Z"], ["dark", "M16 17 L16.8 17 L18 20 L17.2 20 Z"], ["dark", "M24 17 L23.2 17 L22 20 L22.8 20 Z"], ["basket", "M17 20 L23 20 L22.5 24 L17.5 24 Z"]], wheels: [] }
+];
+const COLORS = [
+  { id: "orange", name: "Sunset orange", hex: "#e8702f", need: () => true, how: "" },
+  { id: "blue", name: "Lake Erie blue", hex: "#2f80c8", need: p => (p.warmups || []).length >= 1, how: "Finish 1 daily warm-up" },
+  { id: "green", name: "Buckeye green", hex: "#23805a", need: p => (p.warmups || []).length >= 3, how: "Finish 3 daily warm-ups" },
+  { id: "scarlet", name: "Scarlet", hex: "#c8102e", need: p => (p.fixed || 0) >= 5, how: "Fix 5 misses" },
+  { id: "purple", name: "Purple", hex: "#7a4cc2", need: p => (p.challengesWon || 0) >= 5, how: "Win 5 challenge questions" },
+  { id: "gold", name: "Gold", hex: "#d9a21b", need: p => Object.values(p.skills || {}).filter(r => r.flags && r.flags[2]).length >= 5, how: "Earn 5 Gold stamps" }
+];
+const VCOL = { glass: "#cfe8f7", dark: "#15223b", white: "#ffffff", basket: "#8a5a2b" };
+function vehicleSVG(id, color, flip) {
+  const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
+  const parts = v.parts.map(([k, d]) => `<path d="${d}" fill="${k === "body" ? color : VCOL[k]}"/>`).join("");
+  const wheels = v.wheels.map(x => `<circle cx="${x}" cy="18" r="4" fill="#15223b"/><circle cx="${x}" cy="18" r="1.6" fill="#cdd7e6"/>`).join("");
+  return `<g ${flip ? 'transform="translate(40 0) scale(-1 1)"' : ""}>${parts}${wheels}</g>`;
+}
+function drawVehicle(ctx, id, color, x, y, scale, flip, t) {
+  const v = VEHICLES.find(q => q.id === id) || VEHICLES[0];
+  ctx.save(); ctx.translate(x, y + (id === "balloon" && !reduceMotion ? Math.sin(t / 500) * 2 : 0)); ctx.scale(flip ? -scale : scale, scale); ctx.translate(-20, -21);
+  v.parts.forEach(([k, d]) => { ctx.fillStyle = k === "body" ? color : VCOL[k]; ctx.fill(new Path2D(d)); });
+  v.wheels.forEach(wx => { ctx.fillStyle = "#15223b"; ctx.beginPath(); ctx.arc(wx, 18, 4, 0, 7); ctx.fill(); ctx.fillStyle = "#cdd7e6"; ctx.beginPath(); ctx.arc(wx, 18, 1.6, 0, 7); ctx.fill(); });
+  ctx.restore();
+}
+function myRide() {
+  const p = prof(), stamps = flagCount();
+  const v = VEHICLES.find(x => x.id === p.vehicle && stamps >= x.need) || VEHICLES[0];
+  const c = COLORS.find(x => x.id === p.color && x.need(p)) || COLORS[0];
+  return { vehicle: v.id, color: c.hex };
+}
+function unlockedSet() { const p = prof(), s = flagCount(); return new Set([...VEHICLES.filter(v => s >= v.need).map(v => "v:" + v.id), ...COLORS.filter(c => c.need(p)).map(c => "c:" + c.id)]); }
+function unlockName(u) { const [k, id] = u.split(":"); return k === "v" ? VEHICLES.find(v => v.id === id).name : COLORS.find(c => c.id === id).name + " paint"; }
+
 const PANO_KEYS = GROUPS.flatMap(g => g[1]);
 const PANO_DOM = PANO_KEYS.map(k => GROUPS.findIndex(g => g[1].includes(k)));
-const PANO_GROUP_SHORT = ["Operations & Algebraic Thinking", "Base Ten", "Fractions", "Measurement & Data", "Geometry"];
 const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function prng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-function Panorama(stage, cv, opts) {
-  const ctx = cv.getContext("2d"), NP = PANO_KEYS.length, R = prng(7);
-  const peaks = PANO_KEYS.map((k, i) => ({ x: 150 + i * 165 + PANO_DOM[i] * 110, hf: 0.5 + R() * 0.18, bw: 92 + R() * 18, jag: [R(), R()] }));
-  const worldW = peaks[NP - 1].x + 170;
-  const trees = Array.from({ length: 140 }, () => ({ x: R() * worldW, s: 0.6 + R() * 0.7, d: R() }));
-  const fore = Array.from({ length: 34 }, () => ({ x: R() * worldW * 1.2, s: 1 + R() * 0.6 }));
-  const clouds = Array.from({ length: 9 }, () => ({ x: R() * worldW, y: 0.08 + R() * 0.22, s: 0.7 + R() * 0.8, v: 6 + R() * 10 }));
-  let W = 0, H = 0, dpr = 1, camX = 0, camT = 0, hikerX = 60, hikerT = 60, drag = null, sparks = [], plantAnim = null, sel = -1, raf = 0, visible = true;
+const STAMP_COL = ["#ffffff", "#f6c9a8", "#e8702f", "#d9a21b"];
+
+/* Illustrated map of Ohio with the road trip route (canvas) */
+function OhioMap(stage, cv, opts) {
+  const ctx = cv.getContext("2d"), NP = PANO_KEYS.length;
+  const LON0 = -84.95, LAT1 = 42.08, KX = Math.cos(40.2 * Math.PI / 180), WU = 4.7 * KX, HU = 3.78;
+  let W = 0, H = 0, dpr = 1, sc = 1, ox = 0, oy = 0, sel = -1, raf = 0, visible = true, sparks = [], stampAnim = null;
+  let carS = 0, carT = 0, carFlip = false;
   const font = w => `700 ${w}px ` + (getComputedStyle(document.body).getPropertyValue("--body") || "sans-serif");
-  const tops = () => opts.getTops();
-  function resize() { const r = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); clampCam(); }
-  const clampCam = () => { camT = Math.max(0, Math.min(Math.max(0, worldW - W), camT)); };
-  const ground = () => H * 0.82;
-  function geom(p) { const gy = ground(), ph = H * p.hf; return { gy, ph, ax: p.x, ay: gy - ph, lx: p.x - p.bw, rx: p.x + p.bw }; }
-  function flagPos(p, lvl) { const g = geom(p), f = [0.16, 0.56, 1][lvl], zig = lvl === 1 ? -0.18 : lvl === 0 ? -0.62 : 0; return { x: g.ax + zig * p.bw * (1 - f) - (lvl === 2 ? 0 : 6), y: g.gy - g.ph * f + (lvl === 2 ? 2 : 0) }; }
-  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function range(par, amp, base, col, seed) {
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
-    for (let x = 0; x <= W + 20; x += 18) { const wx = x + camX * par; ctx.lineTo(x, H * base - amp * H * (0.55 * Math.sin(wx * 0.006 + seed) + 0.3 * Math.sin(wx * 0.017 + seed * 2) + 0.15 * Math.sin(wx * 0.045 + seed * 3))); }
-    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  const P = (lon, lat) => [ox + (lon - LON0) * KX * sc, oy + (LAT1 - lat) * sc];
+  function resize() {
+    const r = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    sc = Math.min(W / WU, H / HU) * 0.98; ox = (W - WU * sc) / 2; oy = (H - HU * sc) / 2;
+    buildRoute();
   }
-  const easeOutBack = x => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
-  function flag(x, y, earned, top, t, rise) {
-    const ph = 24 * rise;
-    ctx.strokeStyle = earned ? "#15223b" : "rgba(21,34,59,.35)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - ph); ctx.stroke();
-    if (rise < 0.15) return;
-    const w = reduceMotion ? 0 : Math.sin(t / 260 + x * 0.05) * 2.5;
-    ctx.beginPath(); ctx.moveTo(x, y - ph); ctx.quadraticCurveTo(x + 8, y - ph - 2 + w, x + 16, y - ph + 4 + w); ctx.quadraticCurveTo(x + 8, y - ph + 6 - w, x, y - ph + 10); ctx.closePath();
-    if (earned) { ctx.fillStyle = top ? "#23805a" : "#e8702f"; ctx.fill(); }
-    else { ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(21,34,59,.45)"; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); }
-  }
-  function drawPeak(p, i, t) {
-    const g = geom(p), sx = -camX;
-    if (g.rx + sx < -40 || g.lx + sx > W + 40) return;
-    const ax = g.ax + sx, lx = g.lx + sx, rx = g.rx + sx, j = p.jag, top = tops()[i] || 0;
-    const midL = [lx + p.bw * 0.45, g.gy - g.ph * (0.42 + j[0] * 0.12)], midR = [rx - p.bw * 0.4, g.gy - g.ph * (0.48 + j[1] * 0.12)];
-    ctx.fillStyle = "#6c7c97"; ctx.beginPath(); ctx.moveTo(ax, g.ay); ctx.lineTo(midR[0], midR[1]); ctx.lineTo(rx, g.gy); ctx.lineTo(ax + p.bw * 0.12, g.gy); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#97a7c0"; ctx.beginPath(); ctx.moveTo(ax, g.ay); ctx.lineTo(midL[0], midL[1]); ctx.lineTo(lx, g.gy); ctx.lineTo(ax + p.bw * 0.12, g.gy); ctx.closePath(); ctx.fill();
-    const snowy = top >= 3, cap = snowy ? 0.3 : 0.12;
-    ctx.fillStyle = snowy ? "#ffffff" : "rgba(255,255,255,.55)";
-    const cl = [ax - (ax - midL[0]) * cap / 0.55, g.ay + g.ph * cap], cr = [ax + (midR[0] - ax) * cap / 0.5, g.ay + g.ph * cap];
-    ctx.beginPath(); ctx.moveTo(ax, g.ay); ctx.lineTo(cl[0], cl[1]); ctx.lineTo(cl[0] + (ax - cl[0]) * 0.35, cl[1] - 5); ctx.lineTo(ax - 2, cl[1] + 4); ctx.lineTo(ax + (cr[0] - ax) * 0.5, cr[1] - 6); ctx.lineTo(cr[0], cr[1]); ctx.closePath(); ctx.fill();
-    const f = [0, 1, 2].map(l => flagPos(p, l));
-    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2; ctx.setLineDash([2, 5]);
-    ctx.beginPath(); ctx.moveTo(lx + 20, g.gy - 2); ctx.lineTo(f[0].x + sx, f[0].y); ctx.lineTo(ax + p.bw * 0.25, g.gy - g.ph * 0.36); ctx.lineTo(f[1].x + sx, f[1].y); ctx.lineTo(ax + p.bw * 0.1, g.gy - g.ph * 0.8); ctx.lineTo(f[2].x + sx, f[2].y); ctx.stroke(); ctx.setLineDash([]);
-    f.forEach((fp, lvl) => {
-      let rise = 1;
-      if (plantAnim && plantAnim.i === i && lvl <= plantAnim.lvl && lvl >= plantAnim.from) rise = Math.max(0, Math.min(1, (t - plantAnim.t0 - (lvl - plantAnim.from) * 350) / 700));
-      const earned = top > lvl;
-      flag(fp.x + sx, fp.y, earned, lvl === 2, t, earned ? easeOutBack(rise) : 1);
-    });
-    if (sel === i) {
-      const label = SKILLS[PANO_KEYS[i]].name; ctx.font = font(13);
-      const tw = ctx.measureText(label).width, bx = Math.max(6, Math.min(W - tw - 26, ax - tw / 2 - 10)), by = Math.max(36, g.ay - 54);
-      ctx.fillStyle = "rgba(21,34,59,.9)"; rr(bx, by, tw + 20, 26, 13); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(label, bx + 10, by + 17); ctx.textAlign = "center";
-      ctx.beginPath(); ctx.moveTo(ax - 6, by + 26); ctx.lineTo(ax + 6, by + 26); ctx.lineTo(ax, by + 33); ctx.fillStyle = "rgba(21,34,59,.9)"; ctx.fill();
+  /* road: smooth loop through the places; each place's distance along it is stored */
+  let route = [], stopS = {}, total = 1;
+  function buildRoute() {
+    const pts = LOOP.map(k => P(PLACES[k].lon, PLACES[k].lat));
+    route = []; stopS = {}; let s = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], bend = (i % 2 ? 1 : -1) * 0.12;
+      const mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend;
+      stopS[LOOP[i]] = s;
+      for (let k = 0; k < 16; k++) {
+        const t = k / 16, x = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * mx + t * t * b[0], y = (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * my + t * t * b[1];
+        if (route.length) { const q = route[route.length - 1]; s += Math.hypot(x - q.x, y - q.y); }
+        route.push({ x, y, s });
+      }
     }
+    const f = route[0], l = route[route.length - 1]; total = s + Math.hypot(f.x - l.x, f.y - l.y);
+    if (sel >= 0) carS = carT = stopS[PANO_KEYS[sel]];
   }
-  function tree(x, y, s, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 26 * s); ctx.lineTo(x + 9 * s, y); ctx.lineTo(x - 9 * s, y); ctx.closePath(); ctx.fill(); }
-  function hiker(x, y, t, moving) {
-    const sw = moving && !reduceMotion ? Math.sin(t / 90) * 4 : 0;
-    ctx.strokeStyle = "#15223b"; ctx.lineWidth = 3; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x - 3 + sw, y); ctx.moveTo(x, y - 12); ctx.lineTo(x + 3 - sw, y); ctx.stroke();
-    ctx.fillStyle = "#e8702f"; rr(x - 5, y - 26, 10, 15, 4); ctx.fill();
-    ctx.fillStyle = "#23805a"; rr(x - 10, y - 25, 6, 11, 2); ctx.fill();
-    ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(x, y - 31, 5, 0, 7); ctx.fill();
-    ctx.fillStyle = "#15223b"; ctx.fillRect(x - 6, y - 37, 12, 3);
+  function at(s) {
+    s = ((s % total) + total) % total;
+    let lo = 0, hi = route.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (route[m].s <= s) lo = m; else hi = m - 1; }
+    const a = route[lo], b = route[(lo + 1) % route.length], segLen = (b.s || total) - a.s || 1, t = Math.min(1, (s - a.s) / segLen);
+    return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t];
   }
+  function poly(list, close) { ctx.beginPath(); list.forEach(([lon, lat], i) => { const [x, y] = P(lon, lat); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); if (close) ctx.closePath(); }
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function draw(t) {
-    if (!W) resize();
-    if (!W || !H) return;
-    camX += (camT - camX) * (reduceMotion ? 1 : 0.08);
-    hikerX += Math.sign(hikerT - hikerX) * Math.min(Math.abs(hikerT - hikerX), reduceMotion ? 1e9 : 3.2);
-    const moving = Math.abs(hikerT - hikerX) > 1;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.textAlign = "center";
-    const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#86b2df"); sky.addColorStop(0.55, "#cfe0ef"); sky.addColorStop(1, "#f6e3cc");
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(255,214,150,.9)"; ctx.beginPath(); ctx.arc(W * 0.82 - camX * 0.03, H * 0.2, Math.min(W, H) * 0.07, 0, 7); ctx.fill();
-    clouds.forEach(c => {
-      const span = worldW + 300, cx = ((c.x + (reduceMotion ? 0 : t / 1000 * c.v) - camX * 0.35) % span + span) % span - 150;
-      if (cx < -120 || cx > W + 120) return;
-      ctx.fillStyle = "rgba(255,255,255,.85)"; const y = H * c.y, s = c.s;
-      [[0, 0, 26], [22, 4, 20], [-22, 5, 18], [8, -10, 18]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(cx + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); });
+    if (!W) resize(); if (!W || !H) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* neighbors, lake, state */
+    ctx.fillStyle = "#ebe5d3"; ctx.fillRect(0, 0, W, H);
+    /* Lake Erie: from Toledo up the Michigan shore, across the top, and back along Ohio's shoreline */
+    ctx.fillStyle = "#9cc7e4"; poly([OHIO[1], [-83.15, 42.6], [-78.5, 42.6], [-78.5, 42.25], [-79.76, 42.25], ...OHIO.slice(2, SHORE_END + 1).reverse()], true); ctx.fill();
+    ctx.save(); poly(OHIO, true); ctx.fillStyle = "#d4e6bd"; ctx.fill(); ctx.clip();
+    /* soft regional color washes */
+    const tint = ["rgba(232,112,47,.16)", "rgba(47,128,200,.14)", "rgba(35,128,90,.16)", "rgba(122,76,194,.12)", "rgba(217,162,27,.16)"];
+    PANO_KEYS.forEach((k, i) => { const [x, y] = P(PLACES[k].lon, PLACES[k].lat), g = ctx.createRadialGradient(x, y, 0, x, y, sc * 0.75); g.addColorStop(0, tint[PANO_DOM[i]]); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - sc, y - sc, 2 * sc, 2 * sc); });
+    /* a few trees and fields for texture */
+    for (let i = 0; i < 70; i++) { const lon = -84.7 + ((i * 37) % 97) / 97 * 4.1, lat = 38.7 + ((i * 53) % 89) / 89 * 2.9, [x, y] = P(lon, lat); ctx.fillStyle = i % 3 ? "rgba(63,115,80,.35)" : "rgba(214,190,120,.35)"; if (i % 3) { ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 4, y + 2); ctx.lineTo(x - 4, y + 2); ctx.fill(); } else ctx.fillRect(x - 6, y - 3, 12, 6); }
+    ctx.restore();
+    poly(OHIO, true); ctx.strokeStyle = "#15223b"; ctx.lineWidth = 2; ctx.stroke();
+    /* Ohio River along the southern and eastern border */
+    ctx.beginPath(); OHIO.slice(RIVER_START).forEach(([lon, lat], i) => { const [x, y] = P(lon, lat + 0.02); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.strokeStyle = "#5b9fd0"; ctx.lineWidth = 4; ctx.stroke();
+    /* islands */
+    [[-82.82, 41.655, 5], [-82.70, 41.60, 6]].forEach(([lon, lat, r]) => { const [x, y] = P(lon, lat); ctx.fillStyle = "#d4e6bd"; ctx.strokeStyle = "#15223b"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, r * 1.4, r * 0.8, 0, 0, 7); ctx.fill(); ctx.stroke(); });
+    ctx.font = "italic 600 12px " + (getComputedStyle(document.body).getPropertyValue("--body") || "sans-serif"); ctx.fillStyle = "#2f6f9f"; ctx.textAlign = "center";
+    ctx.fillText("Lake Erie", ...P(-81.95, 41.86)); ctx.save(); ctx.translate(...P(-82.35, 38.5)); ctx.rotate(-0.25); ctx.fillText("Ohio River", 0, 16); ctx.restore();
+    /* region names */
+    ctx.font = font(11); ctx.fillStyle = W < 460 ? "rgba(0,0,0,0)" : "rgba(21,34,59,.45)";
+    [[-82.45, 40.28], [-82.05, 40.9], [-83.6, 39.68], [-81.65, 39.98], [-84.15, 41.18]].forEach(([lon, lat], gi) => ctx.fillText(REGIONS[gi].toUpperCase(), ...P(lon, lat)));
+    /* road */
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); route.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.strokeStyle = "#8b8f99"; ctx.lineWidth = 7; ctx.stroke();
+    ctx.setLineDash([6, 7]); ctx.strokeStyle = "#fff6d8"; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
+    /* places */
+    const tops = opts.getTops();
+    PANO_KEYS.forEach((k, i) => {
+      const [x, y] = P(PLACES[k].lon, PLACES[k].lat), top = tops[i] || 0, isSel = sel === i, base = Math.max(5, Math.min(9, sc * 0.058)), r = isSel ? base + 3 : base;
+      if (isSel && !reduceMotion) { ctx.strokeStyle = "rgba(232,112,47,.5)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 5 + Math.sin(t / 300) * 2, 0, 7); ctx.stroke(); }
+      let s = 1; if (stampAnim && stampAnim.i === i) { const k2 = Math.min(1, (t - stampAnim.t0) / 600); s = k2 < 0 ? 1 : 1 + (1 - k2) * 1.8; if (k2 >= 1) stampAnim = null; }
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = STAMP_COL[top]; ctx.strokeStyle = "#15223b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
+      if (top === 3) { ctx.fillStyle = "#fff"; ctx.beginPath(); for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j * Math.PI / 5, rr2 = j % 2 ? r * 0.28 : r * 0.62; ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      const dr = Math.max(1.8, r * 0.3); for (let d = 0; d < 3; d++) { ctx.fillStyle = top > d ? (d === 2 ? "#d9a21b" : "#e8702f") : "rgba(255,255,255,.9)"; ctx.strokeStyle = "#15223b"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + (d - 1) * dr * 2.7, y + r + dr + 3, dr, 0, 7); ctx.fill(); ctx.stroke(); }
+      if (isSel || W > 520) {
+        ctx.font = font(isSel ? 13 : 11); const name = isSel ? PLACES[k].name : LABELS[k][0], tw = ctx.measureText(name).width, side = LABELS[k][1];
+        let lx = x, ly = y - r - 8;
+        if (side === "s") ly = y + r + 24; else if (side === "e") { lx = x + r + 6 + tw / 2; ly = y + 4; } else if (side === "w") { lx = x - r - 6 - tw / 2; ly = y + 4; }
+        if (isSel) { lx = x; ly = y + r + 27; }
+        lx = Math.max(tw / 2 + 10, Math.min(W - tw / 2 - 10, lx));
+        if (isSel) { ctx.fillStyle = "rgba(21,34,59,.92)"; rr(lx - tw / 2 - 9, ly - 15, tw + 18, 21, 10); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(name, lx, ly); }
+        else { ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.strokeText(name, lx, ly); ctx.fillStyle = "#15223b"; ctx.fillText(name, lx, ly); }
+      }
     });
-    range(0.2, 0.12, 0.6, "#bccbe0", 1.3); range(0.45, 0.1, 0.72, "#a3b4cd", 4.1);
-    ctx.font = font(12);
-    PANO_GROUP_SHORT.forEach((d, gi) => {
-      const ids = PANO_DOM.map((g, i) => g === gi ? i : -1).filter(i => i >= 0), cx = (peaks[ids[0]].x + peaks[ids[ids.length - 1]].x) / 2 - camX;
-      if (cx < -200 || cx > W + 200) return;
-      const lab = d.toUpperCase(), tw = ctx.measureText(lab).width, lx = Math.max(tw / 2 + 14, Math.min(W - tw / 2 - 14, cx));
-      ctx.fillStyle = "rgba(255,255,255,.8)"; rr(lx - tw / 2 - 10, 8, tw + 20, 22, 11); ctx.fill();
-      ctx.fillStyle = "#15223b"; ctx.fillText(lab, lx, 23);
-    });
-    peaks.forEach((p, i) => drawPeak(p, i, t));
-    const gy = ground();
-    ctx.fillStyle = "#7aa868"; ctx.fillRect(0, gy - 2, W, H - gy + 2);
-    ctx.fillStyle = "#6a9a5a"; ctx.fillRect(0, gy + (H - gy) * 0.45, W, H);
-    trees.forEach(tr => { const x = tr.x - camX; if (x > -20 && x < W + 20) tree(x, gy + 6 + tr.d * 10, tr.s, tr.d > 0.5 ? "#3f7350" : "#4d8a5c"); });
-    hiker(hikerX - camX, gy + 4, t, moving);
-    fore.forEach(f => { const x = f.x - camX * 1.2; if (x > -30 && x < W + 30) tree(x, H + 14, f.s * 0.8, "#2f5c3e"); });
-    ctx.font = font(11); ctx.lineJoin = "round";
-    peaks.forEach((p, i) => { const x = p.x - camX; if (x < -80 || x > W + 80) return; const lab = SKILLS[PANO_KEYS[i]].name.replace(/ \(.*\)/, ""); ctx.strokeStyle = "rgba(30,60,35,.85)"; ctx.lineWidth = 4; ctx.strokeText(lab, x, H - 12); ctx.fillStyle = "#fff"; ctx.fillText(lab, x, H - 12); });
+    /* the student's vehicle drives the road */
+    const d = ((carT - carS) % total + total) % total, dir = d <= total / 2 ? 1 : -1, dist = Math.min(d, total - d);
+    if (dist > 0.5) { const before = at(carS)[0]; carS += dir * Math.min(dist, reduceMotion ? 1e9 : Math.max(2.5, dist * 0.06)); const after = at(carS)[0]; if (Math.abs(after - before) > 0.3) carFlip = after < before; }
+    const [cx, cy] = at(carS), ride = opts.getRide();
+    drawVehicle(ctx, ride.vehicle, ride.color, cx, cy - 20, 0.95, carFlip, t);
     sparks = sparks.filter(s => s.life > 0);
-    sparks.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += 0.12; s.life -= 1; ctx.globalAlpha = Math.max(0, s.life / 60); ctx.fillStyle = s.c; ctx.fillRect(s.x - camX - 2, s.y - 2, 4, 4); });
+    sparks.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += 0.1; s.life--; ctx.globalAlpha = Math.max(0, s.life / 60); ctx.fillStyle = s.c; ctx.fillRect(s.x - 2, s.y - 2, 4, 4); });
     ctx.globalAlpha = 1;
   }
   function tick(t) { raf = 0; if (!visible || document.hidden || stage.offsetParent === null) return; draw(t); kick(); }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
   const api = {
     get sel() { return sel; },
-    focus(i) {
-      sel = i; if (!W) resize();
-      if (i < 0) { camT = 0; hikerT = 60; } else { camT = peaks[i].x - W / 2; hikerT = peaks[i].x - peaks[i].bw * 0.8; }
-      clampCam(); kick();
-    },
-    jump(i) { api.focus(i); camX = camT; hikerX = hikerT; },
-    plant(i, lvl, from = lvl) {
-      plantAnim = { i, lvl, from, t0: performance.now() + 500 };
-      if (!reduceMotion) setTimeout(() => { const f = flagPos(peaks[i], lvl); for (let k = 0; k < 50; k++) sparks.push({ x: f.x, y: f.y - 20, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 5 - 1, life: 50 + Math.random() * 25, c: ["#e8702f", "#ffd27a", "#23805a", "#ffffff"][k % 4] }); kick(); }, 600 + (lvl - from) * 350);
-      kick();
+    focus(i) { sel = i; if (!W) resize(); if (i >= 0) carT = stopS[PANO_KEYS[i]]; kick(); },
+    jump(i) { api.focus(i); carS = carT; },
+    stamp(i, delay = 900) {
+      setTimeout(() => {
+        stampAnim = { i, t0: performance.now() };
+        if (!reduceMotion) { const [x, y] = P(PLACES[PANO_KEYS[i]].lon, PLACES[PANO_KEYS[i]].lat); for (let k = 0; k < 46; k++) sparks.push({ x, y, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4.5 - 1, life: 45 + Math.random() * 25, c: ["#e8702f", "#ffd27a", "#23805a", "#2f80c8"][k % 4] }); }
+        kick();
+      }, delay);
     },
     kick, resize: () => { resize(); kick(); }
   };
   if (opts.interactive) {
-    cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, cam: camT, moved: false }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) { drag.moved = true; cv.classList.add("dragging"); } camT = drag.cam - dx; clampCam(); camX = camT; kick(); });
-    cv.addEventListener("pointerup", e => {
-      cv.classList.remove("dragging");
-      if (drag && !drag.moved) {
-        const r = cv.getBoundingClientRect(), wx = e.clientX - r.left + camX;
-        let best = -1, bd = 1e9; peaks.forEach((p, i) => { const d = Math.abs(p.x - wx); if (d < bd) { bd = d; best = i; } });
-        if (bd < 110 && opts.onSelect) opts.onSelect(best);
-      }
-      drag = null;
+    cv.addEventListener("click", e => {
+      const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      let best = -1, bd = 1e9; PANO_KEYS.forEach((k, i) => { const [x, y] = P(PLACES[k].lon, PLACES[k].lat), dd = Math.hypot(x - mx, y - my); if (dd < bd) { bd = dd; best = i; } });
+      if (bd < 34) opts.onSelect(best);
     });
     cv.addEventListener("keydown", e => {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); opts.onSelect(((sel < 0 ? -1 : sel) + (e.key === "ArrowRight" ? 1 : -1) + NP) % NP); }
@@ -1645,26 +1931,29 @@ function Panorama(stage, cv, opts) {
   return api;
 }
 
-/* Trail map: 10 switchback steps from the trailhead to the summit */
-const WAY = [[38, 205], [90, 196], [140, 186], [118, 168], [80, 160], [118, 134], [160, 116], [140, 100], [150, 78], [178, 58], [170, 33]];
+/* Trip scene: a winding road with 10 mile markers to the destination */
+const WAY = [[24, 204], [86, 196], [146, 184], [112, 165], [70, 150], [120, 130], [184, 122], [232, 106], [200, 88], [236, 70], [276, 58]];
 const wayIdx = (step, total = 10) => Math.round(Math.min(step, total) * 10 / total);
 function sceneSVG(results, step, opts = {}) {
-  const total = opts.total || 10;
+  const total = opts.total || 10, ride = opts.ride || { vehicle: "sedan", color: "#e8702f" };
   let segs = "";
   results.forEach((r, i) => { if (i < total) { const pts = WAY.slice(wayIdx(i, total), wayIdx(i + 1, total) + 1); segs += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" class="t-seg ${r}" fill="none"/>`; } });
   const stops = []; for (let i = 1; i < total; i++) stops.push(WAY[wayIdx(i, total)]);
   const dots = stops.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" class="t-dot"/>`).join("");
   const pos = WAY[wayIdx(step, total)];
-  const summitFlag = `<line x1="170" y1="33" x2="170" y2="10" class="flag-pole"/><path d="M170 10 L190 15 L170 21 Z" class="flag"/>`;
-  const summits = opts.summits ? `<text x="10" y="24" style="fill:var(--ink);font:800 16px var(--display)">${opts.summits} summit${opts.summits > 1 ? "s" : ""}</text>` : "";
-  return `<svg viewBox="0 0 320 220" role="img" aria-label="Trail map: step ${step} of ${total}">
-    <circle cx="268" cy="58" r="22" class="m-sun"/>
-    <path d="M0 220 L0 150 L40 120 L70 135 L110 95 L135 110 L150 100 L230 60 L270 95 L320 80 L320 220 Z" class="m-far"/>
-    <path d="M0 220 L20 200 L70 150 L95 160 L170 28 L205 80 L230 70 L320 180 L320 220 Z" class="m-near"/>
-    <path d="M150 63 L170 28 L192 61 L182 57 L174 64 L163 57 Z" class="m-snow"/>
-    <polyline points="${WAY.map(p => p.join(",")).join(" ")}" class="t-path"/>
-    ${segs}${dots}${summitFlag}${summits}
-    <g class="climber" style="transform: translate(${pos[0]}px, ${pos[1]}px)"><circle r="8" class="body"/></g>
+  const trips = opts.summits ? `<text x="10" y="24" style="fill:var(--ink);font:800 16px var(--display)">${opts.summits} trip${opts.summits > 1 ? "s" : ""}</text>` : "";
+  const road = WAY.map(p => p.join(",")).join(" ");
+  const trees = [[40, 150], [58, 160], [180, 160], [205, 170], [260, 150], [290, 118], [150, 100], [30, 110], [120, 80], [300, 175]].map(([x, y]) => `<path d="M${x} ${y - 14} L${x + 6} ${y} L${x - 6} ${y} Z" class="s-tree"/>`).join("");
+  const town = `<g class="s-town"><rect x="262" y="34" width="10" height="22"/><rect x="274" y="26" width="12" height="30"/><rect x="288" y="38" width="9" height="18"/><rect x="299" y="30" width="11" height="26"/><path d="M280 26 L280 16" stroke="var(--ink)" stroke-width="1.5"/><path d="M280 16 L291 19 L280 22 Z" fill="var(--sun)"/></g>`;
+  return `<svg viewBox="0 0 320 220" role="img" aria-label="Road trip: mile ${Math.min(step, total)} of ${total}">
+    <rect width="320" height="220" class="s-sky"/>
+    <circle cx="44" cy="40" r="18" class="m-sun"/>
+    <path d="M0 96 Q60 70 120 90 T240 78 T320 70 L320 220 L0 220 Z" class="s-hill2"/>
+    <path d="M0 130 Q80 104 160 124 T320 112 L320 220 L0 220 Z" class="s-hill1"/>
+    ${town}${trees}
+    <polyline points="${road}" class="s-road"/><polyline points="${road}" class="s-lane"/>
+    ${segs}${dots}${trips}
+    <g class="climber" style="transform: translate(${pos[0]}px, ${pos[1]}px)"><g transform="translate(-14 -15) scale(0.7)">${vehicleSVG(ride.vehicle, ride.color)}</g></g>
   </svg>`;
 }
 
@@ -1721,13 +2010,13 @@ function recordAttempt(k, level, first) {
 }
 function nextFlag(k) { const t = topFlag(k); if (t === 3) return null; const r = prof().skills[k]; const have = r ? r.recent[t].reduce((a, b) => a + b, 0) : 0; return { level: t + 1, have }; }
 function addMiss(entry) { const p = prof(); p.misses.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(), ...entry }); if (p.misses.length > 30) p.misses.splice(0, p.misses.length - 30); }
-const FLAG_ICON = `<svg viewBox="0 0 12 14" aria-hidden="true"><line x1="1" y1="0" x2="1" y2="14" stroke="currentColor" stroke-width="1.6"/><path d="M1 1 L11 4 L1 7 Z" fill="var(--sun)"/></svg>`;
+const FLAG_ICON = `<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--sun)" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="3" fill="none" stroke="#fff" stroke-width="1.2"/></svg>`;
 
 /* ---------- State ---------- */
 const $ = id => document.getElementById(id);
 const settings = { skills: new Set(["fracAdd", "fracMul", "fracDiv", "decimals"]), level: "auto", mode: "climb", name: "" };
 let game = null;
-const LEVEL_NAMES = { 1: "Base camp", 2: "Ridge", 3: "Peak" };
+const LEVEL_NAMES = { 1: "Visit", 2: "Explore", 3: "Gold" };
 const SPRINT_SECONDS = 120;
 const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 
@@ -1770,7 +2059,7 @@ $("setupForm").addEventListener("submit", e => {
   settings.name = $("playerName").value.trim();
   openGoal(settings.mode);
 });
-$("playerName").addEventListener("input", () => { settings.name = $("playerName").value.trim(); ALL.last = settings.name; saveAll(); renderProfile(); });
+$("playerName").addEventListener("input", () => { settings.name = $("playerName").value.trim(); ALL.last = settings.name; saveAll(); renderProfile(); renderWarmup(); });
 
 /* Backup code: the student's whole map as text they can keep in a Google Doc. */
 function backupCode() { const data = { v: 1, name: settings.name, p: prof() }; return "SUMMIT1-" + btoa(unescape(encodeURIComponent(JSON.stringify(data)))); }
@@ -1788,13 +2077,13 @@ $("backupRestore").onclick = () => {
   if (data.name) { settings.name = data.name; ALL.last = data.name; $("playerName").value = data.name; }
   saveAll(); renderProfile(); renderBest();
   $("backupText").value = "";
-  { const f = flagCount(), c = prof().history.length; $("backupMsg").textContent = `Restored! ${f} flag${f === 1 ? "" : "s"} and ${c} climb${c === 1 ? "" : "s"} are back.`; }
+  { const f = flagCount(), c = prof().history.length; $("backupMsg").textContent = `Restored! ${f} stamp${f === 1 ? "" : "s"} and ${c} trip${c === 1 ? "" : "s"} are back.`; }
 };
 function renderProfile() {
   const p = prof();
-  const who = settings.name ? `Climbing as ${escapeHTML(settings.name)}` : "Climbing as Guest";
-  $("profileBox").innerHTML = `<div class="who">${who} · ${flagCount()} of ${Object.keys(SKILLS).length * 3} flags · ${p.fixed} fixed</div>
-    <div class="row"><button type="button" class="btn ghost" data-act="map">My summit map</button>${p.misses.length ? `<button type="button" class="btn ghost" data-act="fix">Fix my misses (${p.misses.length})</button>` : ""}</div>
+  const who = settings.name ? `Driving as ${escapeHTML(settings.name)}` : "Driving as Guest";
+  $("profileBox").innerHTML = `<div class="who">${who} · ${flagCount()} of ${Object.keys(SKILLS).length * 3} stamps · ${p.fixed} fixed</div>
+    <div class="row"><button type="button" class="btn ghost" data-act="map">My passport map</button>${p.misses.length ? `<button type="button" class="btn ghost" data-act="fix">Fix my misses (${p.misses.length})</button>` : ""}</div>
     <p class="best">Your progress saves on this Chromebook.</p>`;
 }
 $("profileBox").addEventListener("click", e => {
@@ -1805,9 +2094,9 @@ $("profileBox").addEventListener("click", e => {
 function renderSound() { $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`; $("soundBtn").setAttribute("aria-pressed", soundOn); }
 $("soundBtn").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("summitMathSound", soundOn ? "on" : "off"); } catch (e) { } renderSound(); if (soundOn) sfx.good(); };
 renderSound();
-function goHome() { stopTimer(); show("home"); renderBest(); renderProfile(); }
+function goHome() { stopTimer(); if (canSpeak) speechSynthesis.cancel(); show("home"); renderBest(); renderProfile(); renderWarmup(); $("homeScene").innerHTML = sceneSVG(["good", "good", "ok", "good", "good", "miss", "good"], 7, { ride: myRide() }); }
 $("homeBtn").onclick = goHome;
-$("againBtn").onclick = () => openGoal(game && game.mode === "fix" && !prof().misses.length ? "climb" : (game ? game.mode : "climb"));
+$("againBtn").onclick = () => openGoal(!game || game.mode === "warmup" || (game.mode === "fix" && !prof().misses.length) ? "climb" : game.mode);
 $("changeBtn").onclick = goHome;
 $("endMapBtn").onclick = () => openMap();
 $("endFixBtn").onclick = () => openGoal("fix");
@@ -1823,12 +2112,12 @@ function openGoal(mode) {
   const last = [...p.history].reverse().find(h => h.mode === mode);
   const goal = last ? Math.max(1, Math.min(total, last[metric] + 1)) : (mode === "sprint" ? 8 : Math.ceil(total * 0.6));
   pending = { mode, total, goal };
-  $("goalEyebrow").textContent = mode === "fix" ? `Fix my misses · ${total} question${total > 1 ? "s" : ""}` : mode === "sprint" ? "Before your sprint" : "Before you climb";
+  $("goalEyebrow").textContent = mode === "fix" ? `Fix my misses · ${total} question${total > 1 ? "s" : ""}` : mode === "sprint" ? "Before your sprint" : "Before you drive";
   $("goalQ").textContent = mode === "sprint" ? "How many will you get right in 2 minutes?" : mode === "fix" ? `These are new versions of questions you missed. How many of these ${total} will you get right on the first try?` : "How many of these 10 will you get right on the first try?";
   $("goalTip").textContent = last
     ? `Last time: ${last[metric]}${last.goal ? ` (your goal was ${last.goal})` : ""}. A good goal is a little higher than last time.`
     : "Pick a number that feels like a stretch, but possible.";
-  $("goalGo").textContent = mode === "sprint" ? "Start sprint" : mode === "fix" ? "Start fixing" : "Start climbing";
+  $("goalGo").textContent = mode === "sprint" ? "Start sprint" : mode === "fix" ? "Start fixing" : "Start driving";
   renderGoal(); show("goal"); $("goalGo").focus();
 }
 function renderGoal() { $("goalVal").textContent = pending.goal; $("goalMinus").disabled = pending.goal <= 1; $("goalPlus").disabled = pending.goal >= pending.total; }
@@ -1837,61 +2126,58 @@ $("goalPlus").onclick = () => { pending.goal = Math.min(pending.total, pending.g
 $("goalBack").onclick = goHome;
 $("goalGo").onclick = () => { try { ALL.last = settings.name; saveAll(); } catch (e) { } startGame(pending); };
 
-/* ---------- Summit map ---------- */
+/* ---------- Passport map ---------- */
 function miniMountain(k) {
-  const t = topFlag(k), spots = [[22, 60], [50, 33], [74, 8]];
-  const flags = spots.map(([x, y], i) => {
-    const got = t > i;
-    return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 15}" class="mm-pole" ${got ? "" : 'style="opacity:.45"'}/><path d="M${x} ${y - 15} L${x + 12} ${y - 11} L${x} ${y - 7} Z" class="${got ? "mm-flag" + (i === 2 ? " top" : "") : "mm-empty"}"/>`;
-  }).join("");
-  return `<svg viewBox="0 -12 120 76" role="img" aria-label="${t} of 3 flags earned"><path d="M2 62 L40 26 L54 36 L74 8 L118 62 Z" class="mm-rock"/>${flags}</svg>`;
+  const t = topFlag(k);
+  return `<div class="pills">${[1, 2, 3].map(l => `<span class="pill${t >= l ? " got" + (l === 3 ? " top" : "") : ""}">${t >= l ? "✓ " : ""}${LEVEL_NAMES[l]}</span>`).join("")}</div>`;
 }
 function growthChart(p) {
-  const runs = p.history.filter(h => h.mode !== "sprint").slice(-10);
-  if (runs.length < 2) return `<h3>Your growth</h3><p class="best">Finish ${2 - runs.length} more climb${runs.length === 1 ? "" : "s"} to see your growth chart.</p>`;
+  const runs = p.history.filter(h => h.mode === "climb" || h.mode === "fix").slice(-10);
+  if (runs.length < 2) return `<h3>Your growth</h3><p class="best">Finish ${2 - runs.length} more trip${runs.length === 1 ? "" : "s"} to see your growth chart.</p>`;
   const W = 560, H = 190, l = 30, r = 10, top = 16, bot = 30, ih = H - top - bot, iw = W - l - r;
   const y = v => top + ih - v / 10 * ih, slot = iw / runs.length, bw = Math.min(34, slot * 0.55);
   let g = [0, 5, 10].map(v => `<line x1="${l}" y1="${y(v)}" x2="${W - r}" y2="${y(v)}" class="gr-grid"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end" class="gr-lab">${v}</text>`).join("");
-  const n0 = p.history.filter(h => h.mode !== "sprint").length - runs.length;
+  const n0 = p.history.filter(h => h.mode === "climb" || h.mode === "fix").length - runs.length;
   runs.forEach((h, i) => {
     const cx = l + slot * i + slot / 2, x0 = cx - bw / 2, yv = y(h.first), base = y(0), rr = Math.min(4, (base - yv) / 2);
     const bar = h.first > 0 ? `<path d="M${x0} ${base} L${x0} ${yv + rr} Q${x0} ${yv} ${x0 + rr} ${yv} L${x0 + bw - rr} ${yv} Q${x0 + bw} ${yv} ${x0 + bw} ${yv + rr} L${x0 + bw} ${base} Z" class="gr-bar"/>` : "";
     const goal = h.goal ? `<line x1="${x0 - 5}" y1="${y(h.goal)}" x2="${x0 + bw + 5}" y2="${y(h.goal)}" class="gr-goal"/>` : "";
     const lastOne = i === runs.length - 1;
-    const tip = `Climb ${n0 + i + 1}${h.mode === "fix" ? " (fixing misses)" : ""}: ${h.first} of ${h.total} first try${h.goal ? `, goal ${h.goal}` : ""}`;
+    const tip = `Trip ${n0 + i + 1}${h.mode === "fix" ? " (fixing misses)" : ""}: ${h.first} of ${h.total} first try${h.goal ? `, goal ${h.goal}` : ""}`;
     g += `<g class="gr-col"><title>${tip}</title><rect x="${cx - slot / 2}" y="${top}" width="${slot}" height="${ih}" class="gr-hit"/>${bar}${goal}${lastOne ? `<text x="${cx}" y="${Math.min(yv, h.goal ? y(h.goal) : yv) - 7}" text-anchor="middle" class="gr-val">${h.first}</text>` : ""}<text x="${cx}" y="${H - 10}" text-anchor="middle" class="gr-lab">${n0 + i + 1}</text></g>`;
   });
-  const table = `<table class="sr"><caption>First-try correct by climb</caption><tr><th>Climb</th><th>First try</th><th>Goal</th></tr>${runs.map((h, i) => `<tr><td>${n0 + i + 1}</td><td>${h.first} of ${h.total}</td><td>${h.goal || ""}</td></tr>`).join("")}</table>`;
-  return `<h3>Your growth: first-try correct, last ${runs.length} climbs</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of first-try correct answers for your last ${runs.length} climbs, with your goal marked on each">${g}</svg>
-    <div class="key"><span><i style="width:12px;height:12px;border-radius:3px;background:var(--sun)"></i>First-try correct</span><span><i style="width:16px;height:3px;background:var(--ink)"></i>Your goal</span><span>Climb number along the bottom</span></div>${table}`;
+  const table = `<table class="sr"><caption>First-try correct by trip</caption><tr><th>Trip</th><th>First try</th><th>Goal</th></tr>${runs.map((h, i) => `<tr><td>${n0 + i + 1}</td><td>${h.first} of ${h.total}</td><td>${h.goal || ""}</td></tr>`).join("")}</table>`;
+  return `<h3>Your growth: first-try correct, last ${runs.length} trips</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of first-try correct answers for your last ${runs.length} trips, with your goal marked on each">${g}</svg>
+    <div class="key"><span><i style="width:12px;height:12px;border-radius:3px;background:var(--sun)"></i>First-try correct</span><span><i style="width:16px;height:3px;background:var(--ink)"></i>Your goal</span><span>Trip number along the bottom</span></div>${table}`;
 }
 let mapPano = null, endPano = null;
 const panoTops = () => PANO_KEYS.map(k => topFlag(k));
 function renderMapInfo(i) {
   const el = $("mapInfo");
-  if (i < 0) { el.innerHTML = `<b>Tap a peak to see a skill</b><span class="meta">Each peak is one skill. Flags show Base camp, Ridge, and Peak. A snowy summit means all three flags are earned.</span>`; return; }
+  if (i < 0) { el.innerHTML = `<b>Tap a place to see a skill</b><span class="meta">Each place is one skill. Its three dots are your Visit, Explore, and Gold stamps.</span>`; return; }
   const k = PANO_KEYS[i], t = topFlag(k), nx = nextFlag(k);
-  el.innerHTML = `<b>${SKILLS[k].name}</b><span class="meta">${SKILLS[k].std} · ${GROUPS[PANO_DOM[i]][0]}</span>
+  el.innerHTML = `<b>${PLACES[k].name}: ${SKILLS[k].name}</b><span class="meta">${PLACES[k].note[0].toUpperCase() + PLACES[k].note.slice(1)}. · ${REGIONS[PANO_DOM[i]]} · ${SKILLS[k].std}</span>
     <div class="pills">${[1, 2, 3].map(l => `<span class="pill${t >= l ? " got" + (l === 3 ? " top" : "") : ""}">${t >= l ? "✓ " : ""}${LEVEL_NAMES[l]}</span>`).join("")}</div>
-    ${nx ? `<span class="meta">Next: ${LEVEL_NAMES[nx.level]} flag · ${nx.have} of ${FLAG_NEED} recent first-try answers</span><div class="meter" style="max-width:260px"><i style="width:${nx.have / FLAG_NEED * 100}%"></i></div>` : `<span class="meta">All three flags earned!</span>`}
-    <button type="button" class="btn ghost" data-skill="${k}">Climb this skill</button>`;
+    ${nx ? `<span class="meta">Next: ${LEVEL_NAMES[nx.level]} stamp · ${nx.have} of ${FLAG_NEED} recent first-try answers</span><div class="meter" style="max-width:260px"><i style="width:${nx.have / FLAG_NEED * 100}%"></i></div>` : `<span class="meta">All three stamps earned!</span>`}
+    <button type="button" class="btn ghost" data-skill="${k}">Drive here (practice this skill)</button>`;
 }
 function mapSelect(i) { mapPano.focus(i); renderMapInfo(i); }
 function openMap() {
   const p = prof(), nm = settings.name;
-  if (!mapPano) mapPano = Panorama($("mapStage"), $("mapCanvas"), { getTops: panoTops, interactive: true, onSelect: mapSelect });
-  $("mapTitle").textContent = nm ? `${nm}'s summit map` : "Your summit map";
-  $("mapActions").innerHTML = `<button type="button" class="btn ghost" data-act="home">Back to base camp</button>${p.misses.length ? `<button type="button" class="btn primary" data-act="fix">Fix my misses (${p.misses.length})</button>` : ""}`;
-  $("mapStats").innerHTML = `<div class="stat"><div class="label">Flags</div><div class="v">${flagCount()}<span style="font-size:1rem;color:var(--muted)"> / ${Object.keys(SKILLS).length * 3}</span></div></div>
+  if (!mapPano) mapPano = OhioMap($("mapStage"), $("mapCanvas"), { getTops: panoTops, getRide: myRide, interactive: true, onSelect: mapSelect });
+  $("mapTitle").textContent = nm ? `${nm}'s passport map` : "Your passport map";
+  $("mapActions").innerHTML = `<button type="button" class="btn ghost" data-act="home">Back to home</button>${p.misses.length ? `<button type="button" class="btn primary" data-act="fix">Fix my misses (${p.misses.length})</button>` : ""}`;
+  $("mapStats").innerHTML = `<div class="stat"><div class="label">Stamps</div><div class="v">${flagCount()}<span style="font-size:1rem;color:var(--muted)"> / ${Object.keys(SKILLS).length * 3}</span></div></div>
     <div class="stat"><div class="label">Misses fixed</div><div class="v">${p.fixed}</div></div>
-    <div class="stat"><div class="label">Climbs</div><div class="v">${p.history.length}</div></div>`;
+    <div class="stat"><div class="label">Trips</div><div class="v">${p.history.length}</div></div>`;
   $("growth").innerHTML = growthChart(p);
+  renderGarage();
   $("mapGroups").innerHTML = GROUPS.map(([g, keys]) => `<div><h3>${g}</h3><div class="tiles">${keys.map(k => {
     const t = topFlag(k), nx = nextFlag(k);
-    return `<div class="tile${t === 3 ? " done" : ""}">${miniMountain(k)}<b>${SKILLS[k].name}</b><span class="std">${SKILLS[k].std}</span>
-      <span class="next">${nx ? `Next: ${LEVEL_NAMES[nx.level]} flag · ${nx.have} of ${FLAG_NEED}` : "All three flags earned!"}</span>
+    return `<div class="tile${t === 3 ? " done" : ""}">${miniMountain(k)}<b>${PLACES[k].name}</b><span class="std">${SKILLS[k].name} · ${SKILLS[k].std}</span>
+      <span class="next">${nx ? `Next: ${LEVEL_NAMES[nx.level]} stamp · ${nx.have} of ${FLAG_NEED}` : "All three stamps earned!"}</span>
       ${nx ? `<div class="meter"><i style="width:${nx.have / FLAG_NEED * 100}%"></i></div>` : ""}
-      <button type="button" class="btn ghost" data-skill="${k}">Climb this skill</button></div>`;
+      <button type="button" class="btn ghost" data-skill="${k}">Drive here</button></div>`;
   }).join("")}</div></div>`).join("");
   show("map");
   mapPano.resize();
@@ -1932,6 +2218,72 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* ---------- Read aloud (built into Chromebooks; no setup) ---------- */
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const ORD = { 2: ["half", "halves"], 3: ["third", "thirds"], 4: ["fourth", "fourths"], 5: ["fifth", "fifths"], 6: ["sixth", "sixths"], 7: ["seventh", "sevenths"], 8: ["eighth", "eighths"], 9: ["ninth", "ninths"], 10: ["tenth", "tenths"], 12: ["twelfth", "twelfths"], 16: ["sixteenth", "sixteenths"], 20: ["twentieth", "twentieths"], 100: ["hundredth", "hundredths"], 1000: ["thousandth", "thousandths"] };
+function speechOf(html) {
+  const d = document.createElement("div"); d.innerHTML = html.replace(/<span class="big"/g, '. <span class="big"');
+  d.querySelectorAll(".frac").forEach(f => {
+    const n = f.querySelector(".n").textContent.trim(), den = f.querySelector(".d").textContent.trim(), o = ORD[+den];
+    const prev = f.previousSibling, mixed = prev && prev.nodeType === 3 && /\d[\s\u00a0]*$/.test(prev.textContent);
+    f.replaceWith(document.createTextNode(` ${mixed ? "and " : ""}${o ? `${n} ${+n === 1 ? o[0] : o[1]}` : `${n} over ${den}`} `));
+  });
+  d.querySelectorAll("sup").forEach(e => e.replaceWith(document.createTextNode(` to the power of ${e.textContent} `)));
+  d.querySelectorAll("table, svg").forEach(e => e.remove());
+  d.querySelectorAll("li, br").forEach(e => e.after(document.createTextNode(". ")));
+  return d.textContent.replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus ").replace(/\+/g, " plus ").replace(/\.\s*\./g, ".").replace(/◻/g, " blank ").replace(/</g, " less than ").replace(/>/g, " greater than ").replace(/ = /g, " equals ").replace(/°/g, " degrees").replace(/[\s\u00a0]+/g, " ").trim();
+}
+function speak(text, btn) {
+  if (!canSpeak) return;
+  const busy = speechSynthesis.speaking;
+  speechSynthesis.cancel();
+  document.querySelectorAll(".readbtn").forEach(b => b.setAttribute("aria-pressed", "false"));
+  if (busy && btn && btn.getAttribute("data-on") === "1") { btn.setAttribute("data-on", "0"); return; }
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.92;
+  if (btn) { btn.setAttribute("aria-pressed", "true"); btn.setAttribute("data-on", "1"); u.onend = u.onerror = () => { btn.setAttribute("aria-pressed", "false"); btn.setAttribute("data-on", "0"); }; }
+  speechSynthesis.speak(u);
+}
+function questionSpeech() {
+  const q = game.current; let t = speechOf(q.prompt);
+  if (q.visual && /worksteps/.test(q.visual)) t += ". " + speechOf(q.visual);
+  if (q.answer.type === "choice") { const names = { "<": "less than", ">": "greater than", "=": "equal to" }; t += ". Your choices are: " + q.answer.choices.map(c => names[c] || c).join(", ") + "."; }
+  return t;
+}
+$("readBtn").hidden = !canSpeak;
+$("readBtn").onclick = () => { if (game && game.current) speak(questionSpeech(), $("readBtn")); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-read]"); if (b) speak(speechOf(b.closest(".feedback").querySelector("[data-say]").innerHTML), b); });
+
+/* ---------- Daily warm-up ---------- */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function renderWarmup() {
+  const p = prof(), done = (p.warmups || []).includes(today()), n = (p.warmups || []).length;
+  $("warmupBox").className = "warmup" + (done ? " done" : "");
+  $("warmupBox").innerHTML = done
+    ? `<b>Today's warm-up is done ✓</b><p>Warm-ups finished: ${n}. Come back tomorrow for a new one.</p><button type="button" class="btn ghost" data-warm="1">Do another warm-up</button>`
+    : `<b>Daily warm-up</b><p>5 quick questions from places you've already been, to keep skills fresh. No timer, no goal to set.${n ? ` Warm-ups finished: ${n}.` : ""}</p><button type="button" class="btn primary" data-warm="1">Start today's warm-up</button>`;
+}
+$("warmupBox").addEventListener("click", e => { if (e.target.closest("[data-warm]")) { settings.name = $("playerName").value.trim(); startGame({ mode: "warmup", total: 5, goal: null }); } });
+function warmQueue() {
+  const p = prof(), last = p.last || {};
+  let pool = Object.keys(p.skills).filter(k => SKILLS[k] && p.skills[k].recent.some(w => w.length));
+  [...settings.skills].forEach(k => { if (pool.length < 5 && !pool.includes(k)) pool.push(k); });
+  if (!pool.length) pool = ["fracAdd", "decimals", "multiply"];
+  pool.sort((a, b) => (last[a] || 0) - (last[b] || 0));
+  return Array.from({ length: 5 }, (_, i) => { const k = pool[i % pool.length]; return { key: k, level: Math.max(1, topFlag(k)) }; });
+}
+
+/* ---------- Garage: unlockable vehicles and paint ---------- */
+function renderGarage() {
+  const p = prof(), stamps = flagCount(), ride = myRide();
+  $("garage").innerHTML = `<div class="garage-row">${VEHICLES.map(v => { const ok = stamps >= v.need; return `<button type="button" class="ride" data-vehicle="${v.id}" aria-pressed="${ride.vehicle === v.id}" ${ok ? "" : "disabled"}><svg viewBox="0 0 40 25" aria-hidden="true">${vehicleSVG(v.id, ok ? ride.color : "#9aa5b8")}</svg><b>${v.name}</b><small>${ok ? (ride.vehicle === v.id ? "Driving now" : "Unlocked") : `Unlocks at ${v.need} stamps`}</small></button>`; }).join("")}</div>
+    <div class="garage-row" style="margin-top:8px">${COLORS.map(c => { const ok = c.need(p); return `<button type="button" class="ride" data-color="${c.id}" aria-pressed="${ride.color === c.hex}" ${ok ? "" : "disabled"}><span class="swatch" style="background:${c.hex}"></span><b>${c.name}</b><small>${ok ? "Unlocked" : c.how}</small></button>`; }).join("")}</div>`;
+}
+$("garage").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const p = prof(); if (b.dataset.vehicle) p.vehicle = b.dataset.vehicle; if (b.dataset.color) p.color = b.dataset.color;
+  saveAll(); renderGarage(); if (mapPano) mapPano.kick(); $("homeScene").innerHTML = sceneSVG(["good", "good", "ok", "good", "good", "miss", "good"], 7, { ride: myRide() });
+});
+
 /* ---------- Game flow ---------- */
 function startGame(cfg) {
   const p = prof();
@@ -1939,6 +2291,7 @@ function startGame(cfg) {
     mode: cfg.mode, total: cfg.mode === "sprint" ? 10 : cfg.total, goal: cfg.goal,
     level: cfg.mode === "fix" ? "fix" : settings.level, skills: cfg.mode === "fix" ? [] : [...settings.skills], bag: [],
     fixQueue: cfg.mode === "fix" ? p.misses.slice(0, cfg.total).map(m => m.id) : null, qIndex: 0, newFlags: [], fixedNow: 0, flagJust: null,
+    warmQueue: cfg.mode === "warmup" ? warmQueue() : null, challengeNext: false, challengeOffers: 0, challengesWon: 0, unlockBefore: unlockedSet(),
     step: 0, score: 0, streak: 0, bestStreak: 0, results: [], history: [], summits: 0,
     prevStep: 0, skillLevel: {}, skillRun: {}, timeLeft: SPRINT_SECONDS, timer: null, locked: false, lastPrompt: "", over: false
   };
@@ -1946,7 +2299,8 @@ function startGame(cfg) {
   game.flagsBefore = Object.fromEntries(PANO_KEYS.map(k => [k, topFlag(k)]));
   show("play");
   $("timerbar").hidden = game.mode !== "sprint";
-  $("progLabel").textContent = game.mode === "sprint" ? "Time" : "Step";
+  $("progLabel").textContent = game.mode === "sprint" ? "Time" : game.mode === "warmup" ? "Question" : "Mile";
+  $("goalbar").hidden = !game.goal;
   if (game.mode === "sprint") {
     $("timerfill").style.width = "100%";
     game.timer = setInterval(() => {
@@ -1968,16 +2322,25 @@ function nextQuestion() {
     const m = prof().misses.find(x => x.id === game.fixQueue[game.qIndex]);
     if (!m) { endGame(); return; }
     key = m.key; level = m.level; recall = m.prompt;
-  } else { key = nextSkill(); level = game.skillLevel[key]; }
+  } else if (game.mode === "warmup") { ({ key, level } = game.warmQueue[game.qIndex]); }
+  else { key = nextSkill(); level = game.skillLevel[key]; }
+  /* an accepted challenge: one level harder, or a find-the-mistake question at the top level */
+  const challenge = game.challengeNext; game.challengeNext = false;
+  let forceMistake = false;
+  if (challenge) { if (level >= 3) forceMistake = !!MISTAKES[key]; level = Math.min(3, level + 1); }
+  if (canSpeak) { speechSynthesis.cancel(); $("readBtn").setAttribute("aria-pressed", "false"); }
   $("qRecall").hidden = !recall;
   $("qRecall").innerHTML = recall ? `You missed a question like this before: <b>${escapeHTML(recall.length > 140 ? recall.slice(0, 140) + "…" : recall)}</b><br>Here is a new one.` : "";
   let q, guard = 0;
-  do { q = SKILLS[key].gen(level); guard++; } while (q.prompt === game.lastPrompt && guard < 5);
+  const useMistake = MISTAKES[key] && game.mode !== "sprint" && (forceMistake || (level >= 2 && Math.random() < 0.15));
+  do { q = useMistake ? MISTAKES[key](level) : SKILLS[key].gen(level); guard++; } while (q.prompt === game.lastPrompt && guard < 5);
   game.lastPrompt = q.prompt;
-  game.current = { ...q, key, level, tries: 0, given: [] };
+  if (!useMistake) q = attachModel(key, level, q);
+  game.current = { ...q, key, level, tries: 0, given: [], challenge };
   game.locked = false;
   $("qSkill").textContent = `${SKILLS[key].name} · ${SKILLS[key].std}`;
-  $("qLevel").textContent = LEVEL_NAMES[level] + (game.level === "auto" ? " (auto)" : "");
+  $("qLevel").innerHTML = (challenge ? `<span class="chip-challenge">Challenge</span> ` : "") + LEVEL_NAMES[level] + (game.level === "auto" ? " (auto)" : "");
+  $("qSkill").textContent = `${PLACES[key].name} · ${SKILLS[key].name} · ${SKILLS[key].std}`;
   game.flagJust = null;
   $("qPrompt").innerHTML = q.prompt;
   $("qVisual").hidden = !q.visual; $("qVisual").innerHTML = q.visual || "";
@@ -2037,31 +2400,37 @@ function submitAnswer(choice, btn) {
   q.tries++; q.given.push(raw);
   if (res.ok) {
     const first = q.tries === 1;
-    let pts = first ? 10 : 5;
+    let pts = (first ? 10 : 5) * (q.challenge ? 2 : 1);
+    if (q.challenge && first) { game.challengesWon++; prof().challengesWon = (prof().challengesWon || 0) + 1; }
     game.streak = first ? game.streak + 1 : 0;
     game.bestStreak = Math.max(game.bestStreak, game.streak);
     const bonus = first && game.streak >= 3 ? 5 : 0; pts += bonus;
     game.score += pts;
     finishQuestion(first ? "good" : "ok");
     sfx.good();
-    const head = game.mode === "fix" && first ? "Fixed it!" : first ? pick(["Correct!", "Nice work!", "Right on!", "You got it!"]) : "Correct on the second try!";
-    $("feedback").innerHTML = `<div class="feedback good"><h3>${head} +${pts}${bonus ? " (streak bonus)" : ""}</h3>${res.note ? `<p style="margin:0">${res.note}</p>` : ""}${flagNote()}<details><summary>See the steps</summary><ol>${q.steps.map(s => `<li>${s}</li>`).join("")}</ol></details>${nextBtn()}</div>`;
+    const head = q.challenge && first ? "Challenge won!" : game.mode === "fix" && first ? "Fixed it!" : first ? pick(["Correct!", "Nice work!", "Right on!", "You got it!"]) : "Correct on the second try!";
+    /* sometimes offer an optional challenge question (road trips only, up to 3 per trip) */
+    const offer = game.mode === "climb" && first && !q.challenge && game.step < game.total && game.challengeOffers < 3 && Math.random() < 0.3;
+    if (offer) game.challengeOffers++;
+    $("feedback").innerHTML = `<div class="feedback good"><h3>${head} +${pts}${bonus ? " (streak bonus)" : ""}</h3>${res.note ? `<p style="margin:0">${res.note}</p>` : ""}${flagNote()}<details><summary>See the steps</summary><ol>${q.steps.map(s => `<li>${s}</li>`).join("")}</ol>${q.model ? `<div class="model">${q.model}</div>` : ""}</details>
+      ${offer ? `<div class="challenge-offer"><b>Challenge road ahead!</b><span>Want a harder question worth double points? It's optional, and a miss won't go on your fix list.</span><div class="row"><button type="button" class="btn primary" id="takeChallenge">Take the challenge</button></div></div>` : ""}${nextBtn(offer)}</div>`;
     wireNext();
+    if (offer) $("takeChallenge").onclick = () => { game.challengeNext = true; $("nextBtn").click(); };
   } else if (q.tries === 1) {
     game.streak = 0;
     if (btn) { btn.classList.add("wrong"); btn.disabled = true; }
     else { const inp = $("answer"); inp.classList.remove("wrong"); void inp.offsetWidth; inp.classList.add("wrong"); inp.select(); }
-    $("feedback").innerHTML = `<div class="feedback hint"><h3>Not yet. Here's a hint.</h3><p style="margin:0">${res.note || q.hint}</p><p style="margin:0" class="best">You have one more try.</p></div>`;
+    $("feedback").innerHTML = `<div class="feedback hint"><div class="row" style="justify-content:space-between"><h3>Not yet. Here's a hint.</h3>${canSpeak ? `<button type="button" class="readbtn" data-read="1" aria-label="Read the hint aloud"><span>Read hint</span></button>` : ""}</div><p style="margin:0" data-say="1">${res.note || q.hint}</p><p style="margin:0" class="best">You have one more try.</p></div>`;
     updateStats();
   } else {
     game.streak = 0;
     finishQuestion("miss");
-    $("feedback").innerHTML = `<div class="feedback bad"><h3>The answer is ${answerHTML(q)}</h3><p style="margin:0">${game.mode === "fix" ? "This one stays on your fix list. You'll get another try later." : "It's saved to your fix list so you can try a new version later."}</p><ol>${q.steps.map(s => `<li>${s}</li>`).join("")}</ol>${nextBtn()}</div>`;
+    $("feedback").innerHTML = `<div class="feedback bad"><h3>The answer is ${answerHTML(q)}</h3><p style="margin:0">${q.challenge ? "Challenge questions are extra, so this one won't go on your fix list." : game.mode === "fix" ? "This one stays on your fix list. You'll get another try later." : "It's saved to your fix list so you can try a new version later."}</p><div class="row" style="justify-content:flex-end">${canSpeak ? `<button type="button" class="readbtn" data-read="1" aria-label="Read the steps aloud"><span>Read steps</span></button>` : ""}</div><ol data-say="1">${q.steps.map(s => `<li>${s}</li>`).join("")}</ol>${q.model ? `<div class="model">${q.model}</div>` : ""}${nextBtn()}</div>`;
     wireNext();
   }
 }
-function nextBtn() { return `<div><button type="button" class="btn primary" id="nextBtn">${game.mode !== "sprint" && game.step >= game.total ? "See my summit" : "Next question"}</button></div>`; }
-function flagNote() { return game.flagJust ? `<p class="flagnote"><span class="flagchip">${FLAG_ICON} New flag: ${LEVEL_NAMES[game.flagJust.level]} · ${SKILLS[game.flagJust.key].name}</span></p>` : ""; }
+function nextBtn(quiet) { return `<div><button type="button" class="btn ${quiet ? "ghost" : "primary"}" id="nextBtn">${game.mode !== "sprint" && game.step >= game.total ? (game.mode === "warmup" ? "Finish the warm-up" : "Finish the trip") : "Next question"}</button></div>`; }
+function flagNote() { return game.flagJust ? `<p class="flagnote"><span class="flagchip">${FLAG_ICON} New stamp: ${LEVEL_NAMES[game.flagJust.level]} · ${PLACES[game.flagJust.key].name}</span></p>` : ""; }
 
 function finishQuestion(result) {
   const q = game.current;
@@ -2074,7 +2443,8 @@ function finishQuestion(result) {
   if (recordAttempt(q.key, q.level, first)) { game.flagJust = { key: q.key, level: q.level }; game.newFlags.push(game.flagJust); }
   if (game.mode === "fix") {
     if (first) { const p = prof(), id = game.fixQueue[game.qIndex]; p.misses = p.misses.filter(m => m.id !== id); p.fixed++; game.fixedNow++; }
-  } else if (!first) addMiss({ key: q.key, level: q.level, prompt: plain(q.prompt) });
+  } else if (!first && !q.challenge) addMiss({ key: q.key, level: q.level, prompt: plain(q.prompt) });
+  const pr = prof(); pr.last = pr.last || {}; pr.last[q.key] = Date.now();
   game.qIndex++;
   saveAll();
   game.prevStep = game.step;
@@ -2107,6 +2477,7 @@ function wireNext() {
 function updateStats() {
   if (!game) return;
   $("sProg").textContent = game.mode === "sprint" ? `${Math.floor(game.timeLeft / 60)}:${String(game.timeLeft % 60).padStart(2, "0")}` : `${Math.min(game.step + (game.locked ? 0 : 1), game.total)}/${game.total}`;
+  if (!game.goal) { $("sScore").textContent = game.score; $("sStreak").textContent = game.streak; return; }
   const sprint = game.mode === "sprint", have = game.history.filter(x => sprint ? x.result !== "miss" : x.result === "good").length, met = have >= game.goal;
   $("goalbar").classList.toggle("met", met);
   $("goalText").textContent = met ? `Goal reached! ${have} ${sprint ? "correct" : "first-try"} (goal ${game.goal})` : `Goal: ${have} of ${game.goal} ${sprint ? "correct" : "right on the first try"}`;
@@ -2117,7 +2488,7 @@ function updateStats() {
 }
 function renderScene(animate) {
   const from = animate ? game.prevStep : game.step;
-  $("playScene").innerHTML = sceneSVG(game.results.slice(-10), from, { summits: game.mode === "sprint" ? game.summits : 0, total: game.total });
+  $("playScene").innerHTML = sceneSVG(game.results.slice(-10), from, { summits: game.mode === "sprint" ? game.summits : 0, total: game.total, ride: myRide() });
   if (animate && from !== game.step) {
     const c = $("playScene").querySelector(".climber"), to = WAY[wayIdx(game.step, game.total)];
     requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `translate(${to[0]}px, ${to[1]}px)`; }));
@@ -2133,27 +2504,33 @@ function endGame() {
   const sprint = game.mode === "sprint", val = sprint ? correct : first;
   const lastSame = [...p.history].reverse().find(x => x.mode === game.mode), lastVal = lastSame ? (sprint ? lastSame.correct : lastSame.first) : null;
   if (h.length) { p.history.push({ t: Date.now(), mode: game.mode, goal: game.goal, first, correct, total: h.length, score: game.score }); if (p.history.length > 60) p.history.shift(); }
+  const warm = game.mode === "warmup";
+  if (warm && h.length) { p.warmups = p.warmups || []; if (!p.warmups.includes(today())) p.warmups.push(today()); }
   saveAll();
-  $("endEyebrow").textContent = game.mode === "fix" ? "Fix-it climb complete" : sprint ? "Sprint complete" : "Climb complete";
+  $("endEyebrow").textContent = warm ? "Warm-up complete" : game.mode === "fix" ? "Fix-it trip complete" : sprint ? "Sprint complete" : "Trip complete";
   const pct = h.length ? correct / h.length : 0;
-  $("endTitle").textContent = game.mode === "fix"
+  $("endTitle").textContent = warm ? `Warm-up done! ${first} of ${h.length} on the first try.` : game.mode === "fix"
     ? (game.fixedNow ? `You fixed ${game.fixedNow} of ${h.length}!` : "These are tough ones. Keep at them!")
     : !sprint
-    ? (pct >= 0.9 ? "You reached the summit!" : pct >= 0.6 ? "Summit reached. Strong climb!" : "You made it to the top. Keep training!")
+    ? (pct >= 0.9 ? "You made it! Great drive!" : pct >= 0.6 ? "You made it. Strong trip!" : "You made it to the end. Keep practicing!")
     : `${correct} correct in ${SPRINT_SECONDS / 60} minutes!`;
   const unit = sprint ? "correct" : "right on the first try", met = val >= game.goal, up = lastVal !== null && val > lastVal;
+  $("goalResult").hidden = !game.goal;
   $("goalResult").className = "goalresult" + (met ? " met" : "");
   $("goalResult").innerHTML = `<h3>${val > game.goal ? "Goal smashed!" : met ? "Goal reached!" : "Not this time."}</h3>
     <p>You aimed for ${game.goal} ${unit} and got ${val}.${up ? ` That's up from ${lastVal} last time.` : ""}</p>
-    ${met ? "" : `<p>${up ? "You're still growing. Keep the same goal or nudge it." : "Every climber has days like this. Look at your fix list, then set your next goal."}</p>`}`;
-  $("newFlags").innerHTML = game.newFlags.length ? `<div class="flagnote">${game.newFlags.map(f => `<span class="flagchip">${FLAG_ICON} ${LEVEL_NAMES[f.level]} · ${SKILLS[f.key].name}</span>`).join("")}</div>` : "";
+    ${met ? "" : `<p>${up ? "You're still growing. Keep the same goal or nudge it." : "Every driver hits a bumpy road sometimes. Look at your fix list, then set your next goal."}</p>`}`;
+  const unlockAfter = unlockedSet(), newUnlocks = [...unlockAfter].filter(u => !game.unlockBefore.has(u));
+  $("newFlags").innerHTML = (game.newFlags.length ? `<div class="flagnote">${game.newFlags.map(f => `<span class="flagchip">${FLAG_ICON} ${LEVEL_NAMES[f.level]} stamp · ${PLACES[f.key].name}</span>`).join("")}</div>` : "")
+    + (newUnlocks.length ? `<div class="flagnote">${newUnlocks.map(u => `<span class="flagchip" style="background:var(--pine-soft)">New unlock: ${unlockName(u)}! Pick it in your garage.</span>`).join("")}</div>` : "")
+    + (game.challengesWon ? `<div class="flagnote"><span class="flagchip">Challenges won: ${game.challengesWon}</span></div>` : "");
   const nMiss = p.misses.length;
   $("endFixBtn").hidden = !nMiss || game.mode === "fix";
   $("endFixBtn").textContent = `Fix my misses (${nMiss})`;
-  $("againBtn").textContent = game.mode === "fix" ? (nMiss ? `Fix more (${nMiss} left)` : "Start a climb") : sprint ? "Sprint again" : "Climb again";
+  $("againBtn").textContent = warm ? "Start a road trip" : game.mode === "fix" ? (nMiss ? `Fix more (${nMiss} left)` : "Start a road trip") : sprint ? "Sprint again" : "Drive again";
   $("eScore").textContent = game.score; $("eCorrect").textContent = `${correct}/${h.length}`; $("eStreak").textContent = game.bestStreak;
   $("endNote").textContent = (isBest && h.length && prev ? "New personal best score! " : prev ? `Your best score: ${prev}. ` : "") + `${first} of ${h.length} right on the first try.`;
-  $("endScene").innerHTML = sceneSVG(!sprint ? game.results : game.results.slice(-10), !sprint ? game.total : game.step, { summits: sprint ? game.summits : 0, total: game.total });
+  $("endScene").innerHTML = sceneSVG(!sprint ? game.results : game.results.slice(-10), !sprint ? game.total : game.step, { summits: sprint ? game.summits : 0, total: game.total, ride: myRide() });
   const per = {};
   h.forEach(x => { per[x.key] = per[x.key] || { n: 0, f: 0, c: 0 }; per[x.key].n++; if (x.result === "good") per[x.key].f++; if (x.result !== "miss") per[x.key].c++; });
   $("skillTable").innerHTML = Object.entries(per).map(([k, v]) => `<tr><td>${SKILLS[k].name} <span class="best">${SKILLS[k].std}</span></td><td>${v.n}</td><td>${v.f}</td><td>${v.c}</td></tr>`).join("") || `<tr><td colspan="4">No questions answered.</td></tr>`;
@@ -2167,7 +2544,7 @@ function endGame() {
   show("end");
   if (h.length) sfx.win();
   if (celebrate) {
-    if (!endPano) endPano = Panorama($("endStage"), $("endCanvas"), { getTops: panoTops, interactive: false });
+    if (!endPano) endPano = OhioMap($("endStage"), $("endCanvas"), { getTops: panoTops, getRide: myRide, interactive: false });
     endPano.resize();
     /* fly to each new flag in turn and plant it */
     const best = {}; game.newFlags.forEach(f => { best[f.key] = Math.max(best[f.key] || 0, f.level); });
@@ -2176,7 +2553,7 @@ function endGame() {
       if (game !== gid || $("end").hidden) return;
       const i = PANO_KEYS.indexOf(k), before = (gid.flagsBefore && gid.flagsBefore[k]) || 0;
       if (n === 0) endPano.jump(i); else endPano.focus(i);
-      endPano.plant(i, lvl - 1, before);
+      endPano.stamp(i, n === 0 ? 500 : 1500); void before;
     }, n * 2600));
   }
 }
@@ -2184,9 +2561,9 @@ function escapeHTML(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;
 function reportText() {
   const h = game.history, correct = h.filter(x => x.result !== "miss").length, first = h.filter(x => x.result === "good").length;
   const lines = [
-    `Summit Math report${settings.name ? " — " + settings.name : ""}`,
+    `Ohio Math Road Trip report${settings.name ? " — " + settings.name : ""}`,
     `Date: ${new Date().toLocaleString()}`,
-    `Mode: ${game.mode === "climb" ? "Climb (10 questions)" : game.mode === "fix" ? `Fix my misses (${game.total} questions)` : "Sprint (2 minutes)"} · Difficulty: ${game.level === "auto" ? "Auto" : game.level === "fix" ? "Same level as the original miss" : LEVEL_NAMES[game.level]}`,
+    `Mode: ${game.mode === "climb" ? "Road trip (10 questions)" : game.mode === "fix" ? `Fix my misses (${game.total} questions)` : "Sprint (2 minutes)"} · Difficulty: ${game.level === "auto" ? "Auto" : game.level === "fix" ? "Same level as the original miss" : LEVEL_NAMES[game.level]}`,
     `Score: ${game.score} points · ${correct}/${h.length} correct · ${first} on first try · best streak ${game.bestStreak}`,
     `Goal: ${game.goal} ${game.mode === "sprint" ? "correct" : "first-try"} → ${game.mode === "sprint" ? correct : first} (${(game.mode === "sprint" ? correct : first) >= game.goal ? "met" : "not met"})`,
     ...(game.mode === "fix" ? [`Misses fixed this round: ${game.fixedNow}`] : []),
@@ -2212,8 +2589,8 @@ $("copyBtn").onclick = () => {
 
 /* Initial render */
 if (ALL.last) { $("playerName").value = ALL.last; settings.name = ALL.last; }
-renderSkills(); renderBest(); renderProfile();
-$("homeScene").innerHTML = sceneSVG(["good", "good", "ok", "good", "good", "miss", "good"], 7);
+renderSkills(); renderBest(); renderProfile(); renderWarmup();
+$("homeScene").innerHTML = sceneSVG(["good", "good", "ok", "good", "good", "miss", "good"], 7, { ride: myRide() });
 </script>
 <!--ARTIFACT-END-->
 </html>

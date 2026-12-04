@@ -1,14 +1,38 @@
-# Summit Math
+# Ohio Math Road Trip
 
-A 5th-grade math practice game aligned to **Ohio's Learning Standards for Mathematics (2017)** and **Ohio's Model Curriculum with Instructional Supports, Grade 5 (2018)**. Students climb a mountain trail. Each question is one step, and 10 questions reach the summit.
+A 5th-grade math practice game aligned to **Ohio's Learning Standards for Mathematics (2017)** and **Ohio's Model Curriculum with Instructional Supports, Grade 5 (2018)**. Students take a road trip across Ohio: each skill is a real Ohio place, each standards domain is a region of the state, and every 10 questions is one trip. (The folder is still named `summit-math` so saved progress and links keep working.)
 
 **To play:** open `index.html` in any web browser (Chromebook, laptop, tablet, phone). No installs and no logins.
+
+## Ohio road trip theme
+
+| Region | Places (skill) |
+|---|---|
+| Central Ohio (5.OA) | Columbus (parentheses & expressions), Ohio Caverns (two-rule patterns) |
+| Northeast Ohio (5.NBT) | Cleveland (place value), Cuyahoga Valley National Park (powers of ten), Akron (compare decimals), Canton (rounding), Youngstown (multiplication), Ashtabula County (division), Headlands Beach (decimal operations) |
+| Southwest Ohio (5.NF) | Cincinnati (add & subtract fractions), Dayton (fractions as division), Hueston Woods (multiply fractions), Caesar Creek (scaling), Serpent Mound (divide with unit fractions) |
+| Southeast Ohio (5.MD) | Hocking Hills (customary conversions), Marietta (line plots), Athens (volume) |
+| Northwest Ohio (5.G) | Toledo (coordinate plane), Put-in-Bay (triangles & quadrilaterals) |
+
+Each place has three passport stamps: **Visit → Explore → Gold** (the three difficulty levels). The passport map is a drawn map of Ohio with Lake Erie, the Ohio River, and the student's own vehicle driving the route.
+
+## Learning features
+
+- **Read aloud:** every question (and every hint and worked solution) can be read aloud with the Chromebook's built-in voice. Fractions are read the way teachers say them ("3 fourths", "2 and 1 third").
+- **Daily warm-up:** 5 quick questions from skills the student has already practiced, starting with the ones practiced longest ago (spaced review), at the level of their highest stamp. No timer and no goal screen.
+- **Visual models:** fraction bars (add/subtract), area models (fraction × fraction, multi-digit multiplication), tape diagrams (unit fraction division), hundredths grids (decimal ÷ whole number), and number lines (rounding). Models shown during a question never give away the answer; the full model appears in the worked solution.
+- **Find the mistake:** a classmate's 3-step solution with one wrong step, for 8 skills (powers of ten, rounding, multiplication, decimals, adding fractions, multiplying fractions, dividing unit fractions, volume). Each targets a common misconception, such as adding denominators or treating 10³ as 10 × 3.
+- **Ohio word problems:** the Ohio State Fair, the Statehouse, Hocking Hills, Lake Erie, Cuyahoga Valley, buckeye candy, a Toledo glass factory, and more.
+- **Challenge questions:** after some correct answers on a road trip, students may take an optional harder question for double points. A missed challenge never goes on the fix list.
+- **Unlockables (garage):** vehicles unlock with stamps (pickup at 5, camper van at 12, convertible at 20, tour bus at 30, hot-air balloon at 45). Paint colors unlock with daily warm-ups, fixed misses, challenge wins, and Gold stamps. These are cosmetic only.
+
+All progress stays on the student's Chromebook. Nothing is sent anywhere.
 
 ## Standards coverage
 
 Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick single skills or use **Select unit** to choose a whole domain.
 
-| Skill in the game | Ohio standard(s) | Base camp / Ridge / Peak |
+| Skill in the game | Ohio standard(s) | Visit / Explore / Gold |
 |---|---|---|
 | Parentheses & expressions | 5.OA.1, 5.OA.2 | Evaluate one-step parenthesized expressions, words → expression · interpret 3 × (18,932 + 921) without calculating, distributive form (6 × 30) + (6 × 7) · decimals in expressions, expression → words |
 | Two-rule patterns | 5.OA.3 | Next term · relationship between matching terms · ordered pair from matching terms |
@@ -49,19 +73,19 @@ Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick s
 
 ## Progress, goals, and fixing misses
 
-- **Summit map:** an illustrated 2D mountain panorama (students drag to explore and tap a peak), with each of the 19 skills as a mountain with three flags (Base camp, Ridge, Peak). A snowy summit means all three are earned, and new flags are planted with a short celebration at the end of the round. A student earns a flag by getting **4 of their last 5** questions at that level right on the first try. Earning a higher flag also fills in the ones below it, and flags are never taken away. The map also shows a growth chart of first-try correct answers across recent climbs, with each goal marked.
-- **Auto difficulty picks up where the student left off:** each skill starts at the level just above the student's highest flag.
-- **Goal before every round:** students choose how many they'll get right on the first try (or correct, in Sprint). The suggestion is one more than last time. A goal meter shows progress during the climb, and the end screen compares the result to the goal and to the last climb.
+- **Passport map:** an illustrated map of Ohio. Tapping a place shows that skill's stamps and progress. New stamps are pressed onto the map with a short celebration at the end of a trip. A student earns a stamp by getting **4 of their last 5** questions at that level right on the first try. Earning a higher stamp also fills in the ones below it, and stamps are never taken away. The map also shows a growth chart of first-try correct answers across recent trips, with each goal marked.
+- **Auto difficulty picks up where the student left off:** each skill starts at the level just above the student's highest stamp.
+- **Goal before every round:** students choose how many they'll get right on the first try (or correct, in Sprint). The suggestion is one more than last time. A goal meter shows progress during the trip, and the end screen compares the result to the goal and to the last trip.
 - **Fix my misses:** any question that needed a hint or was missed goes on the student's fix list (up to 30). A fix-it round serves a new version of each one at the same skill and level. A first-try correct answer marks it "Fixed it!" and removes it from the list.
 - **One map per Chromebook:** progress is saved in the browser on the student's own Chromebook (students are one-to-one). The name is only a label for the map and the teacher report, so changing it never hides progress. Nothing is sent anywhere.
 - **Backup code:** under *Back up or restore my progress*, students can copy a code (paste it into a Google Doc) and restore their map on a new or repaired Chromebook, or after browser data is cleared.
 - **Keep one link:** browser storage belongs to the page's web address. Give students the same link all year; opening the game from a different address starts a fresh map (the backup code can bring it over).
-- The teacher report now includes the goal, new flags, misses fixed, and the student's flag total.
+- The teacher report now includes the goal, new stamps, misses fixed, and the student's stamp total.
 
 ## How it works
 
-- **Modes:** *Climb* (10 questions, untimed) or *Sprint* (2 minutes). Note: the model curriculum says "fluency does not imply timed tests," so Climb is the default. Sprint is optional.
-- **Difficulty:** Base camp / Ridge / Peak, or **Auto**, which moves each skill up a level after 2 first-try correct answers and back down after a miss.
+- **Modes:** *Road trip* (10 questions, untimed) or *Sprint* (2 minutes). Note: the model curriculum says "fluency does not imply timed tests," so Road trip is the default. Sprint is optional.
+- **Difficulty:** Visit / Explore / Gold, or **Auto**, which moves each skill up a level after 2 first-try correct answers and back down after a miss.
 - **Second chances:** a wrong answer gets a hint and one more try. A second miss shows the answer with worked steps.
 - **Answers:** whole numbers, decimals (`3.75`), fractions (`3/4`), mixed numbers (`2 1/3`), dollar amounts (`$12.55`), points (`4,7`), or tapping a choice.
 - **Sound:** off by default. Students can turn it on with the Sound button, and the choice is remembered on that device. Only correct answers and finishing a round make a quiet chime; wrong answers are silent.

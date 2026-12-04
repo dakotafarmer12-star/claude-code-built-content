@@ -1,3 +1,3 @@
 # claude-code-built-content
 
-- [Summit Math](summit-math/) — a 5th-grade math practice game.
+- [Ohio Math Road Trip](summit-math/) — a 5th-grade math practice game aligned to Ohio's standards.
