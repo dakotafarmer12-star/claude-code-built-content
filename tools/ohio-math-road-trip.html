@@ -66,7 +66,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 .brand svg { width: 38px; height: 38px; flex: none; }
 .brand h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.01em; }
 .brand small { display: block; font-family: var(--body); font-weight: 400; font-size: .8rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-.iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: .9rem; }
+.iconbtn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; font-size: .9rem; color: var(--ink); text-decoration: none; }
 
 /* Generic */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
@@ -361,6 +361,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
       <div><h1>Ohio Math Road Trip</h1><small>Grade 5 · Ohio's Learning Standards</small></div>
     </div>
     <div class="row">
+      <a class="iconbtn" id="hubLink" href="../" hidden>← Math Hub</a>
       <button class="iconbtn" id="soundBtn" type="button" aria-pressed="false">Sound: off</button>
       <button class="iconbtn" id="homeBtn" type="button" hidden>Quit to home</button>
     </div>
@@ -2874,6 +2875,8 @@ $("copyBtn").onclick = () => {
 };
 
 /* Initial render */
+/* on the class Math Hub site, link back to it */
+$("hubLink").hidden = !/\/tools\/[^/]*$/.test(location.pathname);
 if (ALL.last) { $("playerName").value = ALL.last; settings.name = ALL.last; }
 renderSkills(); renderBest(); renderProfile(); renderWarmup();
 $("homeScene").innerHTML = sceneSVG(["good", "good", "ok", "good", "good", "miss", "good"], 7, { ride: myRide() });

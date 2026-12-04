@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Hub for Families</title>
+<meta name="description" content="How families can use the 5th grade math tools at home.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><img src="assets/icon.svg" alt="">Math Hub</a>
+  <nav class="nav" aria-label="Site"><a href="./">Tools</a><a href="families.html" aria-current="page">Families</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">For families</div>
+    <h1>Math at home, in 10 minutes.</h1>
+    <p>You don't need to know the method we use in class. The tools show the steps. Your job is to ask good questions.</p>
+  </section>
+
+  <section class="week" aria-labelledby="wk">
+    <div class="panel main" id="weekMain"></div>
+    <div class="panel coming" id="weekComing"></div>
+  </section>
+
+  <h2 class="section-h">How to use the tools</h2>
+  <div class="cols">
+    <div class="panel tip" style="--uc:var(--t4)"><span class="n">1</span><h3>Explore together</h3><p>Let your child play with the model first. Ask what they notice before they look at the steps.</p></div>
+    <div class="panel tip" style="--uc:var(--t5)"><span class="n">2</span><h3>Learn the steps</h3><p>Have your child read each step out loud and explain it to you. Teaching it is the best practice.</p></div>
+    <div class="panel tip" style="--uc:var(--t1)"><span class="n">3</span><h3>Practice a little</h3><p>Five problems a night is plenty. Mistakes are fine. The hints explain what to try next.</p></div>
+  </div>
+
+  <h2 class="section-h">Questions to ask</h2>
+  <div class="panel" style="margin-bottom:36px">
+    <ul class="ask">
+      <li>“What did you estimate first? Does your answer make sense?”</li>
+      <li>“Can you show me with the model or a picture?”</li>
+      <li>“Where did the decimal point go, and why?”</li>
+      <li>“Is the answer bigger or smaller than the number you started with? Why?”</li>
+    </ul>
+  </div>
+
+  <a class="btn" href="./">See all the tools →</a>
+</main>
+
+<footer><div class="wrap">Tools save progress on the device you use. No sign-in, and no names are collected.</div></footer>
+
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const w=THIS_WEEK,u=UNITS.find(x=>x.id===w.unit)||{name:"",color:"var(--primary)"},t=TOOLS.find(x=>x.id===w.practice);
+$("weekMain").style.setProperty("--uc",u.color);
+$("weekMain").innerHTML='<span class="tag hot">This week · '+esc(w.dates)+'</span><h2 id="wk">'+esc(w.focus)+'</h2><p class="sub">'+esc(u.name)+' · '+esc(w.lessons)+'</p><ul class="days">'+w.days.map(d=>'<li><b>'+esc(d.day)+'</b>'+esc(d.text)+'</li>').join("")+'</ul>'+(t?'<a class="btn" href="'+esc(t.url)+'">Practice in the '+esc(t.title)+' →</a>':'');
+$("weekComing").innerHTML='<h3>Coming up</h3><ul>'+w.coming.map(c=>'<li><span class="d">'+esc(c.date)+'</span><span>'+esc(c.text)+'</span></li>').join("")+'</ul>';
+</script>
+</body>
+</html>

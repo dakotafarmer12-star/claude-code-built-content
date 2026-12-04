@@ -1,8 +1,8 @@
 # Ohio Math Road Trip
 
-A 5th-grade math practice game aligned to **Ohio's Learning Standards for Mathematics (2017)** and **Ohio's Model Curriculum with Instructional Supports, Grade 5 (2018)**. Students take a road trip across Ohio: each skill is a real Ohio place, each standards domain is a region of the state, and every 10 questions is one trip. (The folder is still named `summit-math` so saved progress and links keep working.)
+A 5th-grade math practice game aligned to **Ohio's Learning Standards for Mathematics (2017)** and **Ohio's Model Curriculum with Instructional Supports, Grade 5 (2018)**. Students take a road trip across Ohio: each skill is a real Ohio place, each standards domain is a region of the state, and every 10 questions is one trip.
 
-**To play:** open `index.html` in any web browser (Chromebook, laptop, tablet, phone). No installs and no logins.
+**To play:** open the Math Hub and choose *Ohio Math Road Trip*, or open `tools/ohio-math-road-trip.html` in any web browser (Chromebook, laptop, tablet, phone). No installs and no logins.
 
 ## Ohio road trip theme
 
