@@ -25,7 +25,8 @@ const THIS_WEEK = {
 };
 
 const UNITS = [
-  { id: "unit3", name: "Unit 3", title: "Multiply & Divide Decimals and Fractions", lessons: "Lessons 15–24", color: "#E63946" }
+  { id: "unit3", name: "Unit 3", title: "Multiply & Divide Decimals and Fractions", lessons: "Lessons 15–24", color: "#E63946" },
+  { id: "allyear", name: "All year", title: "Practice across every Grade 5 standard", lessons: "Ohio's Learning Standards", color: "#E8702F" }
 ];
 
 const TOOLS = [
@@ -38,5 +39,15 @@ const TOOLS = [
     for: ["Students", "Families"],
     blurb: "Explore with live models, learn the steps, then practice. Includes a quiz builder and a progress page.",
     topics: ["multiply decimals", "divide decimals", "fractions as division", "multiply fractions", "area model", "scaling", "divide unit fractions", "word problems", "review", "quiz"]
+  },
+  {
+    id: "ohio-math-road-trip",
+    unit: "allyear",
+    title: "Ohio Math Road Trip",
+    url: "tools/ohio-math-road-trip.html",
+    type: "Game",
+    for: ["Students"],
+    blurb: "Drive across Ohio and collect passport stamps at real places. Covers every Grade 5 standard, with a daily warm-up, hands-on questions, and read-aloud.",
+    topics: ["game", "practice", "warm-up", "all units", "order of operations", "patterns", "place value", "decimals", "rounding", "multiply", "divide", "fractions", "volume", "conversions", "line plots", "coordinate plane", "shapes", "review"]
   }
 ];
