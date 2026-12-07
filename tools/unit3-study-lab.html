@@ -266,6 +266,62 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
 .card.exploring .bigidea,.card.exploring .bigidea + .ra,.card.exploring .lt > div:first-child{display:none}
 .card.exploring .lt{grid-template-columns:minmax(0,1fr)}
 .card.exploring .model{max-width:720px}
+/* v7: hands-on builds and find the mistake */
+.stage.fix{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink)}
+.steps-pick{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.steps-pick button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font:700 17px var(--font);cursor:pointer;min-height:48px}
+.steps-pick button:hover:not(:disabled){border-color:var(--primary)}
+.steps-pick button b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--soft);font:800 14px var(--display)}
+.steps-pick button.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.steps-pick button.right{border-color:var(--good);background:var(--good-bg)}
+.steps-pick button.found{border-color:var(--bad);background:var(--bad-bg);text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.steps-pick button:disabled{cursor:default}
+.counter{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.counter b{min-width:28px;text-align:center;font:800 22px var(--display)}
+/* area model fill */
+.amf{display:grid;gap:0;width:100%;max-width:560px}
+.amf .tl{text-align:center;font:700 15px var(--font);color:var(--muted);padding:0 0 6px}
+.amf .sd{display:grid;place-items:center;font:800 24px var(--display);padding-right:10px}
+.amf .bx{display:grid;place-content:center;gap:6px;min-height:110px;border:2.5px solid var(--stroke);border-right-width:0;background:var(--shape);padding:8px 4px;text-align:center}
+.amf .bx:last-child{border-right-width:2.5px}
+.amf .bx small{font-size:13px;color:var(--muted);font-weight:700}
+.amf .bx input{width:min(86px,100%);text-align:center;font-size:18px;padding:6px 4px}
+.amf .bx.ok{background:var(--good-bg)} .amf .bx.no{background:var(--bad-bg)}
+/* deal it out */
+.pool,.bins{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.pool{min-height:72px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:var(--card)}
+.bins .bin{flex:1 1 120px;min-height:96px;border:2px solid var(--stroke);border-radius:12px;padding:8px;background:var(--card);display:grid;align-content:start;gap:6px}
+.bins .bin h4{margin:0;font:700 14px var(--font);color:var(--muted)}
+.mat{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
+.rod{width:9px;height:60px;border:1.5px solid var(--stroke);border-radius:2px;background:var(--t2);background-image:repeating-linear-gradient(0deg,transparent 0 4.5px,rgb(0 0 0 / .25) 4.5px 6px)}
+.hund{width:9px;height:9px;border:1.5px solid var(--stroke);border-radius:2px;background:var(--shape2)}
+.tstrip{display:grid;grid-template-columns:repeat(10,1fr);border:2.5px solid var(--stroke);border-radius:8px;overflow:hidden;background:var(--card)}
+.tstrip button{min-height:44px;border:0;border-right:1.5px solid color-mix(in srgb,var(--stroke) 45%,transparent);background:var(--card);cursor:pointer;font:700 12px var(--font);color:var(--ink);padding:0}
+.tstrip button:last-child{border-right:0}
+.tstrip button.g0{background:var(--shape)} .tstrip button.g1{background:var(--shape2)}
+.tstrip button.gs{border-right:3px solid var(--stroke)}
+/* pizzas */
+.pizzas{display:flex;flex-wrap:wrap;gap:14px}
+.pizzas svg{width:110px;height:110px}
+.plegend{display:flex;flex-wrap:wrap;gap:12px;font-weight:700;font-size:15px}
+.plegend i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--stroke);vertical-align:-3px;margin-right:6px}
+/* counters */
+.cgroups{display:grid;gap:8px}
+.cgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);cursor:pointer;min-height:44px;font:inherit;color:inherit;text-align:left}
+.cgrp.on{border-color:var(--stroke);background:var(--shape3)}
+.cgrp:disabled{cursor:default}
+.ctr{width:22px;height:22px;border-radius:50%;background:var(--t4);border:1.5px solid var(--stroke)}
+/* number line predict */
+.nl{position:relative;padding:34px 8px 30px}
+.nl .ln{height:4px;background:var(--stroke);border-radius:2px;position:relative}
+.nl .tk{position:absolute;top:-8px;width:2px;height:20px;background:var(--stroke)}
+.nl .tl{position:absolute;top:16px;transform:translateX(-50%);font:700 14px var(--font)}
+.nl .mk{position:absolute;top:-36px;transform:translateX(-50%);font:800 13px var(--font);padding:2px 8px;border-radius:8px;white-space:nowrap}
+.nl .mk.st{background:var(--ink);color:var(--card)}
+.nl .mk.me{background:var(--primary);color:var(--primary-ink);top:-36px}
+.nl .mk.ans{background:var(--good);color:#fff;top:40px}
+.nl input[type=range]{width:100%;margin:44px 0 0;accent-color:var(--primary);min-height:32px}
+@media (max-width:520px){.pizzas svg{width:88px;height:88px}.amf .bx{min-height:96px}.amf .sd{font-size:20px;padding-right:6px}}
 .lesson-head.plain{grid-template-columns:1fr}
 .lesson-head.plain > *{grid-column:1}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -321,6 +377,8 @@ footer{margin-top:28px;font-size:14px;color:var(--muted)}
         <li>Pick a lesson tab at the top.</li>
         <li><b>Explore:</b> play with the model first. Make a prediction. Stuck? Tap "Show me the steps."</li>
         <li><b>Learn:</b> read the big idea. Step through the examples one step at a time.</li>
+        <li><b>Build it:</b> use the hands-on models. Share, cut, shade, and group to find the answer yourself.</li>
+        <li><b>Find the mistake:</b> catch the error in someone else's work, and tell why it's wrong.</li>
         <li><b>Practice:</b> answer questions and read the feedback.</li>
         <li><b>Study:</b> use the flashcards and the Unit Review before a test.</li>
       </ol>
@@ -1098,6 +1156,176 @@ Object.keys(EXPLORE).forEach(id=>{const x=EXPLORE[id],card=$(id).closest(".card"
     else{tries++;fb(f,"bad",tries<2?"Not yet. Hint: "+x.h:"The answer is <b>"+x.show+"</b>. "+x.h+' Read the steps below to see why.');if(tries>=2)reveal();}};
   ck.onclick=go;inp.addEventListener("keydown",e=>{if(e.key==="Enter")go();});sh.onclick=reveal;
   if(explored.has(id)){sh.hidden=true;}else{card.classList.add("exploring");x.set();}});
+
+
+/* ================= v7: hands-on builds + find the mistake ================= */
+function mkCard(sec,stage,stageText,title,intro){const s=$("p-"+sec),before=[...s.querySelectorAll(":scope > .card")].find(c=>c.querySelector(".stage.prac"));
+  const c=document.createElement("div");c.className="card";c.innerHTML='<h3><span class="stage '+stage+'">'+stageText+'</span>'+title+'</h3>'+(intro?'<p class="xi">'+intro+'</p>':'');
+  if(before)s.insertBefore(c,before);else s.appendChild(c);if(intro&&canSpeak)c.querySelector(".xi").after(raBtn(()=>intro));return c;}
+function q$(c,sel){return c.querySelector(sel);}
+function counterHTML(label){return '<div class="row"><span>'+label+'</span><span class="counter"><button type="button" class="btn ghost small" data-d="-1" aria-label="Fewer">−</button><b>1</b><button type="button" class="btn ghost small" data-d="1" aria-label="More">+</button></span></div>';}
+function wireCounter(c,min,max,get,set){c.querySelectorAll(".counter button").forEach(b=>b.onclick=()=>{const v=Math.min(max,Math.max(min,get()+ +b.dataset.d));set(v);});}
+
+/* ---- L15-16: fill in the area model (completion problems, fading) ---- */
+{const c=mkCard("mult","try","Build it","Fill in the area model","Break the decimal into parts. Multiply each part. Then add the parts.");
+  c.insertAdjacentHTML("beforeend",'<div class="big-q num" data-q></div><div class="amf" data-g></div><div class="row"><label>Total = <input type="text" inputmode="decimal" data-t aria-label="Total"></label><button class="btn" data-c>Check</button><button class="btn ghost small" data-n>New problem</button></div><div class="fb" data-f></div>');
+  let cur,done=0;
+  function nx(){const a=rnd(1,6),b=rnd(1,9),h=rnd(0,9),w=rnd(2,9);const X=a+b/10+h/100;const parts=[[a,String(a)],[b/10,fmt(b/10)]];if(h)parts.push([h/100,fmt(h/100)]);
+    cur={w,X,parts,given:done<2?1:0};q$(c,"[data-q]").textContent=w+" × "+fmt(X)+" = ?";
+    const g=q$(c,"[data-g]");const wts=[3,2,1.3];g.style.gridTemplateColumns="auto "+parts.map((p,i)=>wts[i]+"fr").join(" ");
+    g.innerHTML='<span></span>'+parts.map(p=>'<div class="tl">'+p[1]+'</div>').join("")+'<div class="sd">'+w+'</div>'+parts.map((p,i)=>'<div class="bx"><small>'+w+' × '+p[1]+'</small>'+(i<cur.given?'<b class="result">'+fmt(w*p[0])+'</b>':'<input type="text" inputmode="decimal" aria-label="'+w+' times '+p[1]+'">')+'</div>').join("");
+    q$(c,"[data-t]").value="";fb(q$(c,"[data-f]"),cur.given?"hint":"",cur.given?"The first box is done for you. Fill in the rest.":"");}
+  q$(c,"[data-c]").onclick=()=>{const bx=[...c.querySelectorAll(".amf .bx")];let allOk=true,first="";
+    bx.forEach((b,i)=>{const inp=b.querySelector("input");if(!inp)return;const want=cur.w*cur.parts[i][0],v=parse(inp.value),ok=same(v,want);b.classList.toggle("ok",ok);b.classList.toggle("no",!ok);
+      if(!ok){allOk=false;if(!first){const p=cur.parts[i];first=p[0]>=1?"Multiply the whole number part: "+cur.w+" × "+p[1]+".":p[0]>=0.1?cur.w+" × "+p[1]+" is "+cur.w+" × "+Math.round(p[0]*10)+" tenths. How many tenths is that? Write it as a decimal.":cur.w+" × "+p[1]+" is "+cur.w+" × "+Math.round(p[0]*100)+" hundredths. Write that as a decimal.";}}});
+    if(!allOk){fb(q$(c,"[data-f]"),"bad","Check the red box. "+first);return;}
+    const tot=cur.w*cur.X,v=parse(q$(c,"[data-t]").value);
+    if(isNaN(v)){fb(q$(c,"[data-f]"),"hint","All the parts are right! Now add them to get the total.");return;}
+    const est=cur.w*Math.round(cur.X);
+    if(same(v,tot)){done++;fb(q$(c,"[data-f]"),"good","Yes! "+cur.parts.map(p=>fmt(cur.w*p[0])).join(" + ")+" = "+fmt(tot)+". Estimate: "+cur.w+" × "+Math.round(cur.X)+" = "+est+", so "+fmt(tot)+" makes sense. ✓");addPoint("mult","amf"+cur.w+"x"+fmt(cur.X));}
+    else fb(q$(c,"[data-f]"),"bad","Add the parts again: "+cur.parts.map(p=>fmt(cur.w*p[0])).join(" + ")+". Line up the decimal points. Your total should be close to "+est+".");};
+  q$(c,"[data-n]").onclick=nx;nx();}
+
+/* ---- L17: deal it out (base-ten sharing) and group it (how many fit) ---- */
+{const c=mkCard("div","try","Build it","Share it or group it","");
+  c.insertAdjacentHTML("beforeend",'<div class="seg" data-m></div><div data-box></div>');
+  let mode="share";
+  function share(){const box=q$(c,"[data-box]");let g,q;do{g=rnd(2,4);q=rnd(11,32);}while(q*g>=100||(q*g)%10===0);const D=q*g;
+    let st={T:Math.floor(D/10),H:D%10,bins:Array.from({length:g},()=>({t:0,h:0}))};
+    box.innerHTML='<p class="xi">Share <b>'+fmt(D/100)+'</b> equally with <b>'+g+'</b> people. Rods are tenths. Squares are hundredths.</p><div class="big-q num">'+fmt(D/100)+' ÷ '+g+' = ?</div><h4 style="margin:0;font-size:15px">Still to share</h4><div class="pool" data-pool></div><div class="row"><button class="btn small" data-a="t">Give each person 1 tenth</button><button class="btn small" data-a="h">Give each person 1 hundredth</button><button class="btn ghost small" data-a="b">Break 1 tenth into 10 hundredths</button><button class="btn ghost small" data-a="r">Start over</button></div><div class="bins" data-bins></div><div class="row"><label>Each person gets <input type="text" inputmode="decimal" data-i aria-label="Each person gets"></label><button class="btn" data-c>Check</button><button class="btn ghost small" data-n>New problem</button></div><div class="fb" data-f></div>';
+    const f=q$(box,"[data-f]"),mat=(t,h)=>'<div class="mat">'+'<i class="rod"></i>'.repeat(t)+'<i class="hund"></i>'.repeat(h)+'</div>';
+    function draw(){q$(box,"[data-pool]").innerHTML=st.T+st.H?mat(st.T,st.H)+'<span class="muted" style="font-size:14px">'+st.T+' tenths, '+st.H+' hundredths</span>':'<span class="muted">Nothing left. Everything is shared!</span>';
+      q$(box,"[data-bins]").innerHTML=st.bins.map((b,i)=>'<div class="bin"><h4>Person '+(i+1)+'</h4>'+mat(b.t,b.h)+'</div>').join("");}
+    box.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+      if(a==="r"){st={T:Math.floor(D/10),H:D%10,bins:Array.from({length:g},()=>({t:0,h:0}))};fb(f);draw();return;}
+      if(a==="t"){if(st.T<g){fb(f,"hint",st.T?"There are only "+st.T+" tenths left. That's not enough for "+g+" people. Break a tenth into hundredths.":"No tenths left.");return;}st.T-=g;st.bins.forEach(x=>x.t++);fb(f);}
+      if(a==="h"){if(st.H<g){fb(f,"hint",st.T?"Not enough hundredths for everyone. Break a tenth into 10 hundredths.":st.H?"Only "+st.H+" hundredths left. Not enough for everyone.":"No hundredths left.");return;}st.H-=g;st.bins.forEach(x=>x.h++);fb(f);}
+      if(a==="b"){if(!st.T){fb(f,"hint","There are no tenths left to break.");return;}st.T--;st.H+=10;fb(f,"hint","1 tenth = 10 hundredths. Now there are "+st.H+" hundredths.");}
+      draw();});
+    q$(box,"[data-c]").onclick=()=>{const v=parse(q$(box,"[data-i]").value);
+      if(st.T+st.H){fb(f,"hint","Finish sharing first. Everything should be shared.");return;}
+      if(same(v,q/100)){fb(f,"good","Yes! Each person gets "+st.bins[0].t+" tenth"+(st.bins[0].t===1?"":"s")+" and "+st.bins[0].h+" hundredths = "+fmt(q/100)+". Check: "+g+" × "+fmt(q/100)+" = "+fmt(D/100)+". ✓");addPoint("div","deal"+D+"-"+g);}
+      else fb(f,"bad","Look at Person 1. Count the rods (tenths) and squares (hundredths). "+st.bins[0].t+" tenths and "+st.bins[0].h+" hundredths is what decimal?");};
+    q$(box,"[data-n]").onclick=share;draw();}
+  function group(){const box=q$(c,"[data-box]");let w,k;do{w=rnd(1,3);k=pick([2,4,5]);}while((10*w)%k);const n=10*w,ans=n/k;let cnt=0;
+    box.innerHTML='<p class="xi">How many groups of <b>'+fmt(k/10)+'</b> fit in <b>'+w+'</b>? Each strip is 1 whole cut into tenths. Tap any tenth to circle the next group.</p><div class="big-q num">'+w+' ÷ '+fmt(k/10)+' = ?</div><div class="bars" data-s></div><div class="row"><button class="btn ghost small" data-u>Undo</button><span class="muted" data-cnt></span></div><div class="row"><label>Number of groups <input type="text" inputmode="numeric" data-i aria-label="Number of groups"></label><button class="btn" data-c>Check</button><button class="btn ghost small" data-n>New problem</button></div><div class="fb" data-f></div>';
+    const f=q$(box,"[data-f]");
+    function draw(){let h="";for(let s=0;s<w;s++){h+='<div class="tstrip">';for(let j=0;j<10;j++){const i=s*10+j,gi=Math.floor(i/k),inG=gi<cnt;h+='<button type="button" class="'+(inG?"g"+(gi%2):"")+((i+1)%k===0&&inG?" gs":"")+'" aria-label="Tenth '+(i+1)+'">'+(inG&&i%k===0?(gi+1):"")+'</button>';}h+='</div>';}
+      q$(box,"[data-s]").innerHTML=h;q$(box,"[data-cnt]").textContent=cnt?cnt+" group"+(cnt>1?"s":"")+" circled":"";
+      box.querySelectorAll(".tstrip button").forEach(b=>b.onclick=()=>{if(cnt<ans){cnt++;draw();if(cnt===ans)fb(f,"hint","All the tenths are in groups. How many groups did you make?");}});}
+    q$(box,"[data-u]").onclick=()=>{if(cnt){cnt--;fb(f);draw();}};
+    q$(box,"[data-c]").onclick=()=>{const v=parse(q$(box,"[data-i]").value);if(cnt<ans){fb(f,"hint","Keep circling groups until every tenth is used.");return;}
+      if(same(v,ans)){fb(f,"good","Yes! "+ans+" groups of "+fmt(k/10)+" fit in "+w+". Check: "+ans+" × "+fmt(k/10)+" = "+w+". ✓");addPoint("div","grp"+w+"-"+k);}else fb(f,"bad","Count the numbered groups. The last group number is the answer.");};
+    q$(box,"[data-n]").onclick=group;draw();}
+  seg(q$(c,"[data-m]"),[{v:"share",t:"Share it (decimal ÷ whole number)"},{v:"group",t:"Group it (whole number ÷ decimal)"}],mode,v=>{mode=v;v==="share"?share():group();});share();}
+
+/* ---- L18: share the pizzas (fractions as division) ---- */
+{const c=mkCard("fdiv","try","Build it","Share the pizzas","Cut every pizza so each person can get a slice. Then deal the slices.");
+  c.insertAdjacentHTML("beforeend",'<div class="big-q" data-q></div>'+counterHTML("Slices in each pizza:")+'<div class="pizzas" data-z></div><div class="plegend" data-l></div><div class="row"><button class="btn small" data-deal>Deal the slices</button></div><div class="row"><label>Each person gets <input type="text" data-i aria-label="Each person gets"> of a pizza</label><button class="btn" data-c>Check</button><button class="btn ghost small" data-n>New problem</button></div><div class="fb" data-f></div>');
+  const COL=["var(--t1)","var(--t5)","var(--t4)","var(--t3)","var(--t6)"];let cur;const f=q$(c,"[data-f]");
+  function pz(k,dealt){const R=50,cx=55,cy=55;let s='<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="var(--shape2)" stroke="var(--stroke)" stroke-width="2.5"/>';
+    for(let j=0;j<k;j++){const a0=-Math.PI/2+j*2*Math.PI/k,a1=a0+2*Math.PI/k;if(dealt&&k>1)s+='<path d="M'+cx+' '+cy+' L'+(cx+R*Math.cos(a0)).toFixed(2)+' '+(cy+R*Math.sin(a0)).toFixed(2)+' A'+R+' '+R+' 0 0 1 '+(cx+R*Math.cos(a1)).toFixed(2)+' '+(cy+R*Math.sin(a1)).toFixed(2)+' Z" fill="'+COL[j%5]+'" fill-opacity=".75" stroke="var(--stroke)" stroke-width="1.5"/>';
+      else if(dealt)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+COL[0]+'" fill-opacity=".75" stroke="var(--stroke)" stroke-width="2.5"/>';
+      if(k>1)s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(a0)).toFixed(2)+'" y2="'+(cy+R*Math.sin(a0)).toFixed(2)+'" stroke="var(--stroke)" stroke-width="2"/>';}
+    return s+'</svg>';}
+  function draw(){q$(c,".counter b").textContent=cur.k;q$(c,"[data-z]").innerHTML=Array.from({length:cur.a},()=>pz(cur.k,cur.dealt)).join("");
+    q$(c,"[data-l]").innerHTML=cur.dealt?Array.from({length:cur.p},(_,i)=>'<span><i style="background:'+COL[i%5]+'"></i>Person '+(i+1)+'</span>').join(""):"";}
+  function nx(){let a,p;do{a=rnd(1,5);p=rnd(2,5);}while(a%p===0);cur={a,p,k:1,dealt:false};q$(c,"[data-q]").textContent=p+" people share "+a+" pizza"+(a>1?"s":"")+" equally. How much does each person get?";q$(c,"[data-i]").value="";fb(f);draw();}
+  wireCounter(c,1,10,()=>cur.k,v=>{cur.k=v;cur.dealt=false;fb(f);draw();});
+  q$(c,"[data-deal]").onclick=()=>{if(cur.k!==cur.p){fb(f,"hint",cur.k<cur.p?"There aren't enough slices in each pizza for "+cur.p+" people to each get one. Cut more slices.":"Too many slices. Each person should get exactly 1 slice from each pizza. Cut "+cur.p+" slices.");return;}cur.dealt=true;draw();fb(f,"hint","Each color is one person. Count Person 1's slices. Each slice is 1/"+cur.p+" of a pizza.");};
+  q$(c,"[data-c]").onclick=()=>{if(!cur.dealt){fb(f,"hint","Cut and deal the slices first.");return;}const v=parse(q$(c,"[data-i]").value),ans=cur.a/cur.p;
+    if(same(v,ans)){fb(f,"good","Yes! Each person gets "+cur.a+" slice"+(cur.a>1?"s":"")+" of 1/"+cur.p+", so "+cur.a+" ÷ "+cur.p+" = "+cur.a+"/"+cur.p+(cur.a>cur.p?" = "+mixed(cur.a,cur.p):"")+". ✓");addPoint("fdiv","pz"+cur.a+"-"+cur.p);}
+    else if(same(v,cur.p/cur.a))fb(f,"bad","Careful: the number of pizzas goes on top. "+cur.a+" pizzas ÷ "+cur.p+" people = "+cur.a+"/"+cur.p+".");
+    else fb(f,"bad","Person 1 has "+cur.a+" slice"+(cur.a>1?"s":"")+". Each slice is 1/"+cur.p+". So Person 1 has "+cur.a+" × 1/"+cur.p+". Write that as a fraction.");};
+  q$(c,"[data-n]").onclick=nx;nx();}
+
+/* ---- L19: fraction of a set (equal groups) ---- */
+{const c=mkCard("fmult","try","Build it","Find a fraction of a group","The bottom number tells how many equal groups to make. The top number tells how many groups to take.");
+  c.insertAdjacentHTML("beforeend",'<div class="big-q" data-q></div>'+counterHTML("Equal groups:")+'<div class="cgroups" data-g></div><div class="row"><label>Answer = <input type="text" inputmode="numeric" data-i aria-label="Answer"></label><button class="btn" data-c>Check</button><button class="btn ghost small" data-n>New problem</button></div><div class="fb" data-f></div>');
+  let cur;const f=q$(c,"[data-f]");
+  function draw(){q$(c,".counter b").textContent=cur.k;const g=q$(c,"[data-g]"),even=cur.n%cur.k===0;
+    if(!even){g.innerHTML='<div class="cgrp" style="cursor:default">'+'<i class="ctr"></i>'.repeat(cur.n)+'<span class="muted" style="font-size:14px">'+cur.n+' can\'t be split into '+cur.k+' equal groups.</span></div>';return;}
+    const per=cur.n/cur.k;g.innerHTML=Array.from({length:cur.k},(_,i)=>'<button type="button" class="cgrp'+(cur.sel.has(i)?" on":"")+'" data-gi="'+i+'" aria-pressed="'+cur.sel.has(i)+'" '+(cur.k===cur.b?"":"disabled")+'>'+'<i class="ctr"></i>'.repeat(per)+'</button>').join("");
+    g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.gi;cur.sel.has(i)?cur.sel.delete(i):cur.sel.add(i);draw();});}
+  function nx(){const b=rnd(2,6),a=rnd(1,b-1),per=rnd(2,4);cur={a,b,n:b*per,k:1,sel:new Set()};q$(c,"[data-q]").textContent="Find "+a+"/"+b+" of "+cur.n+".";q$(c,"[data-i]").value="";fb(f,"hint","Step 1: make "+b+" equal groups.");draw();}
+  wireCounter(c,1,8,()=>cur.k,v=>{cur.k=v;cur.sel.clear();if(v===cur.b)fb(f,"hint","Step 2: tap "+cur.a+" group"+(cur.a>1?"s":"")+" to take "+cur.a+"/"+cur.b+".");else fb(f);draw();});
+  q$(c,"[data-c]").onclick=()=>{if(cur.k!==cur.b){fb(f,"hint","The bottom number is "+cur.b+", so make "+cur.b+" equal groups first.");return;}
+    if(cur.sel.size!==cur.a){fb(f,"hint","The top number is "+cur.a+". Tap "+cur.a+" group"+(cur.a>1?"s":"")+".");return;}
+    const v=parse(q$(c,"[data-i]").value),ans=cur.a*cur.n/cur.b;
+    if(same(v,ans)){fb(f,"good","Yes! "+cur.n+" ÷ "+cur.b+" = "+cur.n/cur.b+" in each group. "+cur.a+" groups × "+cur.n/cur.b+" = "+ans+". So "+cur.a+"/"+cur.b+" × "+cur.n+" = "+ans+". ✓");addPoint("fmult","set"+cur.a+"-"+cur.b+"-"+cur.n);}
+    else fb(f,"bad","Count the dots in the groups you picked.");};
+  q$(c,"[data-n]").onclick=nx;nx();}
+
+/* ---- L21-22: predict where the product lands (scaling) ---- */
+{const c=mkCard("scale","try","Build it","Predict the landing spot","Slide to show where you think the answer lands. Then check.");
+  c.insertAdjacentHTML("beforeend",'<div class="big-q num" data-q></div><div class="nl" data-l></div><div class="row"><button class="btn" data-c>Check my prediction</button><button class="btn ghost small" data-n>New problem</button></div><div class="fb" data-f></div><p class="muted num" data-s></p>');
+  const FR=[[1,2],[3,4],[2,3],[1,4],[5,6],[3,2],[5,4],[7,4],[1,1],[4,3],[5,2],[2,5]];let cur,streak=0;const f=q$(c,"[data-f]");
+  function draw(show){const L=q$(c,"[data-l]"),M=cur.max,pos=v=>(v/M*100).toFixed(2)+"%";let tk="";for(let v=0;v<=M;v+=cur.step)tk+='<i class="tk" style="left:'+pos(v)+'"></i><span class="tl" style="left:'+pos(v)+'">'+v+'</span>';
+    L.innerHTML='<div class="ln">'+tk+'<span class="mk st" style="left:'+pos(cur.n)+'">start: '+cur.n+'</span><span class="mk me" data-me style="left:'+pos(cur.g)+'">you: '+fmt(cur.g)+'</span>'+(show?'<span class="mk ans" style="left:'+pos(cur.ans)+'">answer: '+mixed(cur.ans*cur.fd,cur.fd)+'</span>':'')+'</div><input type="range" min="0" max="'+M+'" step="0.25" value="'+cur.g+'" aria-label="Your prediction">';
+    const r=L.querySelector("input");r.oninput=()=>{cur.g=+r.value;const m=L.querySelector("[data-me]");m.style.left=pos(cur.g);m.textContent="you: "+fmt(cur.g);};}
+  function nx(){const [a,b]=pick(FR);let n;do{n=rnd(4,12);}while(n*a%b);cur={n,a,b,fd:1,ans:n*a/b,g:0};cur.max=Math.max(2*n,Math.ceil(cur.ans+2));cur.step=cur.max>16?4:2;cur.max=Math.ceil(cur.max/cur.step)*cur.step;
+    q$(c,"[data-q]").textContent=n+" × "+(a===b?"1":a+"/"+b)+" = ?";fb(f);draw(false);}
+  q$(c,"[data-c]").onclick=()=>{const rel=cur.a<cur.b?"less":cur.a>cur.b?"more":"same",gRel=same(cur.g,cur.n)?"same":cur.g<cur.n?"less":"more",close=Math.abs(cur.g-cur.ans)<=cur.max*0.08;draw(true);
+    const why=rel==="less"?cur.a+"/"+cur.b+" is less than 1, so the answer is less than "+cur.n+".":rel==="more"?cur.a+"/"+cur.b+" is more than 1, so the answer is more than "+cur.n+".":"Multiplying by 1 keeps "+cur.n+" the same.";
+    if(gRel===rel){streak++;fb(f,"good",(close?"Great prediction! ":"Right side! ")+why+" The answer is "+fmt(cur.ans)+"."+(close?"":" Next time, think about how far: "+cur.a+"/"+cur.b+" of "+cur.n+"."));addPoint("scale","nl"+cur.n+"-"+cur.a+"-"+cur.b);}
+    else{streak=0;fb(f,"bad","Look again. "+why+" The answer is "+fmt(cur.ans)+".");}
+    q$(c,"[data-s]").textContent=streak>1?"Streak: "+streak+" in a row":"";};
+  q$(c,"[data-n]").onclick=nx;nx();}
+
+/* ---- L23-24: share a unit fraction (unit fraction ÷ whole) ---- */
+{const c=mkCard("unit","try","Build it","Share the piece","A piece of a whole is shared equally. Split it, then see what part of the whole each share is.");
+  c.insertAdjacentHTML("beforeend",'<div class="big-q" data-q></div>'+counterHTML("Split each part into:")+'<div class="bars" data-b></div><p class="muted" data-s style="margin:0"></p><div class="row"><label>Each share = <input type="text" data-i aria-label="Each share"> of the whole</label><button class="btn" data-c>Check</button><button class="btn ghost small" data-n>New problem</button></div><div class="fb" data-f></div>');
+  let cur;const f=q$(c,"[data-f]");
+  function draw(){q$(c,".counter b").textContent=cur.k;let h='<div class="bar">';for(let i=0;i<cur.b;i++)for(let j=0;j<cur.k;j++){const cls=[];if(i===0)cls.push(j===0&&cur.k===cur.n?"on2":"on");if(j===cur.k-1&&i<cur.b-1)cls.push("thick");h+='<span class="'+cls.join(" ")+'"></span>';}
+    q$(c,"[data-b]").innerHTML=h+'</div>';q$(c,"[data-s]").textContent=cur.k===1?"The shaded part is 1/"+cur.b+" of the whole.":"The whole now has "+cur.b*cur.k+" small pieces.";}
+  function nx(){const b=rnd(2,5),n=rnd(2,4);cur={b,n,k:1};q$(c,"[data-q]").textContent=n+" friends share 1/"+b+" of a pan of brownies equally. 1/"+b+" ÷ "+n+" = ?";q$(c,"[data-i]").value="";fb(f);draw();}
+  wireCounter(c,1,6,()=>cur.k,v=>{cur.k=v;fb(f,v===cur.n?"hint":"",v===cur.n?"The orange piece is one friend's share. How many of those pieces fill the whole pan?":"");draw();});
+  q$(c,"[data-c]").onclick=()=>{if(cur.k!==cur.n){fb(f,"hint","There are "+cur.n+" friends, so split each part into "+cur.n+" pieces.");return;}const v=parse(q$(c,"[data-i]").value),ans=1/(cur.b*cur.n);
+    if(same(v,ans)){fb(f,"good","Yes! The whole has "+cur.b*cur.n+" small pieces, so each share is 1/"+cur.b*cur.n+". Check: "+cur.n+" × 1/"+cur.b*cur.n+" = "+cur.n+"/"+cur.b*cur.n+" = 1/"+cur.b+". ✓");addPoint("unit","shp"+cur.b+"-"+cur.n);}
+    else if(same(v,1/cur.n))fb(f,"bad","1/"+cur.n+" is each friend's part of the shaded piece. The question asks what part of the whole pan. Count all the small pieces in the whole bar.");
+    else fb(f,"bad","Count all the small pieces in the whole bar. One share is 1 of those pieces.");};
+  q$(c,"[data-n]").onclick=nx;nx();}
+
+/* ---- find the mistake (erroneous examples) ---- */
+const MISTAKES={
+ mult:[
+  {p:"4 × 2.35 = ?",s:["Estimate: 4 × 2 = 8","4 × 2 = 8","4 × 0.35 = 14","8 + 14 = 22"],w:2,r:["4 × 35 hundredths = 140 hundredths, which is 1.4, not 14","4 × 0.35 should be 0.14","You should add 4 + 0.35"],fix:"4 × 0.35 = 1.4. So 8 + 1.4 = 9.4. That is close to the estimate of 8."},
+  {p:"6 × 1.7 = ?",s:["Estimate: 6 × 2 = 12","6 × 1 = 6","6 × 0.7 = 0.42","6 + 0.42 = 6.42"],w:2,r:["6 × 7 tenths = 42 tenths, which is 4.2","6 × 0.7 should be 67","The estimate should be 6 × 1 = 6"],fix:"6 × 0.7 = 4.2. So 6 + 4.2 = 10.2. That is close to 12."},
+  {p:"5 × 0.8 = ?",s:["Estimate: 5 × 1 = 5","5 × 8 = 40","So 5 × 0.8 = 0.4"],w:2,r:["40 tenths is 4, and the estimate says about 5","5 × 8 should be 45","The estimate should be 5 × 0 = 0"],fix:"5 × 8 tenths = 40 tenths = 4. The answer 4 is close to the estimate of 5."},
+  {p:"3 × 4.6 = ?",s:["Estimate: 3 × 5 = 15","3 × 4 = 12","3 × 0.6 = 1.8","Write the parts side by side: 121.8"],w:3,r:["The parts must be added: 12 + 1.8 = 13.8","3 × 0.6 should be 18","The estimate should be 3 × 4 = 7"],fix:"Add the parts: 12 + 1.8 = 13.8. That is close to 15."}],
+ div:[
+  {p:"0.84 ÷ 4 = ?",s:["Estimate: 0.8 ÷ 4 = 0.2","Share 8 tenths: each gets 2 tenths","Share 4 hundredths: each gets 1 hundredth","Answer: 2.1"],w:3,r:["2 tenths and 1 hundredth is 0.21, and the estimate says about 0.2","8 tenths ÷ 4 should be 4 tenths","You can't share hundredths"],fix:"2 tenths + 1 hundredth = 0.21. Check: 4 × 0.21 = 0.84."},
+  {p:"0.72 ÷ 4 = ?",s:["Share 7 tenths: each gets 1 tenth, and 3 tenths are left","Throw away the 3 leftover tenths","Share 2 hundredths: not enough for everyone","Answer: 0.1"],w:1,r:["Break the 3 leftover tenths into 30 hundredths and keep sharing","7 tenths ÷ 4 should be 2 tenths each","There should be 4 tenths left"],fix:"3 tenths = 30 hundredths. 30 + 2 = 32 hundredths ÷ 4 = 8 hundredths each. 0.1 + 0.08 = 0.18. Check: 4 × 0.18 = 0.72."},
+  {p:"3 ÷ 0.5 = ?",s:["Ask: how many 0.5s fit in 3?","2 halves fit in 1 whole","So 3 ÷ 0.5 = 1.5"],w:2,r:["2 halves in each of 3 wholes is 6 halves","2 halves don't fit in 1 whole","You should multiply 3 × 0.5"],fix:"3 wholes × 2 halves = 6. Check: 6 × 0.5 = 3."},
+  {p:"2 ÷ 0.4 = ?",s:["Ask: how many 0.4s fit in 2?","2 wholes = 20 tenths","20 tenths ÷ 4 tenths = 80"],w:2,r:["20 ÷ 4 = 5, not 80","2 wholes should be 2 tenths","The question should be how many 2s fit in 0.4"],fix:"20 tenths ÷ 4 tenths = 5. Check: 5 × 0.4 = 2."}],
+ fdiv:[
+  {p:"4 friends share 3 pizzas. How much does each get?",s:["Cut each pizza into 4 slices","Each friend gets 1 slice from each pizza: 3 slices","Each slice is 1/3, so each friend gets 3/3 = 1 pizza"],w:2,r:["Each pizza is cut into 4 slices, so each slice is 1/4","Each friend should get 4 slices","You should cut each pizza into 3 slices"],fix:"Each slice is 1/4. 3 slices of 1/4 = 3/4 of a pizza. 3 ÷ 4 = 3/4."},
+  {p:"Write 7 ÷ 2 as a fraction.",s:["7 ÷ 2 means 7 things shared by 2 people","Write it as 2/7"],w:1,r:["The number being shared (7) goes on top: 7/2","It should be 7 × 2 = 14","7 ÷ 2 means 2 things shared by 7 people"],fix:"7 ÷ 2 = 7/2 = 3 1/2. Each person gets 3 1/2."},
+  {p:"5 kids share 2 bags of trail mix. How much does each get?",s:["Write it as division: 2 ÷ 5","2 ÷ 5 = 2/5","Each kid gets 5/2 bags"],w:2,r:["2 ÷ 5 = 2/5, so each kid gets 2/5 of a bag","2 ÷ 5 should be 3","You should write 5 ÷ 2"],fix:"Each kid gets 2/5 of a bag. That makes sense: there are fewer bags than kids, so each gets less than 1."}],
+ fmult:[
+  {p:"Find 2/3 of 12.",s:["Split 12 into 2 equal groups","Each group has 6","Take 3 groups: 18"],w:0,r:["The bottom number (3) tells how many groups to make","12 can't be split into groups","You should add 2 + 3 + 12"],fix:"Split 12 into 3 groups of 4. Take 2 groups: 2 × 4 = 8."},
+  {p:"2/3 × 3/4 = ?",s:["2/3 × 3/4","Add the tops: 2 + 3 = 5","Add the bottoms: 3 + 4 = 7","Answer: 5/7"],w:1,r:["Multiply the tops and the bottoms: 2 × 3 = 6, 3 × 4 = 12","You only add the bottoms","The tops should be 3 − 2 = 1"],fix:"(2 × 3)/(3 × 4) = 6/12. In the grid, 6 of 12 parts are shaded twice."},
+  {p:"A rug is 1/2 m by 3/4 m. Find its area.",s:["Area = length × width","1/2 × 3/4 = 3/8","The area is 3/8 m, so it is bigger than 1 square meter"],w:2,r:["3/8 is less than 1, so the area is less than 1 square meter","1/2 × 3/4 should be 4/6","Area = length + width"],fix:"The area is 3/8 square meter. That is less than 1 square meter because both sides are less than 1 m."}],
+ scale:[
+  {p:"Is 8 × 3/4 more or less than 8?",s:["Look at 3/4","3/4 is less than 1","Multiplying by a number less than 1 makes it bigger, so more than 8"],w:2,r:["Multiplying by a number less than 1 makes it smaller","3/4 is more than 1","You can't tell without solving"],fix:"3/4 is less than 1, so 8 × 3/4 is less than 8. It is 6."},
+  {p:"5 × 1 1/2 = ?",s:["1 1/2 is more than 1, so the answer is more than 5","5 × 1 = 5","5 × 1/2 = 1/10","5 + 1/10 = 5 1/10"],w:2,r:["5 × 1/2 is half of 5, which is 2 1/2","5 × 1 should be 6","The answer should be less than 5"],fix:"5 × 1/2 = 2 1/2. 5 + 2 1/2 = 7 1/2."},
+  {p:"Which is greater: 12 × 5/6 or 12 × 7/6?",s:["5/6 is less than 1","7/6 is more than 1","So 12 × 5/6 is greater"],w:2,r:["12 × 7/6 is greater, because 7/6 is more than 1","5/6 is more than 1","They are equal"],fix:"12 × 5/6 = 10 (less than 12). 12 × 7/6 = 14 (more than 12). So 12 × 7/6 is greater."}],
+ unit:[
+  {p:"2 ÷ 1/3 = ?",s:["Ask: how many 1/3s fit in 2?","1 whole has 3 thirds","So 2 ÷ 1/3 = 2/3"],w:2,r:["2 wholes have 3 + 3 = 6 thirds","1 whole has 2 thirds","You should multiply 2 × 1/3"],fix:"2 × 3 = 6 thirds. Check: 6 × 1/3 = 2."},
+  {p:"2 friends share 1/4 of a pizza. How much does each get?",s:["Write it: 1/4 ÷ 2","Split the 1/4 into 2 pieces","Each piece is 1/2 of the pizza"],w:2,r:["If every fourth is split in 2, the whole has 8 pieces, so each is 1/8","Each piece should be 2/4","You should do 2 ÷ 1/4 = 8"],fix:"Each friend gets 1/8 of the pizza. Check: 2 × 1/8 = 2/8 = 1/4."},
+  {p:"How many 1/5-cup scoops are in 3 cups?",s:["Write it: 3 ÷ 1/5","Each cup has 5 scoops","3 × 5 = 15 scoops","Check: 15 × 5 = 3"],w:3,r:["The check should be 15 × 1/5 = 3","3 × 5 should be 8","Each cup has 1 scoop"],fix:"15 scoops. Check: 15 × 1/5 = 15/5 = 3. ✓"}]};
+Object.keys(MISTAKES).forEach(sec=>{const c=mkCard(sec,"fix","Find the mistake","Spot the error","Someone solved this problem but made one mistake. Tap the step with the mistake. Then tell why it's wrong.");
+  c.insertAdjacentHTML("beforeend",'<div class="big-q" data-q></div><ol class="steps-pick" data-s></ol><div data-why></div><div class="fb" data-f></div><div class="row"><button class="btn ghost small" data-n>Next problem</button><span class="muted" data-pg></span></div>');
+  const bank=MISTAKES[sec];let i=0,ord=[...bank.keys()].sort(()=>Math.random()-0.5);const f=q$(c,"[data-f]");
+  function show(){const m=bank[ord[i]];let tries=0;q$(c,"[data-q]").textContent=m.p;q$(c,"[data-why]").innerHTML="";fb(f);q$(c,"[data-pg]").textContent="Problem "+(i+1)+" of "+bank.length;
+    const S=q$(c,"[data-s]");S.innerHTML=m.s.map((t,j)=>'<li><button type="button" data-j="'+j+'"><b>'+(j+1)+'</b><span>'+t+'</span></button></li>').join("");
+    S.querySelectorAll("button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+      if(j===m.w){S.querySelectorAll("button").forEach(x=>x.disabled=true);b.classList.add("found");fb(f,"hint","You found it! Step "+(j+1)+" has the mistake. Why is it wrong?");
+        const opts=m.r.map((t,k)=>({t,k})).sort(()=>Math.random()-0.5);const W=q$(c,"[data-why]");W.innerHTML='<div class="seg">'+opts.map(o=>'<button type="button" data-k="'+o.k+'">'+o.t+'</button>').join("")+'</div>';
+        W.querySelectorAll("button").forEach(x=>x.onclick=()=>{if(+x.dataset.k===0){W.querySelectorAll("button").forEach(y=>{y.disabled=true;y.setAttribute("aria-pressed",y===x);});fb(f,"good","Yes! "+m.r[0]+". <b>Fixed:</b> "+m.fix);addPoint(sec,"mis-"+sec+ord[i]);}
+          else{x.disabled=true;fb(f,"bad","Not quite. Look at the numbers in step "+(j+1)+" again. Try another reason.");}});}
+      else{tries++;b.classList.add("right");b.disabled=true;fb(f,"bad","Step "+(j+1)+" is correct. "+(tries>1?"Hint: check each step with an estimate or a model.":"Keep looking."));}});}
+  q$(c,"[data-n]").onclick=()=>{i=(i+1)%bank.length;if(!i)ord.sort(()=>Math.random()-0.5);show();};show();});
 
 /* reset */
 document.querySelectorAll(".reset-btn").forEach(btn=>{const msg=btn.nextElementSibling;btn.onclick=()=>{
