@@ -37,8 +37,8 @@ const TOOLS = [
     url: "tools/unit3-study-lab.html",
     type: "Study guide",
     for: ["Students", "Families"],
-    blurb: "Explore with live models, learn the steps, then practice. Includes a quiz builder and a progress page.",
-    topics: ["multiply decimals", "divide decimals", "fractions as division", "multiply fractions", "area model", "scaling", "divide unit fractions", "word problems", "review", "quiz"]
+    blurb: "Explore with live models, build answers with hands-on models, find the mistake, then practice. Includes a quiz builder and a progress page.",
+    topics: ["multiply decimals", "divide decimals", "fractions as division", "multiply fractions", "area model", "scaling", "divide unit fractions", "word problems", "review", "quiz", "hands-on", "find the mistake", "fair share", "number line"]
   },
   {
     id: "ohio-math-road-trip",
