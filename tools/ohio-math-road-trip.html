@@ -378,7 +378,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .qitem, .qpet { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 4px; justify-items: center; text-align: center; background: var(--chip); }
 .qpet span, .qpet small { font-size: .82rem; }
 .qpet.locked svg { filter: grayscale(1) brightness(.3) opacity(.35); }
-.regionstage svg { width: 100%; height: auto; display: block; border-radius: 14px; }
+.regionstage svg { width: min(100%, max(420px, calc((100vh - 350px) * 1.739))); height: auto; display: block; margin: 0 auto; border-radius: 14px; }
 .regionstage svg:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 .walker { transition: transform .28s linear; }
 .spin { transform-origin: 0 0; animation: spin 6s linear infinite; }
@@ -405,6 +405,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .qrewards { gap: 6px; }
 .qnote { margin: 6px 0 0; background: var(--sun-soft); border-radius: 10px; padding: 8px 12px; }
 .qnote svg { vertical-align: middle; }
+.qnote svg:not([width]) { width: 16px; height: 16px; }
 
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
@@ -2816,7 +2817,7 @@ function arenaSVG(g) {
   return `<svg viewBox="0 0 320 220" role="img" aria-label="Rally: ${b.blocks} blocks left, ${b.fuel} fuel left" class="arena">
     <rect width="320" height="220" fill="#cfe3f2"/><path d="M0 150 Q80 130 160 146 T320 140 V220 H0 Z" fill="#9cc283"/><rect x="0" y="186" width="320" height="34" fill="#8b8f99"/><path d="M0 203 H320" stroke="#fff6d8" stroke-width="2" stroke-dasharray="10 10"/>
     ${b.infinite ? "" : fuel}
-    <text x="308" y="24" text-anchor="end" style="font:800 13px var(--display);fill:#15223b">${b.blocks} block${b.blocks === 1 ? "" : "s"} left</text>
+    <text x="308" y="24" text-anchor="end" style="font:800 13px var(--display);fill:#15223b">${b.infinite ? `${b.blocks} more to earn its trust` : `${b.blocks} block${b.blocks === 1 ? "" : "s"} left`}</text>
     <g class="${b.anim === "hit" ? "hero-hop" : ""}" transform="translate(24 92)">${avatarSVG(av, 96, "", b.over ? (b.won ? "laugh" : "determined") : b.anim === "hit" ? "happy" : b.anim === "miss" ? "surprised" : "focused", (b.anim === "hit" || (b.over && b.won)) ? "cheer" : "idle")}</g>
     ${comp ? `<g transform="translate(86 150)">${companionSVG(comp, 34)}</g>` : ""}
     ${bricks}
@@ -2978,7 +2979,7 @@ function walkTo(target) {
     const w = document.getElementById("walker"), n = qState.nodes[qState.at];
     if (w) w.style.transform = `translate(${n.x - 66}px, ${n.y - 92}px)`;
     if (qState.at !== target) setTimeout(stepOnce, reduceMotion ? 0 : 280);
-    else setTimeout(() => { qState.walking = false; quest().pos[qState.ri] = qState.at; saveAll(); const s = document.querySelector(".regionsvg"); renderRegion(); const s2 = document.querySelector(".regionsvg"); if (s2 && s === document.activeElement) s2.focus(); }, reduceMotion ? 0 : 300);
+    else setTimeout(() => { qState.walking = false; quest().pos[qState.ri] = qState.at; saveAll(); const s = document.querySelector(".regionsvg"), hadFocus = !!s && s === document.activeElement; renderRegion(); const s2 = document.querySelector(".regionsvg"); if (s2 && hadFocus) s2.focus(); }, reduceMotion ? 0 : 300);
   };
   stepOnce();
 }
@@ -3032,7 +3033,7 @@ function rallyResult(result) {
     if (b.ladybug) { b.ladybug = false; b.mood = "miss"; b.anim = "miss"; b.line = "The ladybug saved your fuel!"; }
     else if (!b.infinite) { b.fuel--; b.mood = "miss"; b.anim = "miss"; }
   } else {
-    let dmg = result === "good" ? 2 : 1;
+    let dmg = b.befriend ? 1 : result === "good" ? 2 : 1;
     if (b.racer && result !== "miss") { dmg++; b.racer = false; }
     if (b.boost) { dmg += b.boost; b.boost = 0; }
     b.lastHit = Math.min(dmg, b.blocks); b.blocks = Math.max(0, b.blocks - dmg); b.mood = "hit"; b.anim = "hit";
@@ -3072,7 +3073,7 @@ function endRally() {
     <div class="qendart">${avatarSVG(qs.avatar, 140, "", b.won ? "laugh" : "determined", b.won ? "cheer" : "idle")}${b.befriend ? companionSVG(b.befriend, 96, "happy") : rivalSVG(b.ri, b.boss, 110, b.won ? "win" : "miss")}</div>
     <div><div class="label">${b.boss ? "Boss rally" : b.befriend ? "Companion" : "Rally"} · ${QREGIONS[b.ri]}</div><h2>${title}</h2>
     <p>${b.won ? (b.befriend ? "" : `“${RIVALS[b.ri].lines.win}”`) : `${RIVALS[b.ri].name} kept the road blocked this time. Every question you answered still counts. Try again!`}</p>
-    <div class="row qrewards"><span class="qchip">+${b.xp} XP</span><span class="qchip coin">+${coins} coins</span><span class="qchip">${b.answered} questions · ${b.first} on the first try</span></div>
+    <div class="row qrewards"><span class="qchip">+${b.xp} XP</span><span class="qchip coin">+${coins} coins</span><span class="qchip">${b.answered} question${b.answered === 1 ? "" : "s"} · ${b.first} on the first try</span></div>
     ${[...notes, ...stampNews].map(n => `<p class="qnote">${n}</p>`).join("")}
     <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="qBackRegion">Back to ${QREGIONS[b.ri]}</button>${!b.befriend ? `<button type="button" class="btn ghost" id="qAgain">${b.won ? "Rally again" : "Try again"}</button>` : ""}</div></div></div>`;
   show("questEnd");
