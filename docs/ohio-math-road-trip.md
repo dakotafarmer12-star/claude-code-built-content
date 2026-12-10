@@ -37,6 +37,18 @@ Each place has three passport stamps: **Visit → Explore → Gold** (the three 
 
 All progress stays on the student's Chromebook. Nothing is sent anywhere.
 
+## Quest Mode
+
+A role-playing adventure mode next to the regular road trip (the **Play Quest Mode** button on the home screen). All characters and art are original. The rivals (with smug, dizzy, laughing, and white-flag expressions), companions (resting, happy, and power-up poses), and guides come from reference sheets the teacher made with Gemini. The player character is redrawn as layered vector art in the same style, so skin tone, hair, shirt, hat, and backpack can change, with six expressions (smile, happy, focused, surprised, laughing, determined) and a cheering pose.
+
+- **Character:** students design a road-tripper (skin tone, hair style and color, shirt, hat, backpack).
+- **Exploring:** each of the 5 regions is an illustrated scene with a path to walk (tap, or arrow keys and Enter). Stops: a rest stop, a quest guide (Ranger Rosa, Captain Lake, Professor Pip, Trail Guide Teo, Farmer Fern), the region's towns (its skills), hidden companion bushes, and a boss gate.
+- **Roadblock rallies (battles):** a friendly cartoon rival (Cone Bandit, Fog Goblin, Pothole Gremlin, Mud Monster, Wind Whirl) blocks the road with 6 barrier blocks. A first-try correct answer clears 2 blocks and a second-try correct answer clears 1. Missing twice costs a fuel can (3 per rally). Clear every open town in a region to unlock its boss (12 blocks, 4 fuel, mixed skills). Beating a boss earns that region's badge.
+- **Companions:** Ohio state symbols, one hidden in each region: the cardinal (state bird), white-tailed deer (state animal), ladybug (state insect), spotted salamander (state amphibian), and black racer (state reptile). Students earn one's trust by answering 2 questions. Each has a once-per-rally power (hint ahead, extra fuel, a forgiven miss, a power boost, or a quick start).
+- **XP, levels, coins, shop:** XP comes from correct answers and wins. Coins come from wins and buy hats, shirts, and backpacks. There is no real money.
+
+**What stays the same:** every rally turn is a regular question (typed, multiple choice, hands-on, or find-the-mistake), with read-aloud, hints, a second try, stamps, and the fix list. Only the skills checked on the home screen are open. Other towns show "Road closed," so students meet nothing you haven't taught. The quest screen shows **questions answered** (and how many on the first try) so you can see how much math is happening.
+
 ## Standards coverage
 
 Every Ohio Grade 5 standard is covered by exactly one skill. Teachers can pick single skills or use **Select unit** to choose a whole domain.

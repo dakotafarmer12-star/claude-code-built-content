@@ -47,7 +47,7 @@ const TOOLS = [
     url: "tools/ohio-math-road-trip.html",
     type: "Game",
     for: ["Students"],
-    blurb: "Drive across Ohio and collect passport stamps at real places. Covers every Grade 5 standard, with a daily warm-up, hands-on questions, and read-aloud.",
-    topics: ["game", "practice", "warm-up", "all units", "order of operations", "patterns", "place value", "decimals", "rounding", "multiply", "divide", "fractions", "volume", "conversions", "line plots", "coordinate plane", "shapes", "review"]
+    blurb: "Drive across Ohio, collect passport stamps, and play Quest Mode: make a character, battle cartoon rivals with math, and find animal companions. Covers every Grade 5 standard.",
+    topics: ["game", "quest", "battle", "practice", "warm-up", "all units", "order of operations", "patterns", "place value", "decimals", "rounding", "multiply", "divide", "fractions", "volume", "conversions", "line plots", "coordinate plane", "shapes", "review"]
   }
 ];
