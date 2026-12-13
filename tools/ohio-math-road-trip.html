@@ -381,6 +381,11 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
 .regionstage svg { width: min(100%, max(420px, calc((100vh - 350px) * 1.739))); height: auto; display: block; margin: 0 auto; border-radius: 14px; }
 .regionstage svg:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 .walker { transition: transform .28s linear; }
+.worldwrap { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: max(320px, calc(100vh - 330px)); border-radius: 14px; overflow: hidden; background: #3f7350; }
+.worldwrap canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; outline: none; }
+.worldwrap canvas:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+.worldhint { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); background: rgba(21,34,59,.8); color: #fff; font-size: .82rem; padding: 6px 10px; border-radius: 10px; pointer-events: none; transition: opacity .8s; }
+.worldhint.gone { opacity: 0; }
 .spin { transform-origin: 0 0; animation: spin 6s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .regioninfo { background: var(--chip); border-radius: 12px; padding: 12px 14px; min-height: 96px; display: grid; gap: 6px; align-content: start; }
@@ -528,7 +533,7 @@ textarea.report { width: 100%; min-height: 160px; font: .85rem/1.4 ui-monospace,
   </section>
   <section id="region" hidden>
     <div class="card questcard">
-      <div class="row" style="justify-content:space-between"><div><div class="label">Quest Mode · Explore</div><h2 id="regionTitle"></h2></div><button type="button" class="btn ghost small" id="regionBack">Back to Ohio</button></div>
+      <div class="row" style="justify-content:space-between"><div><div class="label">Quest Mode · Explore</div><h2 id="regionTitle"></h2></div><div class="row" style="gap:8px"><button type="button" class="btn ghost small" id="regionView"></button><button type="button" class="btn ghost small" id="regionBack">Back to Ohio</button></div></div>
       <div id="regionStage" class="regionstage"></div>
       <div id="regionInfo" class="regioninfo" aria-live="polite"></div>
     </div>
@@ -2935,11 +2940,16 @@ function openRegion(ri, at) {
   const qs = quest();
   qState.ri = ri; qState.nodes = regionNodes(ri); qState.at = at ?? (qs.pos[ri] || 0); qState.walking = false;
   renderRegion(); show("region");
-  setTimeout(() => { const s = document.querySelector(".regionsvg"); if (s) s.focus(); }, 0);
+  setTimeout(() => { const s = document.querySelector(".regionsvg, #worldCanvas"); if (s) s.focus({ preventScroll: true }); }, 0);
 }
 function renderRegion() {
   const { ri, nodes, at } = qState;
   $("regionTitle").textContent = QREGIONS[ri];
+  const world = quest().view !== "map";
+  $("regionView").textContent = world ? "Simple map" : "Walk-around world";
+  if (world) { wMount(ri); return; }
+  if (W && W.raf) { cancelAnimationFrame(W.raf); W.raf = 0; }
+  W = null;
   $("regionStage").innerHTML = regionSVG(ri, nodes, at);
   renderRegionInfo();
 }
@@ -2985,6 +2995,7 @@ function walkTo(target) {
 }
 $("regionStage").addEventListener("click", e => { const g = e.target.closest("[data-node]"); if (g) walkTo(+g.dataset.node); });
 $("regionStage").addEventListener("keydown", e => {
+  if (!e.target.closest(".regionsvg")) return;
   if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); walkTo(Math.min(qState.nodes.length - 1, qState.at + 1)); }
   if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); walkTo(Math.max(0, qState.at - 1)); }
   if (e.key === "Enter") { e.preventDefault(); const b = $("regionInfo").querySelector("[data-ract]"); if (b) b.click(); }
@@ -2997,6 +3008,374 @@ $("regionInfo").addEventListener("click", e => {
   if (b.dataset.ract === "befriend") startRally({ ri, keys: openKeys(ri).filter(k => quest().wins[k] > 0), befriend: COMPANIONS[ri].id });
 });
 $("regionBack").onclick = () => openQuest("regions");
+$("regionView").onclick = () => { const qs = quest(); qs.view = qs.view === "map" ? "world" : "map"; saveAll(); renderRegion(); const s = document.querySelector(".regionsvg, #worldCanvas"); if (s) s.focus({ preventScroll: true }); };
+/* =====================================================================
+   WALK-AROUND WORLD (prototype): an isometric 2.5D version of each region.
+   Plain canvas, no libraries, so it stays one static page and runs on Chromebooks.
+   Students walk anywhere with the arrow keys / WASD, by tapping the ground, or by
+   dragging like a joystick. Walking up to a rival, the guide, the bushes, or the boss
+   gate shows the same info card and buttons as the simple map, so every battle is
+   still a real question from SKILLS. The simple map stays one tap away.
+   ===================================================================== */
+const WT = 64, WH = 32, WN = 32;
+const T_GRASS = 0, T_PATH = 1, T_WATER = 2, T_TREE = 3, T_BLD = 4, T_FIELD = 5, T_HILL = 6;
+const isoP = (gx, gy) => [(gx - gy) * WT / 2, (gx + gy) * WH / 2];
+const unIso = (sx, sy) => [(sx / (WT / 2) + sy / (WH / 2)) / 2, (sy / (WH / 2) - sx / (WT / 2)) / 2];
+let W = null, wRO = null;
+const wImgs = {};
+function wImg(key, src) {
+  if (!wImgs[key]) { const im = new Image(); im.src = src; wImgs[key] = im; }
+  return wImgs[key].complete && wImgs[key].naturalWidth ? wImgs[key] : null;
+}
+const svgURI = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+const spriteImg = name => SPRITES[name] ? wImg("s:" + name, SPRITES[name].uri) : null;
+
+function worldBuild(ri) {
+  const R = prng(900 + ri * 31), base = regionNodes(ri), n = base.length;
+  const grid = Array.from({ length: WN }, () => new Array(WN).fill(T_GRASS));
+  const shade2 = Array.from({ length: WN }, () => Array.from({ length: WN }, () => R()));
+  const bridge = new Set(), north = ri === 1 || ri === 4, south = ri === 2 || ri === 3;
+  const clampG = v => Math.max(3, Math.min(WN - 4, v));
+  /* a winding road from the left side of the screen to the right; stops spaced evenly along it */
+  const route = [], A = 4.5 + R() * 1.5, ph = ri * 1.7;
+  for (let k = 0; k <= 400; k++) {
+    const u = k / 400, w = Math.sin(u * Math.PI * 3 + ph) * A * Math.min(1, u * 6, (1 - u) * 6);
+    route.push([Math.max(3, Math.min(WN - 4, 4 + u * (WN - 8) + w)), Math.max(3, Math.min(WN - 4, WN - 4 - u * (WN - 8) + w))]);
+  }
+  const acc = [0]; for (let k = 1; k < route.length; k++) acc.push(acc[k - 1] + Math.hypot(route[k][0] - route[k - 1][0], route[k][1] - route[k - 1][1]));
+  const total = acc[acc.length - 1], ridx = [];
+  const nodes = base.map((nd, i) => {
+    const want = total * (0.03 + 0.94 * i / (n - 1)); let k = 0; while (k < acc.length - 1 && acc[k] < want) k++;
+    ridx.push(k);
+    return { ...nd, gx: Math.floor(route[k][0]), gy: Math.floor(route[k][1]) };
+  });
+  for (let i = 0; i < WN; i++) for (let j = 0; j < WN; j++) {
+    const s = i + j + (shade2[i][j] - 0.5) * 2;
+    if (north && s < 14) grid[i][j] = T_WATER;
+    if (south && s > 50) grid[i][j] = T_WATER;
+  }
+  const near = (i, j, d) => nodes.some(nd => Math.abs(nd.gx - i) <= d && Math.abs(nd.gy - j) <= d);
+  /* region features */
+  for (let k = 0; k < 10; k++) {
+    const ci = Math.floor(R() * WN), cj = Math.floor(R() * WN);
+    for (let i = ci - 2; i <= ci + 2; i++) for (let j = cj - 1; j <= cj + 1; j++) {
+      if (i < 1 || j < 1 || i >= WN - 1 || j >= WN - 1 || grid[i][j] !== T_GRASS || near(i, j, 2)) continue;
+      if (ri === 4) grid[i][j] = T_FIELD;
+      if (ri === 3 && R() < 0.55) grid[i][j] = T_HILL;
+      if ((ri === 0 || ri === 2) && k < 3 && R() < 0.5 && i + j < 30) grid[i][j] = T_BLD;
+    }
+  }
+  /* the road between stops (two tiles wide); it becomes a bridge over water */
+  const mark = (i, j) => { if (i < 0 || j < 0 || i >= WN || j >= WN) return; if (grid[i][j] === T_WATER) bridge.add(i * WN + j); grid[i][j] = T_PATH; };
+  for (let k = ridx[0]; k <= ridx[n - 1]; k++) { const [x, y] = route[k]; mark(Math.floor(x), Math.floor(y)); mark(Math.floor(x + 0.7), Math.floor(y + 0.7)); }
+  /* trees: a border all around, plus groves away from the road and the stops */
+  for (let i = 0; i < WN; i++) for (let j = 0; j < WN; j++) {
+    if (grid[i][j] !== T_GRASS) continue;
+    const edge = i === 0 || j === 0 || i === WN - 1 || j === WN - 1;
+    if (edge || (!near(i, j, 1) && R() < (ri === 1 ? 0.22 : 0.15))) grid[i][j] = T_TREE;
+  }
+  for (const nd of nodes) for (let i = nd.gx - 1; i <= nd.gx + 1; i++) for (let j = nd.gy - 1; j <= nd.gy + 1; j++) if (grid[i][j] !== T_PATH && grid[i][j] !== T_WATER) grid[i][j] = T_GRASS;
+  const trees = [];
+  for (let i = 0; i < WN; i++) for (let j = 0; j < WN; j++) {
+    if (grid[i][j] === T_TREE) trees.push({ gx: i + 0.5, gy: j + 0.5, kind: R() < (ri === 1 || ri === 3 ? 0.7 : 0.4) ? "pine" : "round", s: 0.85 + R() * 0.35 });
+    if (grid[i][j] === T_BLD) trees.push({ gx: i + 0.5, gy: j + 0.5, kind: "bld", s: 0.6 + R() * 1.4, c: ["#9aa8c0", "#b7c2d4", "#8794ad"][Math.floor(R() * 3)] });
+    if (grid[i][j] === T_HILL) trees.push({ gx: i + 0.5, gy: j + 0.5, kind: "hill", s: 0.7 + R() * 0.5 });
+  }
+  return { grid, shade: shade2, bridge, nodes, trees };
+}
+function wWalkable(x, y) {
+  const i = Math.floor(x), j = Math.floor(y);
+  if (i < 0 || j < 0 || i >= WN || j >= WN) return false;
+  const t = W.map.grid[i][j];
+  return t === T_GRASS || t === T_PATH || t === T_FIELD;
+}
+
+/* ---------- drawing ---------- */
+function wDiamond(c, i, j) {
+  const [ax, ay] = isoP(i, j), [bx, by] = isoP(i + 1, j), [cx, cy] = isoP(i + 1, j + 1), [dx, dy] = isoP(i, j + 1);
+  c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(cx, cy); c.lineTo(dx, dy); c.closePath();
+}
+function wGround() {
+  const m = W.map, sc = W.dpr * W.z, pad = 60, w = WN * WT + pad * 2, h = WN * WH + pad * 2;
+  const cv = document.createElement("canvas"); cv.width = Math.ceil(w * sc); cv.height = Math.ceil(h * sc);
+  const c = cv.getContext("2d"); c.setTransform(sc, 0, 0, sc, 0, 0); c.translate(WN * WT / 2 + pad, pad);
+  for (let i = 0; i < WN; i++) for (let j = 0; j < WN; j++) {
+    const t = m.grid[i][j], r = m.shade[i][j], br = m.bridge.has(i * WN + j);
+    let col = (i + j) % 2 ? "#a3d382" : "#9bcb7a";
+    if (r > 0.82) col = "#93c373";
+    if (t === T_WATER) col = (i + j) % 2 ? "#8cc6ea" : "#84bfe4";
+    if (t === T_FIELD) col = i % 2 ? "#e8d68e" : "#cfe0a4";
+    if (t === T_PATH) col = br ? "#b98a57" : (i + j) % 2 ? "#ecdcb0" : "#e6d4a4";
+    wDiamond(c, i, j); c.fillStyle = col; c.fill();
+    if (t === T_PATH && br) { c.strokeStyle = "#8a6038"; c.lineWidth = 1; c.stroke(); }
+    if (t === T_WATER && r > 0.6) { const [x, y] = isoP(i + 0.5, j + 0.5); c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 9, y); c.quadraticCurveTo(x - 4, y - 3, x, y); c.quadraticCurveTo(x + 4, y + 3, x + 9, y); c.stroke(); }
+    if (t === T_GRASS && r < 0.08) { const [x, y] = isoP(i + 0.5, j + 0.5); c.fillStyle = ["#fff", "#f7d84a", "#f08aa8"][Math.floor(r * 37) % 3]; c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); }
+  }
+  /* soft road edges */
+  c.globalAlpha = 0.35; c.strokeStyle = "#c9b07a"; c.lineWidth = 1;
+  for (let i = 0; i < WN; i++) for (let j = 0; j < WN; j++) if (m.grid[i][j] === T_PATH && !m.bridge.has(i * WN + j)) { wDiamond(c, i, j); c.stroke(); }
+  c.globalAlpha = 1;
+  /* water name */
+  const north = W.ri === 1 || W.ri === 4, south = W.ri === 2 || W.ri === 3;
+  c.font = "italic 700 16px Atkinson Hyperlegible, Verdana, sans-serif"; c.fillStyle = "#2f6f9f"; c.textAlign = "center";
+  if (north) { const [x, y] = isoP(6, 4); c.fillText("Lake Erie", x, y); }
+  if (south) { const [x, y] = isoP(28, 27); c.fillText("Ohio River", x, y); }
+  W.ground = { cv, ox: -(WN * WT / 2 + pad), oy: -pad, w, h };
+}
+function wBox(c, gx, gy, w, d, h, wall, roof) {
+  const p = (x, y, z) => { const [sx, sy] = isoP(x, y); return [sx, sy - z]; };
+  const poly = (pts, f) => { c.beginPath(); pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = f; c.fill(); c.strokeStyle = "rgba(21,34,59,.55)"; c.lineWidth = 1; c.stroke(); };
+  poly([p(gx, gy + d, 0), p(gx + w, gy + d, 0), p(gx + w, gy + d, h), p(gx, gy + d, h)], wall);
+  poly([p(gx + w, gy, 0), p(gx + w, gy + d, 0), p(gx + w, gy + d, h), p(gx + w, gy, h)], shade(wall, -0.15));
+  if (roof) {
+    const top = p(gx + w / 2, gy + d / 2, h + Math.min(w, d) * 18);
+    poly([p(gx, gy + d, h), p(gx + w, gy + d, h), top], roof);
+    poly([p(gx + w, gy, h), p(gx + w, gy + d, h), top], shade(roof, -0.18));
+  } else poly([p(gx, gy, h), p(gx + w, gy, h), p(gx + w, gy + d, h), p(gx, gy + d, h)], shade(wall, 0.15));
+}
+function wShadow(c, x, y, r) { c.fillStyle = "rgba(30,60,30,.22)"; c.beginPath(); c.ellipse(x, y, r, r / 2, 0, 0, 7); c.fill(); }
+function wTree(c, o) {
+  const [x, y] = isoP(o.gx, o.gy), s = o.s;
+  if (o.kind === "bld") { wBox(c, o.gx - 0.45, o.gy - 0.45, 0.9, 0.9, 30 + o.s * 40, o.c, null); return; }
+  if (o.kind === "hill") { c.fillStyle = "#7fb36a"; c.beginPath(); c.ellipse(x, y - 4, 38 * s, 22 * s, 0, Math.PI, 0); c.fill(); c.fillStyle = "#8fc078"; c.beginPath(); c.ellipse(x - 6, y - 8, 24 * s, 13 * s, 0, Math.PI, 0); c.fill(); return; }
+  wShadow(c, x, y, 16 * s);
+  c.fillStyle = "#7a5a36"; c.fillRect(x - 3, y - 14 * s, 6, 14 * s);
+  if (o.kind === "pine") {
+    c.fillStyle = "#3f7350"; c.beginPath(); c.moveTo(x, y - 64 * s); c.lineTo(x + 18 * s, y - 24 * s); c.lineTo(x - 18 * s, y - 24 * s); c.fill();
+    c.fillStyle = "#4d8a5c"; c.beginPath(); c.moveTo(x, y - 70 * s); c.lineTo(x + 13 * s, y - 42 * s); c.lineTo(x - 13 * s, y - 42 * s); c.fill();
+  } else {
+    c.fillStyle = "#4d8a5c"; c.beginPath(); c.arc(x, y - 30 * s, 17 * s, 0, 7); c.fill();
+    c.fillStyle = "#5d9a6a"; c.beginPath(); c.arc(x - 5 * s, y - 35 * s, 10 * s, 0, 7); c.fill();
+  }
+}
+function wDrawImg(c, im, x, y, h, flip) {
+  if (!im) return;
+  const w = h * im.naturalWidth / im.naturalHeight;
+  if (flip) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(im, -w / 2, y - h, w, h); c.restore(); }
+  else c.drawImage(im, x - w / 2, y - h, w, h);
+}
+function wLabel(c, text, x, y) {
+  c.font = "700 12px Atkinson Hyperlegible, Verdana, sans-serif"; c.textAlign = "center";
+  c.lineWidth = 4; c.strokeStyle = "#fff"; c.lineJoin = "round"; c.strokeText(text, x, y); c.fillStyle = "#15223b"; c.fillText(text, x, y);
+}
+function wNode(c, nd, i) {
+  const qs = quest(), ri = W.ri, [x, y] = isoP(nd.gx + 0.5, nd.gy + 0.5), t = W.t, bob = reduceMotion ? 0 : Math.sin(t * 3 + i) * 2;
+  let label = "";
+  if (nd.type === "start") { wBox(c, nd.gx - 0.6, nd.gy - 0.9, 0.9, 0.8, 26, "#d8dee8", "#c8102e"); label = "Rest stop"; }
+  if (nd.type === "guide") { wShadow(c, x, y, 14); wDrawImg(c, spriteImg(GUIDES[ri].sprite), x, y, 66 + bob * 0.5); label = GUIDES[ri].name; }
+  if (nd.type === "place") {
+    const open = settings.skills.has(nd.key), won = qs.wins[nd.key] > 0;
+    wBox(c, nd.gx - 0.9, nd.gy - 1.0, 0.8, 0.9, 30, "#e9e3d3", "#b5523b");
+    if (!open) { c.fillStyle = "#f07a24"; c.strokeStyle = "#15223b"; c.fillRect(x - 20, y - 14, 40, 10); c.strokeRect(x - 20, y - 14, 40, 10); c.fillStyle = "#15223b"; c.fillRect(x - 18, y - 4, 4, 8); c.fillRect(x + 14, y - 4, 4, 8); }
+    else if (!won) { wShadow(c, x + 6, y, 16); wDrawImg(c, spriteImg(`${RIVAL_KEYS[ri]}-smug`), x + 6, y + bob * 0.4 - Math.abs(bob), 70); }
+    else { c.strokeStyle = "#15223b"; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 10, y); c.lineTo(x + 10, y - 34); c.stroke(); c.fillStyle = "#23805a"; c.beginPath(); c.moveTo(x + 10, y - 34); c.lineTo(x + 28, y - 29); c.lineTo(x + 10, y - 24); c.fill(); }
+    label = PLACES[nd.key].name;
+  }
+  if (nd.type === "bush") {
+    const comp = COMPANIONS[ri], has = qs.companions.includes(comp.id);
+    if (has && qs.active !== comp.id) { wShadow(c, x, y, 12); wDrawImg(c, spriteImg(`${comp.id}-idle`), x, y + bob * 0.3, 40); }
+    else { const wig = reduceMotion || has ? 0 : Math.sin(t * 9) * Math.max(0, Math.sin(t * 1.3)) * 2; c.fillStyle = "#3f7350"; c.beginPath(); c.arc(x - 10 + wig, y - 10, 13, 0, 7); c.fill(); c.fillStyle = "#4d8a5c"; c.beginPath(); c.arc(x + 8 - wig, y - 12, 14, 0, 7); c.fill(); c.fillStyle = "#5d9a6a"; c.beginPath(); c.arc(x + wig, y - 22, 12, 0, 7); c.fill(); }
+    label = has ? comp.name : "Rustling bushes";
+  }
+  if (nd.type === "boss") {
+    const beaten = qs.bosses.includes(ri);
+    for (let k = -2; k <= 2; k++) { const cx = x + k * 13, cy = y + k * 3; c.fillStyle = beaten ? "#9aa8c0" : "#f07a24"; c.beginPath(); c.moveTo(cx, cy - 20); c.lineTo(cx + 6, cy); c.lineTo(cx - 6, cy); c.closePath(); c.fill(); c.fillStyle = "#fff"; c.fillRect(cx - 3.5, cy - 11, 7, 3); }
+    if (!beaten) { const im = wImg(`boss:${ri}`, svgURI(rivalSVG(ri, true, 200))); wShadow(c, x, y - 14, 22); wDrawImg(c, im, x, y - 12 + bob * 0.4, 104); }
+    else { c.strokeStyle = "#15223b"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x, y - 46); c.stroke(); c.fillStyle = "#d9a21b"; c.beginPath(); c.moveTo(x, y - 46); c.lineTo(x + 20, y - 40); c.lineTo(x, y - 34); c.fill(); }
+    label = beaten ? "Boss gate (cleared)" : "Boss gate";
+  }
+  W.labels.push([label, x, y + 18]);
+}
+function wPlayer(c) {
+  const qs = quest(), [x, y] = isoP(W.px, W.py), mv = W.moving && !reduceMotion;
+  const key = "av:" + JSON.stringify(qs.avatar), im = wImg(key, svgURI(avatarSVG(qs.avatar, 200)));
+  const hop = mv ? Math.abs(Math.sin(W.t * 11)) * 5 : 0;
+  wShadow(c, x, y, 14);
+  c.save(); c.translate(x, y - hop); if (mv) c.rotate(Math.sin(W.t * 11) * 0.05);
+  wDrawImg(c, im, 0, 0, 76, W.facing < 0); c.restore();
+}
+function wCompanion(c) {
+  const qs = quest(); if (!qs.active) return;
+  const [x, y] = isoP(W.cx, W.cy), hop = W.moving && !reduceMotion ? Math.abs(Math.sin(W.t * 13 + 1)) * 4 : 0;
+  wShadow(c, x, y, 10);
+  wDrawImg(c, spriteImg(`${qs.active}-idle`), x, y - hop, 34, W.cfacing > 0);
+}
+function wDraw() {
+  const c = W.ctx, cw = W.cv.width, ch = W.cv.height, sc = W.dpr * W.z;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#3f7350"; c.fillRect(0, 0, cw, ch);
+  c.setTransform(sc, 0, 0, sc, cw / 2 - W.camX * sc, ch / 2 - W.camY * sc);
+  const g = W.ground; c.drawImage(g.cv, g.ox, g.oy, g.w, g.h);
+  /* glow under the stop you're next to */
+  if (W.near >= 0) {
+    const nd = W.map.nodes[W.near], [x, y] = isoP(nd.gx + 0.5, nd.gy + 0.5), pulse = reduceMotion ? 0 : Math.sin(W.t * 4) * 3;
+    c.strokeStyle = "#e8702f"; c.lineWidth = 3; c.setLineDash([7, 6]); c.beginPath(); c.ellipse(x, y, 40 + pulse, 20 + pulse / 2, 0, 0, 7); c.stroke(); c.setLineDash([]);
+  }
+  if (W.path.length) { const [tx, ty] = W.path[W.path.length - 1], [x, y] = isoP(tx, ty); c.strokeStyle = "rgba(232,112,47,.8)"; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, 10, 5, 0, 0, 7); c.stroke(); }
+  /* everything that stands up, drawn back to front */
+  const objs = W.map.trees.map(o => [o.gx + o.gy, () => wTree(c, o)]);
+  W.labels = [];
+  W.map.nodes.forEach((nd, i) => objs.push([nd.gx + nd.gy + 1, () => wNode(c, nd, i)]));
+  objs.push([W.px + W.py, () => wPlayer(c)]);
+  objs.push([W.cx + W.cy, () => wCompanion(c)]);
+  objs.sort((a, b) => a[0] - b[0]).forEach(o => o[1]());
+  W.labels.forEach(l => wLabel(c, ...l));
+  /* "press Enter" bubble over the stop you're next to */
+  if (W.near >= 0 && W.act) {
+    const nd = W.map.nodes[W.near], [x, y0] = isoP(nd.gx + 0.5, nd.gy + 0.5), y = y0 - (nd.type === "boss" ? 132 : 96);
+    const txt = W.act + (W.touch ? " (tap)" : " (Enter)");
+    c.font = "800 13px Bricolage Grotesque, Trebuchet MS, sans-serif"; const tw = c.measureText(txt).width + 20;
+    c.fillStyle = "#e8702f"; c.strokeStyle = "#15223b"; c.lineWidth = 1.5; c.beginPath(); c.roundRect(x - tw / 2, y - 24, tw, 26, 13); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - 6, y + 2); c.lineTo(x, y + 9); c.lineTo(x + 6, y + 2); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(txt, x, y - 7);
+    W.bubble = [x - tw / 2, y - 24, tw, 34];
+  } else W.bubble = null;
+  /* joystick ring while dragging */
+  c.setTransform(W.dpr, 0, 0, W.dpr, 0, 0);
+  if (W.drag && W.drag.joy) {
+    const { sx, sy, x, y } = W.drag; c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3; c.beginPath(); c.arc(sx, sy, 44, 0, 7); c.stroke();
+    const dx = x - sx, dy = y - sy, d = Math.min(44, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
+    c.fillStyle = "rgba(232,112,47,.9)"; c.beginPath(); c.arc(sx + Math.cos(a) * d, sy + Math.sin(a) * d, 18, 0, 7); c.fill();
+  }
+}
+
+/* ---------- moving around ---------- */
+const W_SPEED = 170; /* screen pixels per second */
+function wTick(now) {
+  if (!W || $("region").hidden || !W.cv.isConnected) { if (W) W.raf = 0; return; }
+  if (!W.ground) { wResize(); if (!W.ground) { W.raf = requestAnimationFrame(wTick); return; } const [px, py] = isoP(W.px, W.py); W.camX = px; W.camY = py - 30; }
+  const dt = Math.min(0.05, (now - (W.last || now)) / 1000); W.last = now; W.t += dt;
+  let vx = 0, vy = 0;
+  const k = W.keys;
+  if (k.has("ArrowLeft") || k.has("a")) vx -= 1; if (k.has("ArrowRight") || k.has("d")) vx += 1;
+  if (k.has("ArrowUp") || k.has("w")) vy -= 1; if (k.has("ArrowDown") || k.has("s")) vy += 1;
+  if (W.drag && W.drag.joy) { const dx = W.drag.x - W.drag.sx, dy = W.drag.y - W.drag.sy, d = Math.hypot(dx, dy); if (d > 6) { vx = dx / Math.max(d, 44); vy = dy / Math.max(d, 44); } }
+  let gx = 0, gy = 0;
+  if (vx || vy) {
+    W.path = [];
+    const m = Math.hypot(vx, vy), s = W_SPEED * Math.min(1, m) / m;
+    [gx, gy] = unIso(vx * s * dt, vy * s * dt * 1.3);
+  } else if (W.path.length) {
+    const [tx, ty] = W.path[0], dx = tx - W.px, dy = ty - W.py, d = Math.hypot(dx, dy), step = 3.6 * dt;
+    if (d <= step) { W.px = tx; W.py = ty; W.path.shift(); if (!W.path.length && W.after != null) { const a = W.after; W.after = null; wNearCheck(); if (W.near === a) wAct(); } }
+    else { gx = dx / d * step; gy = dy / d * step; }
+  }
+  W.moving = !!(gx || gy);
+  if (W.moving) {
+    const r = 0.22, ok = (x, y) => wWalkable(x - r, y - r) && wWalkable(x + r, y - r) && wWalkable(x - r, y + r) && wWalkable(x + r, y + r);
+    if (ok(W.px + gx, W.py)) W.px += gx; else if (W.path.length) W.path = [];
+    if (ok(W.px, W.py + gy)) W.py += gy; else if (W.path.length) W.path = [];
+    const sx = gx - gy; if (Math.abs(sx) > 0.001) W.facing = sx > 0 ? 1 : -1;
+    if (W.hint && !W.hint.classList.contains("gone")) W.hint.classList.add("gone");
+  }
+  /* companion trots behind */
+  const ddx = W.px - W.cx, ddy = W.py - W.cy, dd = Math.hypot(ddx, ddy);
+  if (dd > 0.8) { const f = (dd - 0.8) / dd; W.cx += ddx * f * Math.min(1, dt * 8); W.cy += ddy * f * Math.min(1, dt * 8); const s2 = ddx - ddy; if (Math.abs(s2) > 0.05) W.cfacing = s2 > 0 ? 1 : -1; }
+  wNearCheck();
+  /* camera follows, kept inside the world */
+  const [px, py] = isoP(W.px, W.py), lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  const hw = W.cv.width / (2 * W.dpr * W.z), hh = W.cv.height / (2 * W.dpr * W.z);
+  const tx = lim(px, -WN * WT / 2 + hw - 40, WN * WT / 2 - hw + 40), ty = lim(py - 30, hh - 60, WN * WH - hh + 60);
+  const f = reduceMotion ? 1 : Math.min(1, dt * 6);
+  W.camX += (tx - W.camX) * f; W.camY += (ty - W.camY) * f;
+  wDraw();
+  W.raf = requestAnimationFrame(wTick);
+}
+function wNearCheck() {
+  let best = -1, bd = 1.7;
+  W.map.nodes.forEach((nd, i) => { const d = Math.hypot(nd.gx + 0.5 - W.px, nd.gy + 0.5 - W.py); if (d < bd) { bd = d; best = i; } });
+  if (best === W.near) return;
+  W.near = best;
+  if (best >= 0) { qState.at = best; quest().pos[W.ri] = best; saveAll(); renderRegionInfo(); }
+  else wFreeInfo();
+  const b = $("regionInfo").querySelector("[data-ract]"); W.act = b ? b.textContent.replace(/!$/, "") : "";
+}
+function wFreeInfo() {
+  const qs = quest(), open = openKeys(W.ri), won = open.filter(k => qs.wins[k] > 0).length;
+  $("regionInfo").innerHTML = `<b>Exploring ${QREGIONS[W.ri]}</b><p>Walk anywhere with the arrow keys or W A S D, or tap where you want to go. ${RIVALS[W.ri].name}s are blocking the towns along the road. Walk up to one and battle it with math!</p><span class="best">Roadblocks cleared: ${won} of ${open.length}${qs.bosses.includes(W.ri) ? " · Boss beaten ★" : ""}</span>`;
+}
+function wAct() { const b = $("regionInfo").querySelector("[data-ract]"); if (b) b.click(); }
+function wPathTo(tx, ty) {
+  /* breadth-first search over tiles, so tapping across trees still finds a way */
+  const si = Math.floor(W.px), sj = Math.floor(W.py), ti = Math.floor(tx), tj = Math.floor(ty);
+  const prev = new Map(), q = [[si, sj]], key = (i, j) => i * WN + j; prev.set(key(si, sj), null);
+  let end = null;
+  while (q.length) {
+    const [i, j] = q.shift();
+    if (Math.abs(i - ti) + Math.abs(j - tj) <= (wWalkable(tx, ty) ? 0 : 1)) { end = [i, j]; break; }
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (!prev.has(key(ni, nj)) && wWalkable(ni + 0.5, nj + 0.5)) { prev.set(key(ni, nj), [i, j]); q.push([ni, nj]); } }
+  }
+  if (!end) return false;
+  const pts = []; let cur = end;
+  while (cur && !(cur[0] === si && cur[1] === sj)) { pts.unshift([cur[0] + 0.5, cur[1] + 0.5]); cur = prev.get(key(...cur)); }
+  if (wWalkable(tx, ty) && Math.floor(tx) === end[0] && Math.floor(ty) === end[1]) { pts.pop(); pts.push([tx, ty]); }
+  W.path = pts; return true;
+}
+function wScreenToGrid(ex, ey) {
+  const r = W.cv.getBoundingClientRect(), wx = (ex - r.left - r.width / 2) / W.z + W.camX, wy = (ey - r.top - r.height / 2) / W.z + W.camY;
+  return { wx, wy, g: unIso(wx, wy) };
+}
+function wResize() {
+  if (!W) return;
+  const r = W.cv.getBoundingClientRect(); if (!r.width) return;
+  W.dpr = Math.min(2, window.devicePixelRatio || 1);
+  W.cv.width = Math.round(r.width * W.dpr); W.cv.height = Math.round(r.height * W.dpr);
+  W.z = Math.max(0.62, Math.min(1.2, r.width / 760));
+  wGround();
+}
+function wMount(ri) {
+  const stage = $("regionStage");
+  stage.innerHTML = `<div class="worldwrap"><canvas id="worldCanvas" tabindex="0" role="application" aria-label="${QREGIONS[ri]} world. Use the arrow keys or W A S D to walk. When you're next to a town, rival, or gate, press Enter."></canvas><div class="worldhint" id="worldHint">Walk: arrow keys or W A S D · or tap the ground, or drag to steer</div></div>`;
+  const cv = $("worldCanvas"), map = worldBuild(ri), at = qState.at || 0, nd = map.nodes[at];
+  if (W && W.raf) cancelAnimationFrame(W.raf);
+  W = { map };
+  let sx = nd.gx + 0.5, sy = nd.gy + 1.6;
+  if (!wWalkable(sx, sy)) { sx = nd.gx + 0.5; sy = nd.gy + 0.5; }
+  W = { ri, map, cv, ctx: cv.getContext("2d"), px: sx, py: sy, cx: sx - 0.6, cy: sy, t: 0, keys: new Set(), path: [], near: -2, facing: 1, cfacing: 1, camX: 0, camY: 0, labels: [], hint: $("worldHint"), touch: matchMedia("(pointer: coarse)").matches };
+  wResize();
+  const [px, py] = isoP(W.px, W.py); W.camX = px; W.camY = py - 30;
+  if (wRO) wRO.disconnect();
+  wRO = new ResizeObserver(() => wResize()); wRO.observe(cv);
+  cv.addEventListener("pointerdown", e => {
+    W.touch = e.pointerType !== "mouse";
+    cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true });
+    const r = cv.getBoundingClientRect(); W.drag = { sx: e.clientX - r.left, sy: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top, joy: false };
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!W.drag) return; const r = cv.getBoundingClientRect(); W.drag.x = e.clientX - r.left; W.drag.y = e.clientY - r.top;
+    if (Math.hypot(W.drag.x - W.drag.sx, W.drag.y - W.drag.sy) > 14) W.drag.joy = true;
+  });
+  const up = e => {
+    const d = W.drag; W.drag = null; if (!d || d.joy) return;
+    const { wx, wy, g } = wScreenToGrid(e.clientX, e.clientY);
+    if (W.bubble) { const [bx, by, bw, bh] = W.bubble; if (wx >= bx && wx <= bx + bw && wy >= by && wy <= by + bh) { wAct(); return; } }
+    /* tapped a stop? (its picture sits above its tile) */
+    let hit = -1, hd = 1e9;
+    W.map.nodes.forEach((nd, i) => { const [x, y] = isoP(nd.gx + 0.5, nd.gy + 0.5), dx = wx - x, dy = wy - (y - 30); if (Math.abs(dx) < 34 && dy > -50 && dy < 40 && Math.hypot(dx, dy) < hd) { hd = Math.hypot(dx, dy); hit = i; } });
+    if (hit >= 0) {
+      if (W.near === hit) { wAct(); return; }
+      const nd = W.map.nodes[hit]; W.after = hit;
+      if (!wPathTo(nd.gx + 0.5, nd.gy + 1.4)) wPathTo(nd.gx + 0.5, nd.gy + 0.5);
+      return;
+    }
+    W.after = null; wPathTo(g[0], g[1]);
+  };
+  cv.addEventListener("pointerup", up);
+  cv.addEventListener("pointercancel", () => { W.drag = null; });
+  cv.addEventListener("blur", () => W.keys.clear());
+  wNearCheck();
+  W.raf = requestAnimationFrame(wTick);
+}
+const W_KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, a: 1, d: 1, w: 1, s: 1 };
+document.addEventListener("keydown", e => {
+  if (!W || $("region").hidden || !W.cv.isConnected) return;
+  if (e.target.closest && e.target.closest("input, textarea, select, button")) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (W_KEYS[k]) { e.preventDefault(); W.keys.add(k); W.touch = false; }
+  if ((k === "Enter" || k === " ") && W.near >= 0) { e.preventDefault(); wAct(); }
+});
+document.addEventListener("keyup", e => { if (W) W.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
+window.addEventListener("blur", () => { if (W) W.keys.clear(); });
+
 
 /* ---------- rallies (battles) ---------- */
 function startRally(o) {
