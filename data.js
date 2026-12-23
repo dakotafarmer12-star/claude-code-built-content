@@ -41,6 +41,16 @@ const TOOLS = [
     topics: ["multiply decimals", "divide decimals", "fractions as division", "multiply fractions", "area model", "scaling", "divide unit fractions", "word problems", "review", "quiz", "hands-on", "find the mistake", "fair share", "number line"]
   },
   {
+    id: "unit3-coach",
+    unit: "unit3",
+    title: "Unit 3 Coach",
+    url: "tools/unit3-coach.html",
+    type: "Guided practice",
+    for: ["Students"],
+    blurb: "Work through each idea one step at a time: predict, build, connect, solve, and prove it. The coach asks questions when you are stuck, and you do the thinking.",
+    topics: ["coach", "step by step", "hints", "multiply decimals", "divide decimals", "fractions as division", "multiply fractions", "area model", "scaling", "divide unit fractions", "word problems", "hands-on"]
+  },
+  {
     id: "ohio-math-road-trip",
     unit: "allyear",
     title: "Ohio Math Road Trip",

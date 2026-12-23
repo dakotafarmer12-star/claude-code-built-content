@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Unit 3 Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@600;700;800&display=swap">
+<style>
+/* Same family as the Study Lab: its colours, type and lesson-tile colours.
+   Layout: a desk. The model and "Your work" sit on the left, the coach talks on the right. */
+:root{
+  --bg:#F3F5FA; --card:#FFFFFF; --soft:#EEF1F8; --ink:#151A2D; --muted:#5A627A; --line:#DCE1EC; --field:#7C859E;
+  --primary:#2448D8; --primary-ink:#FFFFFF; --accent:#F26A1B;
+  --good:#167A4A; --good-bg:#E1F4EA; --bad:#B4352E; --hint-bg:#E8EEFF; --look-bg:#FFF0E2;
+  --t1:#E63946; --t2:#F28C28; --t3:#E9B824; --t4:#2A9D8F; --t5:#3D74C4; --t6:#8A6CC9;
+  --blue:#BCCBFF; --green:#B4E6D3; --orange:#FF9A5C; --stroke:#151A2D;
+  --display:"Outfit","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0E1220; --card:#161C2E; --soft:#1F2740; --ink:#EEF1F8; --muted:#A3ABC2; --line:#2B3450; --field:#7F89A8;
+  --primary:#7D98FF; --primary-ink:#0B1030; --accent:#FF8B4A;
+  --good:#5BD69A; --good-bg:#143726; --bad:#FF8E85; --hint-bg:#1E2A55; --look-bg:#43291A;
+  --blue:#34498F; --green:#23604D; --orange:#A8531F; --stroke:#EEF1F8; color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font)}
+h1,h2,h3{font-family:var(--display);line-height:1.12;margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit}
+a{color:var(--primary)}
+.muted{color:var(--muted)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(16px,3vw) 48px}
+.bar-top{background:var(--card);border-bottom:1px solid var(--line)}
+.bar-top .in{max-width:1160px;margin:0 auto;padding:10px max(16px,3vw);display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+.bar-top .name{font:800 20px var(--display);letter-spacing:-.02em;margin-right:auto}
+.btn{border:0;background:var(--primary);color:var(--primary-ink);border-radius:12px;padding:9px 18px;font-weight:700;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn.quiet{background:transparent;color:var(--ink);border:1.5px solid var(--field)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#ask:focus,#fin:focus{outline:none}
+
+/* home */
+.intro{padding:30px 0 22px;max-width:680px}
+.intro h1{font-size:clamp(32px,5vw,46px);font-weight:800}
+.intro p{margin-top:10px;font-size:18px;color:var(--muted)}
+.paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;list-style:none;margin:0;padding:0}
+@media (max-width:380px){.paths{grid-template-columns:1fr}}
+.pt{width:100%;height:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;display:grid;grid-template-columns:62px 1fr;gap:4px 14px;align-content:center}
+.pt:hover{border-color:var(--c)}
+.pt .lt{grid-row:1/4;width:62px;height:62px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-content:center;text-align:center;font:800 18px/1 var(--display)}
+.pt .lt small{font:700 11px var(--font);display:block;margin-bottom:3px}
+.pt .lt.dk{color:#2A1D00}
+.pt b{font:700 19px/1.2 var(--display)}
+.pt .ex{color:var(--muted);font-size:15px}
+.dots{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--muted)}
+.dots i{width:22px;height:7px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--good)}
+
+/* stages */
+.stages{display:flex;gap:6px;list-style:none;padding:0;margin:16px 0 14px}
+.stages li{flex:1;border-top:6px solid var(--line);padding-top:6px;font-size:14px;font-weight:700;color:var(--muted)}
+.stages li.done{border-color:var(--good)}
+.stages li.now{border-color:var(--c);color:var(--ink)}
+
+/* work space */
+.desk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px;align-items:start}
+.coach{grid-column:2;grid-row:1/3}
+@media (max-width:820px){.desk{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px}.coach{grid-column:1;grid-row:auto}.stages{margin:10px 0}.am .cell,.am .none{min-height:76px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);display:grid;gap:14px;align-content:start}
+.prob{font:700 clamp(20px,2.4vw,25px)/1.4 var(--display);letter-spacing:-.01em}
+.model{display:grid;gap:8px}
+.model.glow{outline:3px solid var(--accent);outline-offset:8px;border-radius:8px}
+.work{gap:4px}
+.work h2{font-size:16px;color:var(--muted);letter-spacing:0}
+.work ul{margin:0;padding:0;list-style:none;display:grid;gap:2px;font-size:18px}
+.ask{font-size:20px;font-weight:700;line-height:1.45}
+.said{border-radius:12px;padding:11px 14px}
+.said.good{background:var(--good-bg)}
+.said.hint{background:var(--hint-bg)}
+.said.look{background:var(--look-bg)}
+.said b.who{display:block;font-size:14px}
+.flds{display:grid;gap:10px}
+.fld{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:20px}
+.fld input,.fld select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--field);border-radius:10px;padding:5px 9px;height:46px}
+.fld select{max-width:100%;font-size:18px}
+.fld input{width:92px;text-align:center}
+.fld .fr input{width:62px;height:40px;display:block}
+.fld .fr{display:inline-grid;gap:4px;justify-items:center}
+.fld .fr i{height:2px;width:100%;background:var(--ink)}
+.fld .wh{width:58px}
+.fld.ok input,.fld.ok select{border-color:var(--good);background:var(--good-bg);opacity:1;color:var(--ink)}
+.fld.no input,.fld.no select{border-color:var(--bad)}
+.tick{color:var(--good);font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--field);background:var(--card);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;font-size:18px}
+.opt:hover{border-color:var(--primary)}
+.opt.no{border-color:var(--bad);border-style:dashed;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border:2px solid var(--field);background:var(--card);border-radius:12px;min-width:58px;min-height:48px;padding:6px 14px;font-weight:700;font-size:19px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.step{display:inline-flex;align-items:center;gap:8px;font-size:18px}
+.step b{min-width:34px;text-align:center;font:800 24px var(--display)}
+.step button{width:48px;height:48px;border-radius:12px;border:2px solid var(--field);background:var(--card);font-size:24px;font-weight:700;cursor:pointer}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.82em;margin:0 .12em}
+.f span:first-child{border-bottom:2px solid currentColor;padding:0 .22em 1px}
+.f span:last-child{padding-top:1px}
+
+/* models */
+.am{display:grid;grid-template-columns:34px 1fr;gap:4px 8px;align-items:center;font-size:18px;font-weight:700}
+.am .cols{display:flex;gap:0}
+.am .cols>*{text-align:center;overflow-wrap:anywhere}
+.am .cell{border:2px solid var(--stroke);margin-left:-2px;min-height:104px;display:grid;place-content:center;background:var(--blue);font-size:21px}
+.am .cell:nth-child(2){background:var(--green)} .am .cell:nth-child(3){background:var(--orange)}
+.am .none{min-height:104px;flex:1;border:2px dashed var(--field);display:grid;place-content:center;font-weight:400;color:var(--muted);padding:8px}
+.whole{display:flex;border:2px solid var(--stroke);height:46px;background:var(--card)}
+.whole>*{flex:1;border:0;border-left:2px solid var(--stroke);background:transparent;padding:0;display:grid;place-items:center;border-radius:0;font-size:14px;font-weight:700}
+.whole>*:first-child{border-left:0}
+.whole>.b{background:var(--blue)} .whole>.o{background:var(--orange)} .whole>.g{background:var(--green)}
+.whole>.w{border-left-width:2px} .whole>.w+.w{border-left-style:dashed}
+.whole button{cursor:pointer}
+.whole button:hover{background:var(--soft)} .whole button.o:hover{background:var(--orange)}
+.sq{display:grid;width:min(100%,290px);aspect-ratio:1;border:3px solid var(--stroke);margin:0 auto}
+.sq i{border:1px solid var(--stroke)}
+.sq .b{background:var(--blue)} .sq .g{background:var(--green)} .sq .o{background:var(--orange)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--muted)}
+.key i{display:inline-block;width:14px;height:14px;border:1px solid var(--stroke);vertical-align:-2px;margin-right:5px}
+.hund{display:grid;grid-template-columns:repeat(10,1fr);width:170px;aspect-ratio:1;border:2px solid var(--stroke)}
+.hund i{border:.5px solid var(--field)} .hund i.b{background:var(--blue)}
+.share{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start}
+@media (max-width:480px){.share{grid-template-columns:120px 1fr}.hund{width:120px}}
+.plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
+.plate{border:2px solid var(--stroke);border-radius:12px;padding:6px;text-align:center;min-height:84px;font-weight:700}
+.plate small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.plate span{display:block;background:var(--green);border-radius:6px;margin-top:3px;font-size:16px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.grp{border:2px solid var(--stroke);border-radius:12px;background:var(--card);padding:8px;display:flex;flex-wrap:wrap;gap:5px;align-content:start;justify-content:center;min-height:62px}
+button.grp{cursor:pointer}
+.grp.on{background:var(--orange)}
+.grp i,.left i{width:15px;height:15px;border-radius:50%;background:var(--primary);border:1px solid var(--stroke);display:inline-block}
+.left{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:15px}
+.lens{display:grid;gap:4px;font-size:15px}
+.len{display:flex;height:42px;border:2px solid var(--stroke)}
+.len>i{border-left:1px solid var(--stroke);flex:1} .len>i:first-child{border-left:0}
+
+/* summary */
+table{border-collapse:collapse;width:100%;background:var(--card)}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.saved{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.saved li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+@media (max-width:560px){.sq{width:200px}.bar-top .in{padding-block:6px}.card{gap:11px}.stages li{font-size:12px}.bar-top .name{font-size:18px}body{font-size:16px}}
+@media print{.bar-top,.noprint{display:none}body{background:#fff}}
+</style>
+<body>
+<div class="bar-top"><div class="in">
+  <span class="name">Unit 3 Coach</span>
+  <button class="btn quiet" id="bHome" hidden>All paths</button>
+  <button class="btn quiet" id="bSum">My summary</button>
+  <a href="../index.html">Math Hub</a>
+</div></div>
+<main class="wrap" id="app"></main>
+<script>
+"use strict";
+/* ============ small helpers ============ */
+const fmt=v=>String(parseFloat((+v).toFixed(6)));
+const same=(a,b)=>Math.abs(a-b)<1e-7;
+const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Text uses {3/4} for a stacked fraction. */
+const M=s=>esc(s).replace(/\{([^/{}]+)\/([^{}]+)\}/g,(m,n,d)=>'<span class="f" role="img" aria-label="'+n+' over '+d+'"><span>'+n+'</span><span>'+d+'</span></span>');
+const F=(n,d)=>d===1?String(n):"{"+n+"/"+d+"}";
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const PARTS={2:"halves",3:"thirds",4:"fourths",5:"fifths",6:"sixths",8:"eighths",10:"tenths"};
+const ONE={2:"half",3:"third",4:"fourth",5:"fifth",6:"sixth",8:"eighth",10:"tenth"};
+function rng(seed){let a=seed>>>0;const n=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+  return {i:(x,y)=>x+Math.floor(n()*(y-x+1)),pick:a=>a[Math.floor(n()*a.length)],mix:a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(n()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}};}
+
+/* ============ step builders ============
+   Every step: st (0 predict, 1 build, 2 connect, 3 solve, 4 prove), q, hint (a question), look (where to look on the model), done (line for "Your work").
+   num fields: type "n" number, "f" fraction, "s" menu. ans = value (number, or function of the other answers). miss = [[value, question], ...] */
+const n=(pre,ans,post,miss,id)=>({type:"n",pre,ans,post:post||"",miss:miss||[],id});
+const f=(pre,num,den,miss)=>({type:"f",pre,ans:num/den,num,den,post:"",miss:miss||[]});
+const mxd=x=>({...x,mix:1});
+const s=(pre,opts,ans,post,miss)=>({type:"s",pre,opts,ans,post:post||"",miss:miss||[]});
+const num=(st,q,fields,o)=>({kind:"num",st,q,fields,...o});
+const choice=(st,q,opts,o)=>({kind:"choice",st,q,opts,...o});
+const widget=(st,q,o)=>({kind:"widget",st,q,...o});
+const btnStep=(label,v,key,after)=>'<span class="step">'+label+'<button type="button" data-act="'+key+'-" aria-label="Fewer">−</button><b>'+v+'</b><button type="button" data-act="'+key+'+" aria-label="More">+</button>'+(after||"")+'</span>';
+const bump=(v,a,lo,hi)=>Math.min(hi,Math.max(lo,v+(a.endsWith("+")?1:-1)));
+
+/* ============ model drawing ============ */
+const bar=(k,cls,o)=>'<div class="whole" '+(o||'')+'>'+range(0,k-1).map(i=>'<span class="'+(cls?cls(i):"")+'"></span>').join("")+'</div>';
+function gridSq(b,d,a,c){let h="";for(let r=0;r<d;r++)for(let x=0;x<b;x++){const A=x<a,C=r<c;h+='<i class="'+(A&&C?"o":A?"b":C?"g":"")+'"></i>';}
+  return '<div class="sq" role="img" aria-label="A square cut into '+b+' columns and '+d+' rows" style="grid-template-columns:repeat('+b+',1fr);grid-template-rows:repeat('+d+',1fr)">'+h+'</div>';}
+
+/* ============ 1. multiply a decimal by a whole number ============ */
+function pMul(R,L){
+  const w=R.i(3,8);let X;
+  if(L==="mini"){const t=R.pick([2,3,4,6,7].filter(t=>w*t>10&&w*t%10));const T=w*t;
+    return {text:w+" × 0."+t+" = ?",steps:[
+      num(3,"Start with a smaller one.",[n("0."+t+" is the same as",t,"tenths",[[t/10,"How many tenths? Count them as whole pieces."]]),n(w+" groups of that is",T,"tenths",[[w+t,"That adds. How many tenths are in "+w+" equal groups?"]]),n("Written as a decimal:",T/10,"",[[T,"That many tenths is not that many wholes. How many tenths make 1 whole?"],[T/100,"Are these pieces tenths or hundredths?"]])],
+        {hint:"How many tenths are in one group? Then what happens with "+w+" groups?",look:"Each row is one group of 0."+t+". Count the shaded tenths."})],
+      draw:()=>range(1,w).map(()=>bar(10,i=>i<t?"b":"",'style="height:26px"')).join("")};}
+  do{X=R.i(1,L==="guided"?4:7)*100+R.i(1,9)*10+(L==="s1"||L==="guided"||R.i(0,1)?R.i(1,9):0);}while(L!=="guided"&&R.i(0,2)===0&&X<200);
+  const x=X/100,P=w*X/100,pv=[Math.floor(X/100),Math.floor(X%100/10)/10,X%10/100].filter(v=>v>0),xs=fmt(x);
+  const word=R.pick([[w+" bottles hold "+xs+" liters each. How many liters is that in all?","liters"],["One lap of a trail is "+xs+" miles. Jo walks "+w+" laps. How many miles is that?","miles"],[w+" snacks cost $"+x.toFixed(2)+" each. What is the total cost, in dollars?","dollars"]]);
+  const useWord=L==="s3"||(L==="prove"&&w%2===0);
+  const est=num(L==="guided"?0:3,"About how big will the answer be? Pick a friendly number close to "+xs+".",[
+    {type:"n",pre:xs+" is close to",post:"",ok:v=>v>0&&Math.abs(v-x)<=1&&same(v*2,Math.round(v*2))&&!same(v,x),miss:[[x,"That is the exact number. What friendlier number is it close to?"]]},
+    {type:"n",pre:w+" × that number is",post:"",ok:(v,a)=>same(v,w*a[0]),miss:[]}],
+    {hint:"Which two whole numbers is "+xs+" between? Pick a close one, then make "+w+" groups of it.",look:"The estimate is just for size. Use your friendly number, not "+xs+".",save:(c,a)=>c.est=a[1],done:c=>"Estimate: about "+fmt(c.est)});
+  const name=v=>v>=1?plural(v,"whole"):same(v*10,Math.round(v*10))?plural(Math.round(v*10),"tenth"):plural(Math.round(v*100),"hundredth");
+  const cells=st=>num(st,"Find each part. "+w+" groups of each piece.",c=>c.parts.map(p=>n(w+" × "+fmt(p)+" =",w*p,"",[[w*p*10,"Think of "+fmt(p)+" as "+name(p)+". How many of those are in "+w+" groups? How big is each one?"],[w*p/10,"Think of "+fmt(p)+" as "+name(p)+". Did the pieces get smaller, or are there just more of them?"],[w+p,"That adds. What would "+w+" groups of "+fmt(p)+" be?"]])),
+    {hint:"Read each decimal as pieces, like tenths or hundredths. How many pieces are in "+w+" groups?",look:"Look at the first box that is still open. How many tenths or hundredths wide is it? There are "+w+" groups of that.",save:c=>c.p=c.parts.map(p=>w*p),done:c=>c.parts.map(p=>w+" × "+fmt(p)+" = "+fmt(w*p)).join(", ")});
+  const add=st=>num(st,"Put the parts together.",c=>[n(c.p.map(fmt).join(" + ")+" =",P,"",[[P*10,"How does that compare with your estimate of the size?"],[P/10,"How does that compare with the biggest part?"],...c.p.map(q=>[P-q,"Did every box get added?"])])],
+    {hint:"Add wholes to wholes, tenths to tenths, and hundredths to hundredths. Do 10 of any piece make a bigger piece?",look:"Look at the numbers in the boxes. Which has the most wholes? Start there and add the others one at a time.",done:c=>w+" × "+xs+" = "+fmt(P)+(c.est?" (estimate: "+fmt(c.est)+")":"")});
+  const ansMiss=[[P*10,"Estimate first: "+w+" groups of about "+Math.round(x)+". Is your answer close to that size?"],[P/10,"Estimate first: "+w+" groups of about "+Math.round(x)+". Is your answer close to that size?"],[P*100,"The digits look right. Is that a sensible size for "+w+" groups of "+xs+"?"],[w+x,"That adds. How would you find "+w+" equal groups?"],...pv.map(p=>[P-w*p,"Did every part of "+xs+" get multiplied?"])];
+  const ans=(st,o)=>num(st,"What is the answer? Use any strategy.",[n(useWord?"Answer:":w+" × "+xs+" =",P,useWord?word[1]:"",ansMiss)],{hint:"How could you break "+xs+" into easier parts to multiply?",look:"The model breaks "+xs+" into parts. What goes in each box?",done:()=>w+" × "+xs+" = "+fmt(P),...o});
+  const split=widget(1,"Break "+xs+" into easier parts. Choose pieces that add up to "+xs+".",{
+    init:()=>({sel:[]}),
+    pool:(()=>{const a=[...pv];const W=Math.floor(x);a.push(fmt(x-W)*1);a.push(Math.floor(X%100/10));a.push(X%10?X%10/10:Math.floor(X%100/10)/100);return [...new Set(a.map(fmt))].map(Number).sort((p,q)=>q-p);})(),
+    controls(v){return '<div class="row">'+this.pool.map(p=>'<button type="button" class="chip" data-act="c'+p+'" aria-pressed="'+v.sel.includes(p)+'">'+fmt(p)+'</button>').join("")+'</div>';},
+    act(v,a){const p=+a.slice(1);v.sel=v.sel.includes(p)?v.sel.filter(q=>q!==p):[...v.sel,p].sort((a,b)=>b-a);},
+    check(v){const t=v.sel.reduce((a,b)=>a+b,0);if(!v.sel.length)return "Which pieces do you see inside "+xs+"? Tap one to start.";if(same(t,x))return true;
+      return "Your pieces add up to "+fmt(t)+". Is that too much or too little for "+xs+"? "+(t>x?"Which piece is worth more than the digit it came from?":"What is still missing?");},
+    hint:"What is each digit in "+xs+" worth?",look:"The model shows the pieces you picked. Read them out loud. Do they make "+xs+"?",
+    save:(c,v)=>c.parts=v.sel,done:c=>xs+" = "+c.parts.map(fmt).join(" + ")});
+  const draw=(c,v)=>{const ps=(v&&v.sel)||c.parts||(L==="guided"?[]:pv);if(!ps.length)return '<div class="am"><span></span><span style="text-align:center">'+xs+'</span><span>'+w+'</span><div class="none">'+w+' groups of '+xs+'</div></div>';
+    const fl=p=>'style="flex:'+Math.max(p,x*.24)+' 1 0"';
+    return '<div class="am"><span></span><div class="cols">'+ps.map(p=>'<span '+fl(p)+'>'+fmt(p)+'</span>').join("")+'</div><span>'+w+'</span><div class="cols">'+ps.map((p,i)=>'<div class="cell" '+fl(p)+'>'+(c.p?fmt(c.p[i]):"?")+'</div>').join("")+'</div></div>';};
+  const pr={text:useWord?word[0]:w+" × "+xs+" = ?",draw,ctx:L==="guided"?{}:{parts:pv}};
+  pr.steps=L==="guided"?[est,split,cells(2),add(2)]:L==="s1"?[cells(3),add(3)]:L==="s2"?[est,ans(3)]:L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("I can break "+xs+" into parts because the parts",["add up to "+xs,"are all whole numbers","are all the same size"],0,"."),s("My answer makes sense because it is close to",[w+" × "+Math.round(x),w+" + "+Math.round(x),"10 × "+xs],0,".")],{hint:"What has to stay true about the number when you break it apart? What did you multiply to estimate?",look:"Read your sentence out loud. Is it true for "+w+" groups of "+xs+"?"})];
+  return pr;}
+
+/* ============ 2. decimal less than 1 ÷ whole number ============ */
+function pShare(R,L){
+  if(L==="mini"){const g=R.i(2,4),q=R.i(1,Math.floor(9/g)),D=g*q;return {text:"0."+D+" ÷ "+g+" = ?",steps:[num(3,"Start with a smaller one.",[n("0."+D+" is the same as",D,"tenths",[[D/10,"How many tenths pieces is that? Count them."]]),n("Share them into "+g+" groups. Each group gets",q,"tenths",[[D-g,"That subtracts. How many go in each equal group?"]]),n("Written as a decimal:",q/10,"",[[q,"Are the pieces wholes or tenths?"],[q/100,"Are the pieces tenths or hundredths?"]])],{hint:"Count the shaded tenths. How many would each group get if you dealt them out?",look:"Deal the shaded tenths out, one to each group, until they are gone."})],draw:()=>bar(10,i=>i<D?"b":"")};}
+  const g=R.i(2,5);let Q;do{Q=R.i(11,Math.min(38,Math.floor(99/g)));}while(Q%10===0||(Q*g)%10===0);
+  const D=Q*g,ds=fmt(D/100),q=Q/100;
+  const word=R.pick([g+" friends share "+ds+" liter of juice equally. How many liters does each friend get?",ds+" meter of ribbon is cut into "+g+" equal pieces. How many meters long is each piece?",g+" equal bags of seeds weigh "+ds+" pound in all. How many pounds is each bag?"]);
+  const useWord=L==="s3"||(L==="prove"&&D%2===0);
+  const est=num(L==="guided"?0:3,"Think of "+ds+" as "+D+" hundredths. Pick a friendly number near "+D+" that is easy to share into "+g+" groups.",[
+    {type:"n",pre:"My friendly number:",post:"hundredths",ok:v=>v>0&&v%g===0&&v!==D&&Math.abs(v-D)<=6*g,miss:[[D,"That is the exact number. What nearby number is easier to split into "+g+" groups?"]]},
+    {type:"n",pre:"That number ÷ "+g+" =",post:"hundredths each",ok:(v,a)=>same(v,a[0]/g),miss:[]}],
+    {hint:"Count by "+g+"s or by "+g*10+"s. Which number do you land on close to "+D+"?",look:"Your friendly number should split into "+g+" equal groups with none left over.",save:(c,a)=>c.est=a[1],done:c=>"Estimate: about "+c.est+" hundredths each"});
+  const deal=st=>widget(st,"Share "+ds+" into "+g+" equal groups. Choose an easy amount to give every group.",{
+    init:()=>({rem:D,stack:[],amt:null,prod:""}),
+    controls(v){return '<div class="row" role="group" aria-label="Amount for each group">'+[20,10,5,2,1].map(a=>'<button type="button" class="chip" data-act="a'+a+'" aria-pressed="'+(v.amt===a)+'">'+fmt(a/100)+'</button>').join("")+'</div>'+
+      (v.amt?'<div class="fld"><label for="wIn">'+g+" groups of "+fmt(v.amt/100)+" uses</label><input id=\"wIn\" data-in=\"prod\" inputmode=\"decimal\" autocomplete=\"off\" value=\""+esc(v.prod)+'"></div>':"");},
+    act(v,a){v.amt=+a.slice(1);v.prod="";},
+    check(v){if(!v.amt)return {more:"Choose how much each group gets. An easy amount is fine. You can share again."};
+      const val=parseNum(v.prod),use=v.amt*g;if(isNaN(val))return {more:"How much does that use up in all? Type it in the box."};
+      const nm=v.amt%10?plural(v.amt,"hundredth"):plural(v.amt/10,"tenth");
+      if(!same(val,use/100))return same(val,use/10)||same(val,use)||same(val,use/1000)?"Read "+fmt(v.amt/100)+" as "+nm+". How big is each of those pieces?":"Each group gets "+nm+". How many of those pieces go to "+g+" groups?";
+      if(use>v.rem){v.amt=null;v.prod="";return {more:"That uses more than the "+fmt(v.rem/100)+" you have left. What smaller amount would fit?"};}
+      v.stack.push(v.amt);v.rem-=use;v.amt=null;v.prod="";
+      return v.rem?{more:"That works. I subtracted for you: "+fmt(v.rem/100)+" is left. What can each group get next?",good:1}:true;},
+    hint:"How many hundredths are left? Could every one of the "+g+" groups get 10 of them, or 5, or 1?",look:"The shaded squares are what is left. Picture dealing them to "+g+" groups.",
+    save:(c,v)=>c.stack=v.stack,done:c=>"Each group got "+c.stack.map(a=>fmt(a/100)).join(" + ")});
+  const sum=st=>num(st,"How much did each group get in all? Then check it.",c=>[n(c.stack.map(a=>fmt(a/100)).join(" + ")+" =",q,"",[[Q,"Are you adding wholes or hundredths?"],[q*10,"Think of each number as hundredths. How many hundredths in all?"],[q/10,"Think of each number as hundredths. How many hundredths in all?"]]),n("Check: that answer × "+g+" =",D/100,"",[[D,"The digits look right. Is the size right?"]])],
+    {hint:"Turn each amount into hundredths and add. For the check, what amount did you start with?",look:"Look at one group. Add everything stacked in it.",done:()=>ds+" ÷ "+g+" = "+fmt(q)});
+  const ans=st=>num(st,"What is the answer? Use any strategy.",[n(useWord?"Answer:":ds+" ÷ "+g+" =",q,"",[[Q,"You shared hundredths. Are your pieces still hundredths?"],[q*10,"Check it: would "+g+" groups of that make "+ds+"?"],[q/10,"Check it: would "+g+" groups of that make "+ds+"?"],[D*g/100,"That multiplies. Should each group get more than "+ds+" or less?"]])],{hint:"Think of "+ds+" as hundredths. What easy amount could every group get first?",look:"The shaded squares show "+ds+". Give each of the "+g+" groups an easy amount, then share what is left.",done:()=>ds+" ÷ "+g+" = "+fmt(q)});
+  const draw=(c,v)=>{const rem=v&&v.rem!=null?v.rem:c.stack?0:D,st=v&&v.stack||c.stack||[];
+    return '<div class="share"><div><div class="hund" role="img" aria-label="'+rem+' of 100 squares are shaded">'+range(0,99).map(i=>'<i class="'+(Math.floor(i/10)+(i%10)*10<rem?"b":"")+'"></i>').join("")+'</div><p class="muted" style="font-size:15px;margin-top:4px">Left to share: <b>'+fmt(rem/100)+'</b></p></div><div class="plates">'+range(1,g).map(i=>'<div class="plate"><small>Group '+i+'</small>'+st.map(a=>'<span>'+fmt(a/100)+'</span>').join("")+'</div>').join("")+'</div></div>';};
+  const pr={text:useWord?word:ds+" ÷ "+g+" = ?",draw,ctx:{}};
+  pr.steps=L==="guided"?[est,deal(1),sum(2)]:L==="s1"?[deal(3),sum(3)]:L==="s2"?[est,ans(3)]:L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("Each group gets",["less than "+ds,"more than "+ds,"exactly "+ds],0,"because I shared it."),s("I can check by finding",["my answer × "+g,"my answer + "+g,ds+" × "+g],0,".")],{hint:"Is one share bigger or smaller than the whole amount? What undoes division?",look:"Read your sentence out loud. Does it fit the problem?"})];
+  return pr;}
+
+/* ============ 3 and 9. how many groups fit? (whole ÷ decimal, whole ÷ unit fraction) ============ */
+function pFit(R,L,frac){
+  const ks=frac?[2,3,4,5,6]:[2,4,5,10];let k=R.pick(ks),w=R.i(2,frac?5:4);
+  if(L==="mini"){k=2;w=R.i(2,3);}
+  const d=frac?"{1/"+k+"}":fmt(1/k),A=w*k,pc=frac?PARTS[k]:"groups of "+d;
+  const word=frac?R.pick([w+" cups of trail mix are put in bags. Each bag holds "+d+" cup. How many bags can be filled?","A trail is "+w+" miles long. There is a sign every "+d+" mile. How many "+d+"-mile sections are there?",w+" feet of yarn are cut into pieces "+d+" foot long. How many pieces are there?"])
+    :R.pick([w+" liters of water fill cups that hold "+d+" liter each. How many cups can be filled?",w+" pounds of clay are cut into "+d+"-pound pieces. How many pieces are there?","A robot moves "+d+" meter with each step. How many steps does it take to go "+w+" meters?"]);
+  const useWord=L==="s3"||L==="s1"||(L==="prove"&&w%2===0);
+  const pred=choice(0,"Will the answer be more than "+w+" or less than "+w+"?",[{t:"More than "+w,ok:1},{t:"Less than "+w,say:"Each piece is smaller than 1 whole. How many could fit in just one whole?"},{t:"Exactly "+w,say:"That would mean only one piece fits in each whole. How big is "+d+" compared with 1 whole?"}],
+    {hint:"Is "+d+" bigger or smaller than 1 whole? What does that tell you about how many fit?",look:"Each long bar is 1 whole. Imagine a piece of size "+d+" inside it.",done:()=>"Prediction: more than "+w});
+  const cut=widget(1,"Cut the first whole into equal pieces so each piece is "+d+".",{
+    init:()=>({k:1}),controls:v=>btnStep("Pieces",v.k,"k"),act(v,a){v.k=bump(v.k,a,1,12);},
+    check(v){if(v.k===k)return true;if(v.k===1)return "This bar is still 1 whole. Is "+d+" a whole? How could you make it smaller?";
+      return "You made "+v.k+" pieces. If each one were "+d+", would "+v.k+" of them make exactly 1 whole, or too "+(v.k<k?"little":"much")+"?";},
+    hint:frac?"What does the bottom number of "+d+" tell you about one whole?":"Skip count by "+d+". Stop when you reach 1. How many jumps was that?",
+    look:"Watch the pieces as you tap + and −. Each one should be "+d+" of the bar.",save:c=>c.k=k,done:()=>"1 whole cut into pieces of "+d+". The coach cut the rest the same way."});
+  const cnt=st=>num(st,"Now count how many fit.",[n("1 whole holds",k,"pieces",[[1/k,"That is the size of one piece. How many pieces are in the bar?"]]),n(w+" wholes hold",A,"pieces",[[k,"That is just one whole. How many wholes are there?"],[k+w,"That adds. Each whole holds the same number of pieces. How many in all?"]])],
+    {hint:"Count the pieces in one bar. Do the other bars have the same number?",look:"Count the pieces in the first bar. Then use the number of bars.",done:()=>w+" ÷ "+d+" = "+A});
+  const chk=num(2,"Check it with multiplication.",[{type:"n",pre:A+" pieces × "+d+" =",ans:w,post:"",miss:[]}],{hint:"All those pieces came from the wholes you started with. How many wholes was that?",look:"Put all of the pieces back together. How many bars do they fill?",done:()=>"Check: "+A+" × "+d+" = "+w});
+  const ans=st=>num(st,"What is the answer? Use any strategy.",[n(useWord?"Answer:":w+" ÷ "+d+" =",A,"",[[w/k,"That multiplies. The question asks how many pieces of "+d+" fit. Should that be more or less than "+w+"?"],[k,"That is how many fit in 1 whole. How many wholes are there?"],[A/10,"How many pieces of "+d+" fit in just 1 whole?"],[A*10,"How many pieces of "+d+" fit in just 1 whole?"],[w+k,"That adds. Does each whole hold the same number of pieces?"]])],
+    {hint:"How many pieces of "+d+" fit in 1 whole? Then how many fit in "+w+" wholes?",look:"Each bar is 1 whole. How many pieces of "+d+" would you cut from it?",done:()=>w+" ÷ "+d+" = "+A});
+  const draw=(c,v)=>{const kk=v&&v.k||c.k||1;return range(0,w-1).map(i=>bar(i===0||c.k?kk:1,j=>i===0&&!c.k&&kk>1&&j===0?"o":(i+(c.k?0:1))%2?"":"b",'role="img" aria-label="1 whole'+((i===0||c.k)&&kk>1?" cut into "+kk+" pieces":"")+'"')).join("")+'<p class="muted" style="font-size:15px">Each bar is 1 whole.</p>';};
+  const pr={text:useWord?word:w+" ÷ "+d+" = ?",draw,ctx:L==="s1"||L==="mini"?{k}:{}};
+  pr.steps=L==="guided"?[pred,cut,cnt(2),chk]:L==="s1"?[choice(3,"Which equation matches the story?",R.mix([{t:w+" ÷ "+d,ok:1},{t:d+" ÷ "+w,say:"Which number is being cut into pieces? That number comes first."},{t:w+" × "+d,say:"That finds "+w+" groups of "+d+". Do you know the number of groups yet, or are you finding it?"}]),{hint:"What amount do you start with? What size is each piece?",look:"The bars show the amount you start with. The pieces show the size of each group.",done:()=>"Equation: "+w+" ÷ "+d}),cnt(3)]:L==="mini"?[cnt(3)]:L==="s2"||L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("The answer is greater than "+w+" because each piece is",["smaller than 1 whole","bigger than 1 whole","equal to 1 whole"],0,"."),s("So each whole holds",["more than one piece","less than one piece","exactly one piece"],0,".")],{hint:"Compare "+d+" with 1 whole. What does that mean for how many fit?",look:"Read your sentence out loud. Does it fit the problem?"})];
+  return pr;}
+
+/* ============ 4. fractions as division ============ */
+function pFair(R,L){
+  let a,p;const big=L==="s2"||L==="s3"||(L==="prove"&&R.i(0,1));
+  do{p=R.i(3,6);a=big?R.i(p+1,2*p-1):R.i(2,p-1);}while(a>9);
+  if(L==="mini"){a=2;p=R.pick([3,5]);}
+  const thing=R.pick(["granola bar","sandwich","brownie"]),ts=a+" "+thing+(thing==="sandwich"?"es":"s"),mxs="{"+a+"/"+p+"}";
+  const text=p+" friends share "+ts+" equally. How much does each friend get?",lo=Math.floor(a/p);
+  const pred=choice(0,"Will each friend get more than 1 whole "+thing+" or less than 1?",[{t:"Less than 1",ok:1},{t:"More than 1",say:"If every friend took 1 whole "+thing+", how many would you need?"},{t:"Exactly 1",say:"Are there enough for every friend to take a whole one?"}],
+    {hint:"Compare the number of friends with the number to share. Which is greater?",look:"Each bar is 1 "+thing+". Is there one for every friend?",done:()=>"Prediction: less than 1"});
+  const cut=widget(1,"Choose how many equal pieces to cut each "+thing+" into so that "+p+" friends can share fairly.",{init:()=>({k:1}),controls:v=>btnStep("Pieces",v.k,"k"),act(v,x){v.k=bump(v.k,x,1,12);},
+    check(v){if(v.k===p)return true;if(v.k%p===0)return "That would share fairly. Can you do it with fewer cuts?";return "With "+plural(v.k,"piece")+" in each one, can "+p+" friends each take the same number of pieces from it?";},
+    hint:"Think about sharing just one "+thing+". How many friends need a piece?",look:"Look at one bar. Deal its pieces to "+p+" friends. Does everyone get the same?",save:c=>c.k=p,done:()=>"Each one is cut into "+p+" equal pieces"});
+  const take=widget(1,"Tap the pieces that Friend 1 gets.",{init:()=>({sel:[]}),
+    controls:v=>a>2&&v.sel.length>=2&&v.sel.length<a&&new Set(v.sel.map(x=>x.split("-")[0])).size===v.sel.length?'<button type="button" class="btn ghost" data-act="rest">Do the same for the rest</button>':"",
+    act(v,x){if(x==="rest"){range(0,a-1).forEach(i=>{if(!v.sel.some(y=>y.startsWith(i+"-")))v.sel.push(i+"-0");});return;}const id=x.slice(1);v.sel=v.sel.includes(id)?v.sel.filter(y=>y!==id):[...v.sel,id];},
+    check(v){return v.sel.length===a?true:!v.sel.length?"Start with the first "+thing+". Which piece could Friend 1 have?":"Friend 1 has "+plural(v.sel.length,"piece")+". If every friend took that many, would all the pieces be "+(v.sel.length<a?"gone":"enough")+"?";},
+    hint:"All "+p+" friends share every "+thing+". How many pieces from each one go to Friend 1?",look:"Go one bar at a time. Give Friend 1 a fair share of that bar.",save:(c,v)=>c.sel=v.sel,done:()=>"Friend 1 gets "+a+" pieces"});
+  const nameit=st=>num(st,"Name Friend 1's share as a fraction of one "+thing+".",[f("Each piece is",1,p,[[p,"That is how many pieces are in one whole. What fraction of the whole is just one piece?"],[1/(a*p),"Compare the piece with just one "+thing+", not all of them."]]),f("Friend 1's pieces together are",a,p,[[1/p,"That is one piece. How many pieces does Friend 1 have?"],[p/a,"Which number tells the size of the pieces? That one goes on the bottom."],[1/a,"How many pieces does Friend 1 have? How big is each?"],[a/(a*p),"Compare with just one "+thing+". How many pieces make 1 whole?"]])],
+    {hint:"How many equal pieces make 1 whole "+thing+"? How many pieces does Friend 1 have?",look:"Count the pieces in one bar. That tells you the size. Then count the orange pieces.",done:()=>"Each friend gets "+mxs+" of a "+thing});
+  const eq=choice(2,"Which equation shows what you did?",R.mix([{t:a+" ÷ "+p+" = {"+a+"/"+p+"}",ok:1},{t:p+" ÷ "+a+" = {"+p+"/"+a+"}",say:"What was being shared? That number comes first."},{t:p+" ÷ "+a+" = {"+a+"/"+p+"}",say:"What was being shared, and by how many? Say it in order."}]),{hint:"Say it out loud: what is shared, by how many friends?",look:"The bars are what was shared. How many bars? How many friends?",done:()=>a+" ÷ "+p+" = "+mxs});
+  const btw=num(3,"First, which two whole numbers is the answer between?",[n("More than",lo),n("and less than",lo+1)],{hint:"If each friend takes 1 whole "+thing+", are there some left? Enough for 2 each?",look:"Hand 1 whole bar to each friend. What is left?",done:()=>"Between "+lo+" and "+(lo+1)});
+  const ans=st=>num(st,"How much does each friend get? You can use a fraction or a mixed number.",[(big?mxd:x=>x)(f("Each friend gets",a,p,[[p/a,"What is being shared? Which number tells how many equal shares?"],[a*p,"That multiplies. Would each friend really get that many?"],[1/p,"That is a share of just one "+thing+". How many are there to share?"],[a-p,"That is what is left after everyone takes 1. What happens to the leftovers?"]]))],
+    {hint:"If you cut every "+thing+" into "+p+" equal pieces, how many pieces would each friend get? What size are they?",look:"Each bar is 1 "+thing+". Cut each into "+p+" equal pieces in your mind. One piece from each goes to Friend 1.",done:()=>a+" ÷ "+p+" = "+mxs});
+  const draw=(c,v)=>{const k=v&&v.k||c.k||1,sel=v&&v.sel||c.sel||[],tap=v&&v.sel;
+    return '<div role="group" aria-label="'+ts+', each cut into '+plural(k,"piece")+'" class="model">'+range(0,a-1).map(i=>'<div class="whole" style="height:'+(a>5?34:46)+'px">'+range(0,k-1).map(j=>{const id=i+"-"+j,on=sel.includes(id);return tap?'<button type="button" data-act="t'+id+'" aria-pressed="'+on+'" aria-label="'+thing+' '+(i+1)+', piece '+(j+1)+'" class="'+(on?"o":"")+'"></button>':'<span class="'+(on?"o":"b")+'"></span>';}).join("")+'</div>').join("")+'</div><p class="muted" style="font-size:15px">Each bar is 1 '+thing+'.</p>';};
+  const pr={text,draw,ctx:L==="s1"?{k:p}:L==="mini"?{k:p,sel:["0-0","1-0"]}:{}};
+  pr.steps=L==="guided"?[pred,cut,take,nameit(2),eq]:L==="s1"?[{...take,st:3},nameit(3)]:L==="mini"?[nameit(3)]:L==="s2"?[btw,ans(3)]:L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("The top number,",[String(a),String(p)],0,", tells how many "+(thing==="sandwich"?"sandwiches":thing+"s")+" are shared."),s("Each piece is",["{1/"+p+"} of one "+thing,"{1/"+a+"} of one "+thing,"1 whole "+thing],0,"."),s("A fraction bar means",["divide","multiply","subtract"],0,".")],{hint:"Which number is being shared? Into how many equal pieces is each whole cut?",look:"Read each sentence with your answer in front of you."})];
+  return pr;}
+
+/* ============ 5. fraction of a whole number ============ */
+function pOf(R,L){
+  let b=R.i(3,6),per=R.i(2,5),a=R.i(2,b-1);if(L==="mini"){b=R.i(3,4);per=2;a=2;}
+  const N=b*per,A=a*per,fr=F(a,b);
+  const word=R.pick(["There are "+N+" books on a shelf. "+fr+" of them are mysteries. How many books are mysteries?","A class has "+N+" markers. "+fr+" of them still work. How many markers work?","A team played "+N+" games and won "+fr+" of them. How many games did they win?"]);
+  const useWord=L==="s1"||L==="s3"||(L==="prove"&&b%2===0);
+  const pred=choice(0,"Will "+fr+" of "+N+" be more than "+N+" or less than "+N+"?",[{t:"Less than "+N,ok:1},{t:"More than "+N,say:"You are taking "+fr+" of the group. Is that part of it, or more than all of it?"},{t:"Exactly "+N,say:"What fraction would mean all of them?"}],{hint:"Is "+fr+" less than 1 whole, or more?",look:"The dots are the whole group. Would "+fr+" be all of them?",done:()=>"Prediction: less than "+N});
+  const grp=widget(1,"Split the "+N+" dots into equal groups so you can find "+fr+" of them.",{init:()=>({k:1}),controls:v=>btnStep("Groups",v.k,"k"),act(v,x){v.k=bump(v.k,x,1,12);},
+    check(v){if(v.k===b)return true;if(N%v.k)return "Some dots are left out, so the groups are not using everything. Which number in "+fr+" tells how many equal groups to make?";return "Those groups are equal. Would one group be {1/"+b+"} of the dots? What does the bottom number tell you?";},
+    hint:"What does the bottom number of "+fr+" tell you?",look:"Watch the groups as you tap + and −. You want each group to be {1/"+b+"} of all the dots.",save:c=>c.k=b,done:()=>N+" split into "+b+" equal groups"});
+  const tak=widget(1,"Tap groups to shade "+fr+" of the dots.",{init:()=>({on:[]}),controls:()=>"",act(v,x){const i=+x.slice(1);v.on=v.on.includes(i)?v.on.filter(y=>y!==i):[...v.on,i];},
+    check(v){return v.on.length===a?true:"You shaded "+plural(v.on.length,"group")+" out of "+b+". What does the top number of "+fr+" tell you?";},hint:"What does the top number of "+fr+" tell you to take?",look:"Each group is {1/"+b+"}. How many of those make "+fr+"?",save:(c,v)=>c.on=v.on,done:()=>"Shaded "+a+" of the "+b+" groups"});
+  const cnt=st=>num(st,"Connect the picture to the numbers.",[n("1 group: "+N+" ÷ "+b+" =",per,"",[[N-b,"That subtracts. How many are in each equal group?"]]),n(plural(a,"group")+":",A,"",[[per,a>1?"That is one group. How many groups are you taking?":""],[N-A,"Is that the shaded part or the part that is left?"],[a+per,"That adds. Each group has the same number. How many in "+a+" groups?"]])],
+    {hint:"How many dots are in one group? How many groups are you taking?",look:"Count the dots in one group. Then use the number of groups in the top number.",done:()=>fr+" × "+N+" = "+A});
+  const ans=st=>num(st,"What is the answer? Use any strategy.",[n(useWord?"Answer:":fr+" × "+N+" =",A,"",[[per,"That is {1/"+b+"} of "+N+". How many "+PARTS[b]+" do you need?"],[N-A,"Is that the part the question asks about, or the part left over?"],[a*N,"You multiplied by the top number. What does the bottom number tell you to do?"],[N*b,"Should part of "+N+" be bigger than "+N+"?"]])],
+    {hint:"What is {1/"+b+"} of "+N+"? How can that help you find "+fr+"?",look:"The dots are in "+b+" equal groups. How many groups do you need?",done:()=>fr+" × "+N+" = "+A});
+  const draw=(c,v)=>{const k=v&&v.k||c.k||1,on=v&&v.on||c.on||[],tap=v&&v.on,each=Math.floor(N/k),left=N%k;
+    return '<div class="groups">'+range(0,k-1).map(i=>{const h='<i></i>'.repeat(each);return tap?'<button type="button" class="grp '+(on.includes(i)?"on":"")+'" data-act="g'+i+'" aria-pressed="'+on.includes(i)+'" aria-label="Group '+(i+1)+'">'+h+'</button>':'<div class="grp '+(on.includes(i)?"on":"")+'">'+h+'</div>';}).join("")+'</div>'+(left?'<div class="left">Left out: '+'<i></i>'.repeat(left)+'</div>':"");};
+  const pr={text:useWord?word:fr+" × "+N+" = ?",draw,ctx:L==="guided"?{}:{k:b,...(L==="s1"||L==="mini"?{on:range(0,a-1)}:{})}};
+  pr.steps=L==="guided"?[pred,grp,tak,cnt(2)]:L==="s1"||L==="mini"?[cnt(3)]:L==="s2"||L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("The bottom number,",[String(b),String(a),String(N)],0,", tells how many equal groups to make."),s("The top number tells how many",["groups to take","dots are in each group","dots there are in all"],0,".")],{hint:"What did you do first: make groups or take groups? Which number told you?",look:"Read each sentence with "+fr+" of "+N+" in mind."})];
+  return pr;}
+
+/* ============ 6. fraction × fraction and area ============ */
+function pArea(R,L){
+  let a,b,c,d;const cop=(lo,hi)=>{let x,y;do{y=R.i(lo,hi);x=R.i(1,y-1);}while(gcd(x,y)>1);return[x,y];};
+  do{[a,b]=cop(2,5);[c,d]=cop(2,5);}while(a===1&&c===1||b*d>20||b===d&&a===c);
+  if(L==="mini"){a=1;b=2;c=1;d=R.i(2,4);}
+  const A=F(a,b),C=F(c,d),pn=a*c,pd=b*d;
+  const word=R.pick(["A garden is "+A+" yard long and "+C+" yard wide. What is its area in square yards?","A sticker is "+A+" foot long and "+C+" foot wide. What is its area in square feet?","A field is "+A+" full of corn. "+C+" of that corn is sweet corn. What fraction of the field is sweet corn?"]);
+  const useWord=L==="s3"||(L==="prove"&&pd%2===0);
+  const pred=choice(0,"You are finding "+C+" of "+A+". Will the answer be more than "+A+" or less than "+A+"?",[{t:"Less than "+A,ok:1},{t:"More than "+A,say:"You are taking only "+C+" of it. Is that all of "+A+", or part of it?"},{t:"Exactly "+A,say:"What would you multiply by to keep "+A+" the same?"}],{hint:"Is "+C+" less than 1 whole?",look:"Picture "+A+" of the square. Now picture taking just part of that.",done:()=>"Prediction: less than "+A});
+  const side=(dir,x,y,fr)=>widget(1,dir==="c"?"The square is 1 whole. Cut it into columns and shade "+fr+"."
+      :"Now cut it into rows and shade "+fr+" the other way.",{init:()=>({dir,k:1,s:0}),controls:v=>'<div class="flds">'+btnStep(dir==="c"?"Columns":"Rows",v.k,"k")+btnStep("Shaded",v.s,"s")+'</div>',
+    act(v,z){if(z[0]==="k"){v.k=bump(v.k,z,1,8);v.s=Math.min(v.s,v.k);}else v.s=bump(v.s,z,0,v.k);},
+    check(v){if(v.k===y&&v.s===x)return true;if(v.k!==y)return "You have "+plural(v.k,dir==="c"?"column":"row")+". Which number in "+fr+" tells how many equal parts to make?";return "Your parts are the right size. Which number in "+fr+" tells how many to shade?";},
+    hint:"In "+fr+", what does the bottom number tell you? What does the top number tell you?",look:"Watch the square as you change the numbers. The shaded part should be "+fr+" of it.",save:q=>q[dir]=1,done:()=>"Shaded "+fr+(dir==="c"?" in columns":" in rows")});
+  const missA=[[(a+c)/(b+d),"That adds the tops and the bottoms. In the model, how many parts are shaded twice?"],[(a+c)/pd,"The bottom works. How many parts overlap? Count them, or multiply rows and columns."],[pn/(b+d),"The top works. How many equal parts are in the whole square?"],[a*d/(b*c),"That flips a fraction. What does each number tell you about the square?"]];
+  const cnt=st=>num(st,"Use the picture to find the product.",[n("Orange parts (shaded both ways):",pn,"",[[a+c,"That adds. How many rows and how many columns are in the orange part?"]]),n("Parts in the whole square:",pd,"",[[b+d,"That adds. How many rows of how many parts?"]]),f("So "+A+" × "+C+" =",pn,pd,missA)],
+    {hint:"The orange part is a small rectangle. How many columns wide is it? How many rows tall?",look:"Count the orange parts first. Then count every part in the whole square.",done:()=>A+" × "+C+" = "+F(pn,pd)});
+  const why=choice(2,"Look at the numbers. What is a faster way to get the same answer?",[{t:"Multiply the tops, then multiply the bottoms",ok:1},{t:"Add the tops, then add the bottoms",say:"Try it with your fractions. Do you get the same answer you counted?"},{t:"Multiply the tops and keep one bottom",say:"Try it. Would that match the number of parts in the whole square?"}],{hint:"How did the numbers in "+A+" and "+C+" make your answer?",look:"Your orange part was a rectangle with sides from the top numbers. What about the whole square?",done:()=>"Multiply the tops. Multiply the bottoms."});
+  const ans=st=>num(st,"What is the answer? You do not have to simplify.",[f(useWord?"Answer:":A+" × "+C+" =",pn,pd,missA)],{hint:"Picture a square cut into "+b+" columns and "+d+" rows. How many parts is that? How many are shaded both ways?",look:"Orange parts are shaded both ways. Compare them with all of the parts.",done:()=>A+" × "+C+" = "+F(pn,pd)});
+  const draw=(q,v)=>{let B=1,D=1,x=0,y=0;if(q.c){B=b;x=a;}if(q.r){D=d;y=c;}if(v&&v.dir==="c"){B=v.k;x=v.s;}if(v&&v.dir==="r"){D=v.k;y=v.s;}
+    const h=q.r||(v&&v.dir==="r");return gridSq(B,D,x,h?y:0)+(h?'<div class="key"><span><i style="background:var(--blue)"></i>columns</span><span><i style="background:var(--green)"></i>rows</span><span><i style="background:var(--orange)"></i>both</span></div>':"");};
+  const pr={text:useWord?word:A+" × "+C+" = ?",draw,ctx:L==="guided"?{}:{c:1,r:1}};
+  pr.steps=L==="guided"?[pred,side("c",a,b,A),side("r",c,d,C),cnt(2),why]:L==="s1"||L==="mini"?[cnt(3)]:L==="s2"||L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("Multiplying the bottoms tells how many",["equal parts are in the whole square","parts are shaded both ways","columns there are"],0,"."),s("Multiplying the tops tells how many",["parts are shaded both ways","equal parts are in the whole square","rows there are"],0,".")],{hint:"Think about the square. What makes the total number of parts? What makes the orange part?",look:"Read each sentence and picture the square."})];
+  return pr;}
+
+/* ============ 7. scaling ============ */
+function pScale(R,L){
+  const b=R.pick([2,3,4,5]),m=R.i(2,4),N=b*m,OPT=["less than","equal to","greater than"];
+  if(L==="mini")return {text:"What does multiplying do to 6?",steps:[num(3,"Start with a smaller one.",[n("1 group of 6 is",6),n("2 groups of 6 is",12),n("{1/2} of a group of 6 is",3,"",[[12,"That is 2 groups. What is half of one group?"]]),s("So multiplying 6 by a number less than 1 makes it",["bigger","smaller"],1,".")],{hint:"Picture 6 dots. What is 1 group? 2 groups? Half a group?",look:"One bar is 1 group of 6. Compare half of it with all of it."})],draw:()=>bar(6,()=>"b")};
+  let a;do{a=R.i(1,2*b-1);}while(a===b||gcd(a,b)>1);
+  const cmp=(x,y)=>x<y?0:x===y?1:2,fr=F(a,b);
+  const ff=()=>{const d=R.pick([3,4,5,6,8]);let lo,hi;do{lo=R.i(1,d-1);}while(gcd(lo,d)>1);do{hi=R.i(d+1,2*d-1);}while(gcd(hi,d)>1);return {lo:[lo,d],hi:[hi,d],eq:[d,d]};};
+  const sayC=(x,y,t)=>x<y?"Is "+F(x,y)+" a full group of "+t+", or only part of a group?":x===y?"What is "+F(x,y)+" worth as a whole number?":"Is "+F(x,y)+" more or less than 1 full group of "+t+"?";
+  const rows=(t,list)=>list.map(([x,y])=>({type:"s",pre:t+" × "+F(x,y)+" is",opts:OPT,ans:cmp(x,y),post:t,say:sayC(x,y,t)}));
+  const pred=num(0,"Do not multiply yet. Compare "+fr+" with 1.",[s(fr+" is",["less than 1","greater than 1"],a<b?0:1,"."),s("So "+N+" × "+fr+" will be",["smaller than "+N,"bigger than "+N],a<b?0:1,".")],{hint:"How many "+PARTS[b]+" make 1 whole? Does "+fr+" have more or fewer than that?",look:"The bar shows 1 group of "+N+". Would "+fr+" of a group be shorter or longer?",done:()=>"Prediction: "+(a<b?"smaller":"bigger")+" than "+N});
+  const build=widget(1,"Build "+N+" × "+fr+". Each tap adds {1/"+b+"} of "+N+".",{init:()=>({s:0}),controls:v=>btnStep(PARTS[b][0].toUpperCase()+PARTS[b].slice(1),v.s,"s"),act(v,x){v.s=bump(v.s,x,0,2*b);},
+    check(v){return v.s===a?true:"You have "+plural(v.s,"part")+", and each part is {1/"+b+"} of "+N+". How many do you need to make "+fr+"?";},hint:"Which number in "+fr+" tells how many "+PARTS[b]+" to use?",look:"The top bar is "+b+" "+PARTS[b]+". Count parts in the bottom bar.",save:c=>c.s=a,done:()=>"Built "+fr+" of "+N});
+  const cnt=num(2,"Now find the product.",[n("{1/"+b+"} of "+N+" is",m,"",[[N-b,"That subtracts. How many are in each equal part?"]]),n("So "+N+" × "+fr+" =",a*m,"",[[m,"That is just one part. How many parts did you build?"],[a+m,"That adds. How many equal parts do you have, and how much is each?"]])],{hint:"Split "+N+" into "+b+" equal parts. How much is one part? How many parts did you build?",look:"Each part of the bottom bar is worth the same amount. How much is one? How many are there?",done:()=>N+" × "+fr+" = "+a*m});
+  const chk=choice(2,"Why did "+N+" get "+(a<b?"smaller":"bigger")+"?",R.mix([{t:fr+" is "+(a<b?"less":"greater")+" than 1",ok:1},{t:"Multiplying always makes numbers "+(a<b?"smaller":"bigger"),say:"Does it? What happens when you multiply by "+(a<b?2:"{1/2}")+"?"},{t:fr+" is a fraction",say:"Would every fraction do the same thing? What about "+(a<b?"{3/2}":"{1/2}")+"?"}]),{hint:"What did you compare "+fr+" with at the start?",look:"Compare the two bars. Which is 1 full group?",done:()=>"The factor is "+(a<b?"less":"greater")+" than 1, so the product is "+(a<b?"smaller":"bigger")});
+  const g1=ff(),g2=ff(),t=R.pick([14,17,23,36,45]);
+  const draw=(c,v)=>{const s2=v&&v.s!=null?v.s:c.s||0;return '<div class="lens"><span>1 group of '+N+'</span><div style="width:50%"><div class="len">'+range(1,b).map(()=>'<i style="background:var(--blue)"></i>').join("")+'</div></div><span>'+N+' × ?</span><div style="width:'+(s2/b*50)+'%;min-height:42px">'+(s2?'<div class="len">'+range(1,s2).map(()=>'<i style="background:var(--orange)"></i>').join("")+'</div>':"")+'</div></div>';};
+  const drawN=()=>'<div class="lens"><span>Less than 1</span><div style="width:35%"><div class="len"><i style="background:var(--orange)"></i></div></div><span>Exactly 1 group</span><div style="width:50%"><div class="len"><i style="background:var(--blue)"></i></div></div><span>Greater than 1</span><div style="width:75%"><div class="len"><i style="background:var(--green)"></i></div></div></div>';
+  const tri=(st,tt,g,o)=>num(st,"Do not multiply. Compare each product with "+tt+".",rows(tt,o),{hint:"Compare each fraction with 1. What happens to "+tt+" when you take less than 1 group? More than 1 group?",look:"The bars show what happens when the factor is less than 1, equal to 1, or greater than 1.",done:()=>"Compared each factor with 1"});
+  if(L==="guided")return {text:N+" × "+fr+" = ?",draw,ctx:{},steps:[pred,build,cnt,chk]};
+  if(L==="s1")return {text:"Bigger, smaller, or the same as "+t+"?",draw:drawN,ctx:{},steps:[tri(3,t,g1,R.mix([g1.lo,g1.hi,g1.eq]))]};
+  if(L==="s2"){const c3=[g1.lo,g1.eq,g1.hi].map(([x,y],i)=>({t:t+" × "+F(x,y),ok:i===2,say:i===0?"That takes less than 1 group of "+t+". Is there one that takes more?":"What is "+F(x,y)+" worth? Does that make "+t+" grow?"}));
+    return {text:"Which product is the greatest? Do not multiply.",draw:drawN,ctx:{},steps:[choice(3,"Choose the greatest product.",R.mix(c3),{hint:"All three start with "+t+". Which one takes the most groups of it?",look:"Match each fraction to a bar: less than 1, equal to 1, or greater than 1.",done:()=>"Greatest: "+t+" × "+F(...g1.hi)})]};}
+  const T=F(...g2.lo);
+  if(L==="s3")return {text:"This time the starting number is a fraction: "+T+".",draw:drawN,ctx:{},steps:[tri(3,T,g1,R.mix([g1.lo,g1.hi]))]};
+  const hi=R.i(0,1),use=hi?g2.hi:g2.lo;
+  return {text:"Compare without multiplying.",draw:drawN,ctx:{},steps:[tri(4,t,g1,R.mix([g1.lo,g1.hi,g2.lo,g2.eq])),num(4,"Finish the sentence to explain it.",[s(t+" × "+F(...use)+" is",["less than","greater than"],hi,t),s("because "+F(...use)+" is",["less than 1","equal to 1","greater than 1"],hi?2:0,".")],{hint:"What number should you compare "+F(...use)+" with?",look:"Read the whole sentence out loud. Do both halves agree?"})]};}
+
+/* ============ 8. fraction word problems with mixed numbers ============ */
+function pWord(R,L){
+  let a,b,m,h,k;do{b=R.i(2,5);a=R.i(1,b-1);k=R.i(2,4);h=R.i(1,k-1);m=R.i(1,3);}while(gcd(a,b)>1||gcd(h,k)>1||m*k+h>11);
+  const A=F(a,b),I=m*k+h,mx=m+" "+F(h,k),pn=a*I,pd=b*k;
+  if(L==="mini"){return {text:"How many "+PARTS[k]+" are in 1 {1/"+k+"}?",draw:()=>bar(k,()=>"b")+bar(k,i=>i<1?"b":""),steps:[num(3,"Start with a smaller one.",[n("1 whole is",k,PARTS[k]),n("1 {1/"+k+"} is",k+1,PARTS[k],[[k,"That is just the whole. What about the extra part?"]])],{hint:"How many equal pieces is one whole bar cut into?",look:"Count the shaded pieces in both bars."})]};}
+  const W=R.pick([{t:"One batch of muffins uses "+A+" cup of milk. How much milk is needed for "+mx+" batches?",u:"cups"},{t:"Sam runs "+A+" mile every lap. How far does Sam run in "+mx+" laps?",u:"miles"},{t:"One bag of soil weighs "+A+" pound. How much do "+mx+" bags weigh?",u:"pounds"},{t:"A sign is "+mx+" feet long and "+A+" foot tall. What is its area?",u:"square feet"}]);
+  const eqn=st=>choice(st,"Which equation matches the story?",R.mix([{t:A+" × "+mx,ok:1},{t:A+" + "+mx,say:"Adding puts two amounts together. Is this story about two amounts, or about groups of one amount?"},{t:mx+" ÷ "+A,say:"Dividing asks how many "+A+"s fit. Is that what the question asks?"}]),{hint:"Say the story in your own words. What is one group? How many groups are there?",look:"The bars show "+mx+". What do you have that many of?",done:()=>"Equation: "+A+" × "+mx});
+  const pred=choice(0,"Will the answer be more than "+A+" or less than "+A+"?",[{t:"More than "+A,ok:1},{t:"Less than "+A,say:"Is "+mx+" more or less than 1? What does that do to "+A+"?"}],{hint:"Compare "+mx+" with 1.",look:"The bars show "+mx+". Is that more than 1 whole?",done:()=>"Prediction: more than "+A});
+  const cut=widget(1,"Cut the wholes so every piece is the same size as the {"+h+"/"+k+"} part's pieces.",{init:()=>({k:1}),controls:v=>btnStep("Pieces in each whole",v.k,"k"),act(v,x){v.k=bump(v.k,x,1,8);},check(v){return v.k===k?true:"With "+plural(v.k,"piece")+" in each whole, can you shade exactly {"+h+"/"+k+"} of the last bar? What does the bottom number tell you?";},hint:"In "+mx+", what kind of pieces is the fraction part made of?",look:"Look at the last bar. The cuts should line up with the edge of the shading.",save:c=>c.k=k,done:()=>"Cut into "+PARTS[k]});
+  const ren=st=>num(st,"Write "+mx+" as one fraction.",[n("Shaded "+PARTS[k]+" in all:",I,"",[[m*k,"That counts the full bars. What about the last one?"],[m+h,"How many "+PARTS[k]+" are in each whole bar?"],[(m+1)*k,"Did you count pieces that are not shaded?"]]),f("So "+mx+" =",I,k,[[k/I,"Which number tells the size of the pieces? That one goes on the bottom."]])],{hint:"How many "+PARTS[k]+" are in one whole? How many wholes are there? Then add the extra part.",look:"Count the shaded pieces in every bar.",save:c=>c.i=1,done:()=>mx+" = "+F(I,k)});
+  const mm=[[(a+I)/(b+k),"That adds the tops and bottoms. What do you do with the tops when you multiply?"],[a*m+h/k,"Does the "+A+" multiply only the whole number, or all of "+mx+"?"],[m+pn/pd,"Is that the whole amount, or did part of it get counted twice?"],[m+a*h/(b*k),"Did "+A+" multiply the whole number part too?"],[I/k+a/b,"That adds. How would you find groups of "+A+"?"],[a*m/b,"What about the extra "+F(h,k)+"?"]];
+  const mul=st=>num(st,"Multiply. "+A+" × "+F(I,k),[n("Tops: "+a+" × "+I+" =",pn),n("Bottoms: "+b+" × "+k+" =",pd),mxd(f("Answer in "+W.u+":",pn,pd,mm))],{hint:"Multiply the tops, then multiply the bottoms. Which number goes where?",look:"Use the fraction you just made in place of "+mx+".",done:()=>A+" × "+mx+" = "+F(pn,pd)+" "+W.u});
+  const ans=st=>num(st,"What is the answer? You can use a fraction or a mixed number.",[mxd(f("Answer in "+W.u+":",pn,pd,mm))],{hint:"How could you write "+mx+" as one fraction? Then what would you do?",look:"The bars show "+mx+". How many "+PARTS[k]+" is that?",done:()=>A+" × "+mx+" = "+F(pn,pd)+" "+W.u});
+  const draw=(c,v)=>{const kk=v&&v.k||c.k||1;return range(0,m).map(i=>{const full=i<m;const cuts=range(1,kk-1).map(j=>'<b style="position:absolute;top:0;bottom:0;left:'+j/kk*100+'%;border-left:2px solid var(--stroke)"></b>').join("");return '<div role="img" aria-label="'+(full?"1 whole, shaded":"part of a whole, shaded")+(kk>1?", cut into "+kk:"")+'" style="position:relative;height:44px;border:2px solid var(--stroke);background:linear-gradient(90deg,var(--blue) '+(full?100:h/k*100)+'%,transparent 0)">'+cuts+'</div>';}).join("")+'<p class="muted" style="font-size:15px">The shaded bars show '+M(mx)+'.</p>';};
+  const pr={text:W.t,draw,ctx:L==="s1"?{k}:{}};
+  pr.steps=L==="guided"?[eqn(0),pred,cut,ren(2),mul(2)]:L==="s1"?[ren(3),mul(3)]:L==="s2"?[eqn(3),ans(3)]:L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("The answer is",["greater than","less than","equal to"],0,A),s("because "+mx+" is",["greater than 1","less than 1","equal to 1"],0,".")],{hint:"What happens when you take more than 1 group of a number?",look:"Read the whole sentence out loud. Do both halves agree?"})];
+  return pr;}
+
+/* ============ 10. unit fraction ÷ whole number ============ */
+function pUnit(R,L){
+  let b=R.i(2,5),g=R.i(2,4);if(L==="mini"){b=2;g=R.i(2,3);}
+  const U="{1/"+b+"}",T=b*g,Af="{1/"+T+"}";
+  const word=R.pick([g+" friends share "+U+" of a pizza equally. What fraction of the whole pizza does each friend get?",U+" pound of nuts is split equally into "+g+" bags. How many pounds are in each bag?","A path "+U+" mile long is split into "+g+" equal parts. How many miles long is each part?"]);
+  const useWord=L==="s1"||L==="s3"||(L==="prove"&&g%2===0);
+  const pred=choice(0,"Will each share be bigger than "+U+" or smaller than "+U+"?",[{t:"Smaller than "+U,ok:1},{t:"Bigger than "+U,say:"You start with "+U+" and split it up. Can one share be more than what you started with?"},{t:"Exactly "+U,say:"That would mean only one share. How many shares are there?"}],{hint:"You are splitting "+U+" into "+g+" shares. What happens to the size?",look:"The shaded part is "+U+". Imagine splitting just that part.",done:()=>"Prediction: smaller than "+U});
+  const cut=widget(1,"The shaded part is "+U+" of the whole. Split it into equal shares for "+U+" ÷ "+g+".",{init:()=>({k:1}),controls:v=>btnStep("Shares",v.k,"k"),act(v,x){v.k=bump(v.k,x,1,8);},check(v){return v.k===g?true:"You made "+plural(v.k,"share")+". Which number in "+U+" ÷ "+g+" tells how many equal shares to make?";},hint:"What does the "+g+" in "+U+" ÷ "+g+" mean?",look:"Only split the shaded part. Watch it as you tap + and −.",save:c=>c.k=g,done:()=>U+" split into "+g+" equal shares. The coach cut the rest of the bar the same way."});
+  const mi=[[g/b,"That multiplies. Should each share be bigger or smaller than "+U+"?"],[1/g,"That is 1 whole split into "+g+". You started with "+U+". How many of these pieces fill the whole bar?"],[1/(b+g),"That adds "+b+" and "+g+". How many small pieces would fill the whole bar?"],[T,"That is how many pieces are in the whole. What fraction is just one of them?"],[g/T,"That is all of the shares together. How much is one share?"]];
+  const cnt=st=>num(st,"Name one share as a fraction of the whole.",[n("Small pieces in the whole bar:",T,"",[[g,"That counts only the shaded part. How many would fill the whole bar?"],[b+g,"That adds. There are "+b+" big parts. How many small pieces are in each one?"]]),f("One share is",1,T,mi)],{hint:"There are "+b+" big parts in the whole. Each one is cut into "+g+". How many small pieces is that?",look:"Count every small piece in the bar, not just the shaded ones. The orange piece is one share.",done:()=>U+" ÷ "+g+" = "+Af});
+  const chk=num(2,"Check it with multiplication.",[f(g+" shares × "+Af+" =",1,b,[[1/T,"That is one share. What do all "+g+" shares make together?"]])],{hint:"Put the shares back together. How much did you start with?",look:"All the shaded pieces together are what you started with.",done:()=>"Check: "+g+" × "+Af+" = "+U});
+  const ans=st=>num(st,"What is the answer?",[f(useWord?"Answer:":U+" ÷ "+g+" =",1,T,mi)],{hint:"Picture 1 whole cut into "+b+" parts. Split one part into "+g+". How many pieces that size fill the whole?",look:"The shaded part is "+U+". Split it into "+g+" shares. Then cut the rest of the bar the same way.",done:()=>U+" ÷ "+g+" = "+Af});
+  const draw=(c,v)=>{const kk=v&&v.k||c.k||1,all=!!c.k;let h="";for(let i=0;i<b;i++){const p=i===0||all?kk:1;h+='<div style="flex:1;display:flex;'+(i?"border-left:4px solid var(--stroke)":"")+'">'+range(0,p-1).map(j=>'<i style="flex:1;'+(j?"border-left:2px dashed var(--stroke);":"")+(i===0?"background:var("+(j===0&&kk>1?"--orange":"--blue")+")":"")+'"></i>').join("")+'</div>';}
+    return '<div role="img" aria-label="1 whole bar with '+b+' equal parts, one shaded" style="display:flex;height:74px;border:3px solid var(--stroke)">'+h+'</div><p class="muted" style="font-size:15px">The bar is 1 whole. The shaded part is '+M(U)+'.</p>';};
+  const pr={text:useWord?word:U+" ÷ "+g+" = ?",draw,ctx:L==="s1"||L==="mini"?{k:g}:{}};
+  pr.steps=L==="guided"?[pred,cut,cnt(2),chk]:L==="s1"?[choice(3,"Which equation matches the story?",R.mix([{t:U+" ÷ "+g,ok:1},{t:g+" ÷ "+U,say:"What amount is being split up? That number comes first."},{t:U+" × "+g,say:"That makes "+g+" groups of "+U+". Is the amount growing, or being shared?"}]),{hint:"What amount do you start with? What happens to it?",look:"The shaded part is what you start with. How many shares is it cut into?",done:()=>"Equation: "+U+" ÷ "+g}),cnt(3)]:L==="mini"?[cnt(3)]:L==="s2"||L==="s3"?[ans(3)]:
+    [ans(4),num(4,"Finish the sentence to explain it.",[s("Each share is",["smaller than "+U,"bigger than "+U,"equal to "+U],0,"because "+U+" was split up."),s("To name the share, I count how many small pieces fill",["the whole","just the shaded part","one share"],0,".")],{hint:"Is a share more or less than what you started with? A fraction always compares with what?",look:"Read each sentence and picture the bar."})];
+  return pr;}
+
+const PATHS=[
+  {id:"mul",les:"15–16",c:"--t1",name:"Multiply Decimals",ex:"4 × 2.35",make:pMul},
+  {id:"dshare",les:"17",c:"--t2",name:"Share a Decimal",ex:"0.84 ÷ 4",make:pShare},
+  {id:"dfit",les:"17",c:"--t2",name:"How Many Decimals Fit?",ex:"3 ÷ 0.25",make:(R,L)=>pFit(R,L,false)},
+  {id:"fair",les:"18",c:"--t3",name:"Fractions as Division",ex:"3 ÷ 4 = {3/4}",make:pFair},
+  {id:"of",les:"19–20",c:"--t4",name:"Fraction of a Number",ex:"{2/3} × 12",make:pOf},
+  {id:"area",les:"19–20",c:"--t4",name:"Fraction × Fraction",ex:"{2/3} × {3/5}",make:pArea},
+  {id:"scale",les:"21–22",c:"--t5",name:"Bigger or Smaller?",ex:"8 × {5/4}",make:pScale},
+  {id:"word",les:"21–22",c:"--t5",name:"Fraction Word Problems",ex:"{3/4} × 2 {1/2}",make:pWord},
+  {id:"ufit",les:"23–24",c:"--t6",name:"How Many Fractions Fit?",ex:"3 ÷ {1/4}",make:(R,L)=>pFit(R,L,true)},
+  {id:"ushare",les:"23–24",c:"--t6",name:"Share a Unit Fraction",ex:"{1/2} ÷ 3",make:pUnit}
+];
+/* ============ saving (this device only) ============ */
+const KEY="u3coach:v1";let S={p:{}};
+try{S=JSON.parse(localStorage.getItem(KEY))||S;}catch(e){}
+if(!S.p)S={p:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const rec=id=>S.p[id]=S.p[id]||{ph:0,done:false,first:0,total:0,saved:[],sess:null};
+const LEVELS=["guided","s1","s2","s3","prove"],STAGES=["Predict","Build","Connect","Solve","Prove it"];
+function parseNum(x){x=String(x).trim().replace(/[$,\s]/g,"");return /^(\d+\.?\d*|\.\d+)$/.test(x)?parseFloat(x):NaN;}
+function speakable(x){return x.replace(/(\d+) \{(\w+)\/(\w+)\}/g,"$1 and {$2/$3}").replace(/\{([^/{}]+)\/([^{}]+)\}/g,(m,a,b)=>{const d=+a===1?ONE[b]:PARTS[b];return d?a+" "+d:a+" over "+b;}).replace(/×/g," times ").replace(/÷/g," divided by ").replace(/−/g," minus ").replace(/=\s*\?/g," equals what?").replace(/=/g," equals ").replace(/\+/g," plus ");}
+
+/* ============ one problem at a time ============ */
+const app=document.getElementById("app"),bHome=document.getElementById("bHome"),bSum=document.getElementById("bSum");
+const live=document.createElement("div");live.setAttribute("role","status");live.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)";document.body.appendChild(live);
+let cur=null;               /* {path, P, prob, job, step, w (widget state), vals, locked, bad, no} */
+const newSeed=()=>Math.floor(Math.random()*4294967296);
+const newJob=(seed)=>({seed:seed==null?newSeed():seed,i:0,ctx:null,log:[],miss:0,wrong:0,minis:0,open:false,said:null,over:false,fail:false});
+const levelOf=P=>P.detour?"s1":LEVELS[P.ph];
+const makeProb=(path,job,L)=>{const pr=path.make(rng(job.seed),L);if(!job.ctx)job.ctx={...pr.ctx};return pr;};
+
+function open(id){
+  const path=PATHS.find(p=>p.id===id),P=rec(id);
+  if(!P.sess)P.sess=newJob();
+  cur={path,P};load();save();draw(true);
+}
+function load(){
+  const {path,P}=cur;cur.job=P.sess.mini||P.sess;
+  cur.L=P.sess.mini?"mini":levelOf(P);
+  cur.prob=makeProb(path,cur.job,cur.L);
+  if(cur.job.i>=cur.prob.steps.length)cur.job.over=true;
+  startStep();
+}
+function startStep(){
+  const st=cur.step=cur.job.over||cur.job.fail?null:cur.prob.steps[cur.job.i];
+  cur.vals={};cur.locked=new Set();cur.bad=new Set();cur.no=new Set();
+  cur.w=st&&st.kind==="widget"?st.init(cur.job.ctx):null;
+  cur.fields=st&&st.kind==="num"?(typeof st.fields==="function"?st.fields(cur.job.ctx):st.fields):null;
+}
+const noHelp=()=>cur.L==="prove"&&cur.job.i===0;
+const say=(t,k,who)=>{cur.job.said={t,k,who};};
+
+function right(answers){
+  const {step,job,P}=cur;
+  if(step.save)step.save(job.ctx,step.kind==="widget"?cur.w:answers);
+  const line=step.done?step.done(job.ctx):"";if(line)job.log.push(line);
+  if(cur.L!=="mini"){P.total++;if(!job.miss)P.first++;}
+  job.miss=0;job.wrong=0;job.i++;job.open=false;
+  say(line?"That works. "+line:"That works.","good");
+  if(job.i>=cur.prob.steps.length)job.over=true;
+  startStep();save();draw(true);
+}
+/* The help ladder. It asks and points. It never states the answer. */
+function help(msg,given){
+  const {step,job}=cur;job.miss++;if(given!=null){job.last=given;job.wrong++;}
+  if(noHelp()){
+    if(job.miss>=2){job.fail=true;job.said=null;cur.step=null;}
+    else say("Not yet. There are no hints on this one. Check your work and try once more.","hint");
+  }else if(job.miss===1)say(msg||step.hint,"hint","Think about it");
+  else if(job.miss===2){job.open=true;say((msg&&msg!==step.hint?msg+" ":"")+step.look,"look","Look at the model");}
+  else {job.open=true;say(msg||step.hint,"hint","Think about it");}
+  save();draw(job.fail);
+}
+function check(){
+  const {step}=cur;if(!step)return;
+  if(step.kind==="widget"){
+    const r=step.check(cur.w,cur.job.ctx);
+    if(r===true)return right();
+    if(r.more){say(r.more,r.good?"good":"hint");save();return draw(!!r.good);}
+    return help(r,"");
+  }
+  if(step.kind==="num"){
+    const fs=cur.fields,a=fs.map((x,i)=>valueOf(x,i));
+    if(a.some(v=>v===null||Number.isNaN(v))){say("Fill in every box with a number first.","hint");return draw();}
+    cur.bad=new Set();
+    fs.forEach((x,i)=>{const ok=x.ok?x.ok(a[i],a):same(a[i],x.ans);if(ok)cur.locked.add(i);else{cur.locked.delete(i);cur.bad.add(i);}});
+    if(!cur.bad.size)return right(a);
+    if(noHelp()){cur.locked.clear();cur.bad.clear();}
+    const k=[...cur.bad][0]??0,x=fs[k],m=(x.miss||[]).find(y=>same(y[0],a[k]));
+    help(m&&m[1]||x.say||null,shown(x,k));
+  }
+}
+function valueOf(x,i){
+  const v=cur.vals;
+  if(x.type==="s")return v[i]==null||v[i]===""?null:+v[i];
+  if(x.type==="n")return v[i]?parseNum(v[i]):null;
+  const w=(v[i+"w"]||"").trim(),t=(v[i+"t"]||"").trim(),b=(v[i+"b"]||"").trim();
+  if(w&&!t&&!b)return parseNum(w);
+  if(!t||!b)return null;
+  const q=parseNum(t)/parseNum(b);return Number.isFinite(q)?q+(w?parseNum(w):0):NaN;
+}
+function shown(x,i){const v=cur.vals;return x.type==="s"?x.opts[v[i]]:x.type==="n"?v[i]:((v[i+"w"]||"")+" "+(v[i+"t"]?"{"+v[i+"t"].replace(/[{}/]/g,"")+"/"+(v[i+"b"]||"").replace(/[{}/]/g,"")+"}":"")).trim();}
+
+const canMini=()=>cur.L!=="mini"&&cur.L!=="prove"&&cur.job.miss>=3&&!cur.job.minis;
+const canSave=()=>cur.L!=="prove"&&cur.job.miss>=3&&(cur.L==="mini"||cur.job.minis>0);
+function goMini(){
+  const {P,path,prob}=cur;let j,k=0;do{j=newJob();const pr=path.make(rng(j.seed),"mini");if(pr.text!==prob.text)break;}while(++k<20);
+  P.sess.mini=j;load();save();draw(true);
+}
+function endMini(){const s=cur.P.sess;s.mini=null;s.minis++;s.miss=0;s.open=true;s.said={t:"Back to your problem. What did you do in the smaller one that could help you here?",k:"look",who:"Try it again"};load();save();draw(true);}
+function saveIt(){
+  const {P,path}=cur,main=P.sess,pr=makeProb(path,main,levelOf(P)),st=pr.steps[main.i];
+  P.saved=[...(P.saved||[]),{t:pr.text,q:st?st.q:"",a:main.last||""}].slice(-8);
+  P.sess=newJob();P.sess.said={t:"Saved for your teacher. Here is a new one with different numbers.",k:"look"};load();save();draw(true);
+}
+function next(){
+  const {P,job}=cur;
+  if(cur.L==="mini")return endMini();
+  if(job.fail){P.detour=true;}
+  else if(P.detour)P.detour=false;
+  else if(P.ph===4){P.done=true;P.ph=0;P.sess=null;save();return finished();}
+  else P.ph++;
+  P.sess=newJob();load();save();draw(true);
+}
+
+/* ============ drawing ============ */
+const dk=c=>c==="--t3"||c==="--t2"||c==="--t4"?" dk":"";
+function fieldHTML(x,i){
+  const v=cur.vals,L=cur.locked.has(i),dis=L?" disabled":"",cls=L?" ok":cur.bad.has(i)?" no":"";
+  const nm=speakable(x.pre).replace(/"/g,"")||"Answer",inv=cur.bad.has(i)?' aria-invalid="true"':"";
+  const inp=(k,lab,c)=>'<input data-f="'+k+'" class="'+(c||"")+'" inputmode="'+(x.type==="n"?"decimal":"numeric")+'" autocomplete="off" maxlength="8" aria-label="'+esc(nm+lab)+'" value="'+esc(v[k]||"")+'"'+dis+inv+'>';
+  let h;
+  if(x.type==="s")h='<select data-f="'+i+'" aria-label="'+esc(nm)+'"'+dis+inv+'><option value="">choose</option>'+x.opts.map((o,j)=>'<option value="'+j+'"'+(String(v[i])===String(j)?" selected":"")+'>'+esc(o.replace(/[{}]/g,""))+'</option>').join("")+'</select>';
+  else if(x.type==="n")h=inp(String(i),x.post?" "+x.post:"");
+  else h=(x.mix?inp(i+"w",", whole number, if you need one","wh"):"")+'<span class="fr">'+inp(i+"t",", top number")+'<i></i>'+inp(i+"b",", bottom number")+'</span>';
+  return '<div class="fld'+cls+'"><span>'+M(x.pre)+'</span>'+h+(x.post?'<span>'+M(x.post)+'</span>':"")+(L?'<span class="tick" aria-label="correct">✓</span>':"")+'</div>';
+}
+function draw(fresh){
+  if(!cur)return;
+  const {path,P,prob,job,step,L}=cur,act=document.activeElement,keep=act&&app.contains(act)?(act.dataset.act?'[data-act="'+act.dataset.act+'"]':act.dataset.f?'[data-f="'+act.dataset.f+'"]':act.dataset.in?'[data-in]':null):null;
+  const stage=L==="mini"||P.detour?3:step?step.st:P.ph===0?2:P.ph===4?4:3;
+  const showModel=L==="guided"||L==="s1"||L==="mini"||job.open||(L!=="prove"&&job.over);
+  let side="";
+  const said=job.said?'<div class="said '+job.said.k+'">'+(job.said.who?'<b class="who">'+esc(job.said.who)+'</b>':"")+M(job.said.t)+'</div>':"";
+  if(job.fail)side='<h2>Let’s practice first</h2><p>Work one problem with the model. Then you will get a new Prove it problem.</p><div><button class="btn" data-go="next">Practice one</button></div>';
+  else if(job.over)side=said+'<h2>'+(L==="mini"?"You worked out the smaller one":"Problem complete")+'</h2><p>'+
+      (L==="mini"?"Now use the same thinking on your problem.":L==="guided"?"Next, solve three more. You will get less help each time.":L==="prove"?"You solved it and explained it with no hints.":P.detour?"Now try a new Prove it problem.":P.ph===3?"Next is Prove it: one problem with no hints.":"The next one has a little less help.")+
+      '</p><div><button class="btn" data-go="next">'+(L==="mini"?"Back to my problem":L==="prove"?"Finish":"Next problem")+'</button></div>';
+  else{
+    side=said+'<h2 class="ask" id="ask" tabindex="-1" style="font-family:var(--font);letter-spacing:0">'+M(step.q)+'</h2>';
+    const more=(noHelp()?"":canMini()?'<button class="btn" type="button" data-go="mini">Try a smaller one</button>':canSave()?'<button class="btn" type="button" data-go="save">Save this for my teacher</button>':'<button class="btn ghost" type="button" data-go="stuck">I’m stuck</button>')+(window.speechSynthesis?'<button class="btn quiet" type="button" data-go="read">Read aloud</button>':"");
+    if(step.kind==="choice")side+='<div class="opts">'+step.opts.map((o,i)=>'<button type="button" class="opt'+(cur.no.has(i)?" no":"")+'" data-opt="'+i+'">'+M(o.t)+'</button>').join("")+'</div><div class="row">'+more+'</div>';
+    else side+='<form id="fm" class="flds" style="gap:14px">'+(step.kind==="num"?'<div class="flds">'+cur.fields.map(fieldHTML).join("")+'</div>':step.controls(cur.w,job.ctx))+'<div class="row"><button class="btn" type="submit">Check</button>'+more+'</div></form>';
+    if(L==="prove"&&job.i===0)side+='<p class="muted">No hints on this one. You can use paper.</p>';
+  }
+  app.innerHTML='<ol class="stages" style="--c:var('+path.c+')" aria-label="Stages">'+STAGES.map((n,i)=>'<li class="'+(i<stage?"done":i===stage?"now":"")+'"'+(i===stage?' aria-current="step"':"")+'>'+n+(i===3&&stage===3&&L!=="mini"&&!P.detour?" "+P.ph+" of 3":"")+'</li>').join("")+'</ol>'+
+    '<div class="desk"><section class="card" aria-label="Problem"><p class="muted" style="margin-bottom:-8px">'+(L==="mini"?"A smaller problem":"Lesson"+(path.les.length>2?"s ":" ")+path.les+": "+path.name)+'</p><h1 class="prob">'+M(prob.text)+'</h1>'+
+    (showModel?'<div class="model'+(job.miss===2&&job.open?" glow":"")+'">'+prob.draw(job.ctx,cur.w)+'</div>':"")+
+    '</section><section class="card coach" aria-label="Coach">'+side+'</section>'+
+    (job.log.length?'<section class="card work"><h2>Your work</h2><ul>'+job.log.map(x=>'<li>'+M(x)+'</li>').join("")+'</ul></section>':"")+'</div>';
+  bHome.hidden=false;
+  const plain=job.said?speakable(job.said.t):"";if(live.textContent!==plain)live.textContent=plain;
+  const fine=matchMedia("(pointer:fine)").matches;
+  const el=fresh?(fine&&app.querySelector('#fm input:not([disabled]),#fm select:not([disabled])')||app.querySelector('#ask')||app.querySelector('[data-go=next]')):keep&&app.querySelector(keep)||(cur.bad&&cur.bad.size&&fine&&app.querySelector('.fld.no input,.fld.no select'));
+  if(el)el.focus({preventScroll:!fresh});
+}
+function home(){
+  cur=null;bHome.hidden=true;live.textContent="";
+  app.innerHTML='<div class="intro"><h1>You do the thinking.</h1><p>Pick a path. Make a prediction, build a model, and work out each step. The coach draws, cuts, and lines things up for you.</p></div><ul class="paths">'+
+  PATHS.map(p=>{const P=S.p[p.id],n=!P?0:P.done?5:P.ph===0?(P.sess?(P.sess.i>0?1:0):0):P.ph===4?4:3;
+    return '<li><button class="pt" style="--c:var('+p.c+')" data-path="'+p.id+'"><span class="lt'+dk(p.c)+'"><small>Lesson'+(p.les.length>2?"s":"")+'</small>'+p.les+'</span><b>'+p.name+'</b><span class="ex">'+M(p.ex)+'</span><span class="dots">'+range(1,5).map(i=>'<i class="'+(i<=n?"on":"")+'"></i>').join("")+'<span>'+(P&&P.done?"Finished":n||P&&P.sess?"Keep going":"Start")+'</span></span></button></li>';}).join("")+'</ul>';
+}
+function finished(){
+  const {path,P}=cur,i=PATHS.indexOf(path),nx=PATHS.slice(i+1).concat(PATHS.slice(0,i)).find(p=>!(S.p[p.id]&&S.p[p.id].done));
+  app.innerHTML='<div class="intro"><h1 id="fin" tabindex="-1">Path finished: '+path.name+'</h1><p>You predicted, built, connected, solved, and proved it. You got '+P.first+' of '+P.total+' steps on the first try.</p><div class="row" style="margin-top:20px">'+(nx?'<a class="btn" style="text-decoration:none" href="#'+nx.id+'">Next path: '+nx.name+'</a>':"")+'<button class="btn ghost" data-again="1">Practice this again</button></div></div>';
+  cur={path,P};live.textContent="Path finished";document.getElementById("fin").focus();
+}
+let sure=false;
+function summary(){
+  cur=null;bHome.hidden=false;live.textContent="";
+  const all=PATHS.filter(p=>S.p[p.id]),saved=all.flatMap(p=>(S.p[p.id].saved||[]).map(x=>({...x,n:p.name})));
+  app.innerHTML='<div class="intro" style="padding-bottom:14px"><h1>My summary</h1><p>Show this screen to your teacher. It is saved only on this device.</p></div>'+
+  (all.length?'<div class="scroll"><table><thead><tr><th>Lessons</th><th>Path</th><th>Where I am</th><th>Right on the first try</th></tr></thead><tbody>'+all.map(p=>{const P=S.p[p.id];return '<tr><td>'+p.les+'</td><td>'+p.name+'</td><td>'+(P.done?"Finished":P.ph===0?"Learning it":P.ph===4?"Prove it":"Solve "+P.ph+" of 3")+'</td><td>'+(P.total?P.first+" of "+P.total+" steps":"No steps yet")+'</td></tr>';}).join("")+'</tbody></table></div>':'<p>Nothing here yet. Start a path and your work will show up.</p>')+
+  (saved.length?'<h2 style="margin:26px 0 10px;font-size:24px">Problems to talk about</h2><ul class="saved">'+saved.map(x=>'<li><b>'+esc(x.n)+':</b> '+M(x.t)+'<br><span class="muted">Stuck on: '+M(x.q)+(x.a?' Last try: '+M(x.a):"")+'</span></li>').join("")+'</ul>':"")+
+  '<div class="row noprint" style="margin-top:24px"><button class="btn" data-go="print">Print</button><button class="btn quiet" data-go="reset">'+(sure?"Tap again to erase everything":"Start over")+'</button></div>';
+}
+function route(){const h=location.hash.slice(1);if(window.speechSynthesis)speechSynthesis.cancel();sure=false;
+  if(PATHS.some(p=>p.id===h))open(h);else if(h==="summary")summary();else home();window.scrollTo(0,0);}
+function readAloud(){
+  if(speechSynthesis.speaking)return speechSynthesis.cancel();
+  const t=[cur.prob.text,cur.job.said&&cur.job.said.k!=="good"?cur.job.said.t:"",cur.step.q,...(cur.step.opts||[]).map(o=>o.t),...(cur.fields||[]).map(x=>x.pre+" "+(x.type==="s"?x.opts.join(", or "):"blank")+" "+x.post)].filter(Boolean).map(speakable).join(". ");
+  const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;speechSynthesis.speak(u);
+}
+app.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.path)location.hash=d.path;
+  else if(d.again){cur.P.ph=1;cur.P.sess=null;open(cur.path.id);}
+  else if(d.act){cur.step.act(cur.w,d.act);if(!app.querySelector("[data-act]"))return;draw();if(d.act[0]==="a"&&matchMedia("(pointer:fine)").matches){const i=app.querySelector("[data-in]");if(i)i.focus();}}
+  else if(d.opt!=null){const o=cur.step.opts[+d.opt];if(o.ok)right();else{cur.no.add(+d.opt);help(o.say,o.t);}}
+  else if(d.go==="next")next();else if(d.go==="stuck")help(null,null);else if(d.go==="mini")goMini();else if(d.go==="save")saveIt();
+  else if(d.go==="read")readAloud();else if(d.go==="print")print();
+  else if(d.go==="reset"){if(sure){S={p:{}};save();sure=false;}else sure=true;summary();}
+});
+app.addEventListener("input",e=>{const d=e.target.dataset;if(d.f!=null)cur.vals[d.f]=e.target.value;else if(d.in)cur.w[d.in]=e.target.value;});
+app.addEventListener("submit",e=>{e.preventDefault();check();});
+bHome.onclick=()=>{location.hash="";};bSum.onclick=()=>{location.hash="summary";};
+window.addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
