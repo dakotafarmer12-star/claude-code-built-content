@@ -82,6 +82,10 @@ const solveStep = () => {
           const last = fs[fs.length - 1];
           if (last.type === "n" && last.ans > 12) [st.hint, st.look, ...last.miss.filter(m => !same(m[0], last.ans)).map(m => m[1])].forEach(t => { if ((t.match(/\d+(\.\d+)?/g) || []).some(v => same(+v, last.ans)) && !pr.text.includes(fmt(last.ans))) out.add(id + "gives answer: " + t); });
         }
+        /* Grade 5 limit: a fraction is only divided when it is a unit fraction with a whole number. */
+        [...texts, ...(st.done ? [st.done(ctx)] : [])].forEach(t => { for (const m of t.matchAll(/((?:\d+ )?\{[^}]+\}|[\d.]+) ÷ ((?:\d+ )?\{[^}]+\}|[\d.]+)/g)) {
+          const [x, y] = [m[1], m[2]], fr = v => v.includes("{"), unit = v => /^\{1\/\d+\}$/.test(v), whole = v => /^\d+$/.test(v);
+          if ((fr(x) || fr(y)) && !(unit(x) && whole(y) || whole(x) && unit(y))) out.add(id + "division past Grade 5: " + m[0]); } });
         texts.forEach(t => { if (/undefined|NaN|\[object|\d\.\d{5}/.test(t)) out.add(id + "broken text: " + t); });
       }
     }
