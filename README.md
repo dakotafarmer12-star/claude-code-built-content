@@ -18,6 +18,7 @@ Everything you change lives in **`data.js`**:
 ## Files
 - `index.html`: the Tools page (this week, search, filter by unit)
 - `families.html`: the Families page
-- `tools/`: each interactive tool (`ohio-math-road-trip.html` is the Ohio Math Road Trip game)
+- `tools/`: each interactive tool (`ohio-math-road-trip.html` is the Ohio Math Road Trip game, `unit3-coach.html` is the Unit 3 Coach)
 - `docs/`: teacher notes, including the Ohio standards alignment for the road trip game (`docs/ohio-math-road-trip.md`)
 - `assets/`: styles and icon
+- `tests/`: automatic checks for the Unit 3 Coach (`node tests/unit3-coach.test.js`)
